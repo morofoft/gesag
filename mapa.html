@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GesagPro | Mapa Interactivo</title>
 <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
-<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -116,6 +115,23 @@
                 box-shadow: 8px 0 30px rgba(0, 0, 0, 0.5);
             }
         }
+
+                /* ── Marcador GPS del usuario (punto pulsante) ── */
+                .gps-user-marker {
+            width: 20px;
+            height: 20px;
+            background: #3b82f6;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+            animation: gpsPulse 2s infinite;
+        }
+
+        @keyframes gpsPulse {
+            0%   { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70%  { box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
     </style>
 </head>
 
@@ -188,14 +204,30 @@
             </div>
 
             <!-- MAPA -->
-            <div class="flex-1 relative">
+                        <!-- MAPA -->
+            <!-- 🔧 z-0: crea stacking context para que Leaflet (z-800) -->
+            <!-- no escape por encima del sidebar (z-50) ni del panel (z-30). -->
+            <div class="flex-1 relative z-0">
                 <div id="map" class="absolute inset-0 bg-slate-950"></div>
 
-                <!-- BOTÓN RECENTRAR -->
-                <button id="btnRecenter" title="Ajustar vista a todas las agencias"
-                    class="absolute bottom-4 right-4 z-[500] w-11 h-11 rounded-xl bg-slate-900/95 border border-slate-800 text-brand-400 hover:text-brand-300 hover:bg-slate-900 flex items-center justify-center shadow-2xl backdrop-blur-md transition-all active:scale-95">
-                    <i class="fa fa-crosshairs text-base"></i>
-                </button>
+                <!-- BOTONES FLOTANTES DEL MAPA (GPS + recentrar) -->
+                <div class="absolute bottom-4 right-4 z-[900] flex flex-col gap-2">
+                    <button id="btnGpsToggle" title="Mostrar mi ubicación" aria-label="Alternar GPS"
+                        class="w-11 h-11 rounded-xl bg-slate-900/95 border border-slate-800 text-slate-400 hover:text-emerald-400 hover:border-emerald-500/40 hover:bg-slate-900 flex items-center justify-center shadow-2xl backdrop-blur-md transition-all active:scale-95">
+                        <i class="fa fa-location-crosshairs text-base"></i>
+                    </button>
+                    <button id="btnRecenter" title="Ajustar vista a todas las agencias" aria-label="Recentrar"
+                        class="w-11 h-11 rounded-xl bg-slate-900/95 border border-slate-800 text-brand-400 hover:text-brand-300 hover:bg-slate-900 flex items-center justify-center shadow-2xl backdrop-blur-md transition-all active:scale-95">
+                        <i class="fa fa-crosshairs text-base"></i>
+                    </button>
+                </div>
+
+                <!-- BADGE DE PRECISIÓN GPS -->
+                <div id="gpsAccuracyBadge"
+                    class="hidden absolute top-3 left-3 z-[900] px-2.5 py-1.5 rounded-lg bg-slate-900/95 backdrop-blur-md border border-slate-800 text-slate-200 text-[11px] font-bold shadow-xl flex items-center gap-1.5">
+                    <i class="fa fa-satellite-dish text-emerald-400 text-xs"></i>
+                    <span id="gpsAccuracyText">±— m</span>
+                </div>
             </div>
         </div>
     </div>
@@ -314,6 +346,10 @@ initSidebar("sidebar-container");
         const closeListBtn = document.getElementById("closeListBtn");
         const btnRecenter = document.getElementById("btnRecenter");
 
+        const btnGpsToggle = document.getElementById("btnGpsToggle");
+        const gpsAccuracyBadge = document.getElementById("gpsAccuracyBadge");
+        const gpsAccuracyText = document.getElementById("gpsAccuracyText");
+
         // Modal
         const editAgencyModal = document.getElementById("editAgencyModal");
         const editAgencyForm = document.getElementById("editAgencyForm");
@@ -339,6 +375,16 @@ initSidebar("sidebar-container");
         let zoneColorMap = {};
         let isAdmin = false;
         let mapInitialized = false;
+
+        // Centro por defecto: San Juan de la Maguana
+        const SAN_JUAN_CENTER = [18.8056, -71.2303];
+        const SAN_JUAN_ZOOM = 12;
+
+        // Estado del GPS
+        let gpsWatchId = null;
+        let userLocationMarker = null;
+        let userAccuracyCircle = null;
+        let gpsActive = false;
 
         const ZONE_COLORS = [
             '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6',
@@ -441,7 +487,7 @@ initSidebar("sidebar-container");
             map = L.map('map', {
                 zoomControl: true,
                 attributionControl: false
-            }).setView([18.7357, -70.1627], 8);
+            }).setView(SAN_JUAN_CENTER, SAN_JUAN_ZOOM);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19
@@ -453,12 +499,19 @@ initSidebar("sidebar-container");
 
             markersGroup = L.layerGroup().addTo(map);
 
+            // Botón recentrar: mostrar todas las agencias activas
             btnRecenter.addEventListener("click", () => {
                 const valid = allAgencies.filter(a => isValidCoord(a.lat, a.lng));
-                if (valid.length === 0) return;
+                if (valid.length === 0) {
+                    map.setView(SAN_JUAN_CENTER, SAN_JUAN_ZOOM);
+                    return;
+                }
                 const bounds = valid.map(a => [Number(a.lat), Number(a.lng)]);
-                map.fitBounds(bounds, { padding: [50, 50] });
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
             });
+
+            // Botón GPS
+            btnGpsToggle.addEventListener("click", toggleGpsTracking);
         }
 
         // ────────────────────────────────────────────────
@@ -544,20 +597,24 @@ initSidebar("sidebar-container");
             markersGroup.clearLayers();
             agencyListContainer.innerHTML = "";
 
-            const validAgencies = agencies.filter(a => isValidCoord(a.lat, a.lng));
-            agencyCount.innerText = validAgencies.length;
-
-            if (validAgencies.length === 0) {
+            // Sin resultados
+            if (agencies.length === 0) {
+                agencyCount.innerText = "0";
                 agencyListContainer.innerHTML = `
                     <div class="text-center py-8 text-slate-500 text-xs">
                         <i class="fa fa-map-pin-slash text-2xl mb-2 block text-slate-700"></i>
-                        No hay agencias con coordenadas válidas.
+                        No hay agencias que coincidan.
                     </div>`;
+                map.setView(SAN_JUAN_CENTER, SAN_JUAN_ZOOM);
                 return;
             }
 
+            agencyCount.innerText = agencies.length;
+
+            const validAgencies = agencies.filter(a => isValidCoord(a.lat, a.lng));
             const bounds = [];
 
+            // ── MARCADORES (solo agencias con coordenadas válidas) ──
             validAgencies.forEach(agency => {
                 const lat = Number(agency.lat);
                 const lng = Number(agency.lng);
@@ -565,7 +622,6 @@ initSidebar("sidebar-container");
 
                 const color = zoneColorMap[agency.zona] || '#6366f1';
 
-                // ── Marcador ──
                 const marker = L.circleMarker([lat, lng], {
                     radius: 8,
                     fillColor: color,
@@ -575,7 +631,7 @@ initSidebar("sidebar-container");
                     fillOpacity: 0.95
                 });
 
-                // ── Popup construido con DOM (safe por defecto) ──
+                // ── Popup ──
                 const popup = document.createElement("div");
                 popup.className = "space-y-2 text-xs min-w-[200px]";
 
@@ -620,16 +676,12 @@ initSidebar("sidebar-container");
 
                 popup.appendChild(badges);
 
-                // Botón de navegación Waze / Maps
-const btnNavegar = document.createElement("button");
-btnNavegar.className = "w-full mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-2 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors";
-btnNavegar.innerHTML = `<i class="fa fa-location-arrow"></i> Navegar a Agencia`;
-btnNavegar.addEventListener("click", () => {
-    abrirNavegador(lat, lng);
-});
-popup.appendChild(btnNavegar);
+                const btnNavegar = document.createElement("button");
+                btnNavegar.className = "w-full mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-2 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors";
+                btnNavegar.innerHTML = `<i class="fa fa-location-arrow"></i> Navegar a Agencia`;
+                btnNavegar.addEventListener("click", () => abrirNavegador(lat, lng));
+                popup.appendChild(btnNavegar);
 
-                // Botón de editar (solo admin)
                 if (isAdmin) {
                     const btnEdit = document.createElement("button");
                     btnEdit.className = "w-full mt-2 bg-brand-600 hover:bg-brand-500 text-white font-bold py-1.5 px-2 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors";
@@ -643,10 +695,19 @@ popup.appendChild(btnNavegar);
 
                 marker.bindPopup(popup);
                 markersGroup.addLayer(marker);
+            });
 
-                // ── Tarjeta lateral ──
+            // ── LISTA LATERAL (TODAS las agencias, tengan o no coords) ──
+            agencies.forEach(agency => {
+                const hasCoords = isValidCoord(agency.lat, agency.lng);
+                const color = zoneColorMap[agency.zona] || '#6366f1';
+
                 const card = document.createElement("div");
-                card.className = "p-3 bg-slate-950/60 border border-slate-800 hover:border-brand-500/50 rounded-xl cursor-pointer transition-all space-y-1";
+                card.className = `p-3 bg-slate-950/60 border rounded-xl transition-all space-y-1 ${
+                    hasCoords
+                        ? "border-slate-800 hover:border-brand-500/50 cursor-pointer"
+                        : "border-slate-800/60 opacity-80"
+                }`;
 
                 const cardHeader = document.createElement("div");
                 cardHeader.className = "flex justify-between items-center gap-2";
@@ -681,21 +742,142 @@ popup.appendChild(btnNavegar);
                 addrLine.textContent = agency.direccion || 'Sin dirección';
                 card.appendChild(addrLine);
 
-                card.addEventListener("click", () => {
-                    map.flyTo([lat, lng], 16, { duration: 1.2 });
-                    // Cerrar panel en mobile
-                    agencyListPanel.classList.remove("open");
-                });
+                // Badge si no tiene coords
+                if (!hasCoords) {
+                    const noCoordsBadge = document.createElement("span");
+                    noCoordsBadge.className = "inline-block mt-1 text-[9px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded";
+                    noCoordsBadge.textContent = "Sin coordenadas";
+                    card.appendChild(noCoordsBadge);
+                }
+
+                // Solo las que tienen coords pueden centrar el mapa
+                if (hasCoords) {
+                    card.addEventListener("click", () => {
+                        map.flyTo([Number(agency.lat), Number(agency.lng)], 16, { duration: 1.2 });
+                        agencyListPanel.classList.remove("open");
+                    });
+                }
 
                 agencyListContainer.appendChild(card);
             });
 
-            // Ajustar vista
-            if (bounds.length > 0) {
-                map.fitBounds(bounds, { padding: [50, 50] });
+            // ── Ajuste de vista ──
+            // NO se hace fitBounds automático para respetar San Juan como centro.
+            // El usuario puede recentrar con el botón.
+            // (Si quieres que se auto-ajuste al cargar, descomenta las 2 líneas siguientes)
+            // if (bounds.length > 0) map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+        }
+
+                // ════════════════════════════════════════════════════════
+        // GPS — UBICACIÓN DEL USUARIO
+        // ════════════════════════════════════════════════════════
+        function toggleGpsTracking() {
+            if (gpsActive) {
+                stopGpsTracking();
+            } else {
+                startGpsTracking();
             }
         }
 
+        function startGpsTracking() {
+            if (!navigator.geolocation) {
+                showToast("Tu navegador no soporta geolocalización.", "error");
+                return;
+            }
+
+            gpsActive = true;
+            btnGpsToggle.classList.add("text-emerald-400", "border-emerald-500/40");
+            btnGpsToggle.title = "Detener seguimiento GPS";
+            gpsAccuracyBadge.classList.remove("hidden");
+            gpsAccuracyText.textContent = "Localizando...";
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const accuracy = pos.coords.accuracy;
+
+                    // Marcador del usuario (primera vez: crear y centrar)
+                    if (userLocationMarker) {
+                        userLocationMarker.setLatLng([lat, lng]);
+                    } else {
+                        const userIcon = L.divIcon({
+                            className: "",
+                            html: `<div class="gps-user-marker"></div>`,
+                            iconSize: [20, 20],
+                            iconAnchor: [10, 10]
+                        });
+                        userLocationMarker = L.marker([lat, lng], {
+                            icon: userIcon,
+                            zIndexOffset: 1000,
+                            interactive: false
+                        }).addTo(map);
+                        // Auto-centrar en la primera lectura
+                        map.flyTo([lat, lng], 16, { duration: 1.2 });
+                    }
+
+                    // Círculo de precisión
+                    if (userAccuracyCircle) {
+                        userAccuracyCircle.setLatLng([lat, lng]).setRadius(accuracy);
+                    } else {
+                        userAccuracyCircle = L.circle([lat, lng], {
+                            radius: accuracy,
+                            color: "#3b82f6",
+                            fillColor: "#3b82f6",
+                            fillOpacity: 0.15,
+                            weight: 1,
+                            interactive: false
+                        }).addTo(map);
+                    }
+
+                    // Badge de precisión (color según calidad)
+                    gpsAccuracyText.textContent = `±${Math.round(accuracy)} m`;
+                    const base = "absolute top-3 left-3 z-[900] px-2.5 py-1.5 rounded-lg bg-slate-900/95 backdrop-blur-md border text-slate-200 text-[11px] font-bold shadow-xl flex items-center gap-1.5";
+                    if (accuracy <= 20) {
+                        gpsAccuracyBadge.className = `${base} border-emerald-500/40`;
+                    } else if (accuracy <= 50) {
+                        gpsAccuracyBadge.className = `${base} border-amber-500/40`;
+                    } else {
+                        gpsAccuracyBadge.className = `${base} border-rose-500/40`;
+                    }
+                },
+                (err) => {
+                    let msg = "No se pudo obtener tu ubicación.";
+                    if (err.code === 1) msg = "Permiso de ubicación denegado.";
+                    if (err.code === 2) msg = "Ubicación no disponible.";
+                    if (err.code === 3) msg = "Tiempo de espera agotado.";
+                    showToast(msg, "error");
+                    stopGpsTracking();
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+            );
+        }
+
+        function stopGpsTracking() {
+            if (gpsWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+            }
+            if (userLocationMarker) {
+                map.removeLayer(userLocationMarker);
+                userLocationMarker = null;
+            }
+            if (userAccuracyCircle) {
+                map.removeLayer(userAccuracyCircle);
+                userAccuracyCircle = null;
+            }
+            gpsActive = false;
+            btnGpsToggle.classList.remove("text-emerald-400", "border-emerald-500/40");
+            btnGpsToggle.title = "Mostrar mi ubicación";
+            gpsAccuracyBadge.classList.add("hidden");
+        }
+
+        // Limpieza al cerrar la página
+        window.addEventListener("pagehide", () => {
+            if (gpsWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+            }
+        });
         // ────────────────────────────────────────────────
         // MODAL EDITAR
         // ────────────────────────────────────────────────

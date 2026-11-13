@@ -1,15 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="es" class="h-full bg-slate-950">
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#020617" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Optimizador de Rutas | GesagPro</title>
-<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -32,10 +32,12 @@
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <style>
-        html, body {
+        html,
+        body {
             height: 100%;
             overflow: hidden;
             overscroll-behavior: none;
@@ -49,17 +51,36 @@
         }
 
         @media (max-width: 767px) {
-            input, select, textarea, button {
+
+            input,
+            select,
+            textarea,
+            button {
                 font-size: 16px !important;
             }
         }
 
-        .custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
 
-        .safe-top    { padding-top:    env(safe-area-inset-top, 0); }
-        .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0); }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
+
+        .safe-top {
+            padding-top: env(safe-area-inset-top, 0);
+        }
+
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
 
         #map {
             position: absolute;
@@ -70,15 +91,25 @@
         .leaflet-tile-pane {
             filter: brightness(0.65) invert(1) contrast(1.15) hue-rotate(200deg) saturate(0.9);
         }
-        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+
+        .leaflet-popup-content-wrapper,
+        .leaflet-popup-tip {
             background-color: #0f172a !important;
             color: #f8fafc !important;
             border: 1px solid #334155;
             border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
         }
-        .leaflet-popup-content { margin: 12px 14px; }
-        .leaflet-popup-close-button { color: #94a3b8 !important; font-size: 22px !important; }
+
+        .leaflet-popup-content {
+            margin: 12px 14px;
+        }
+
+        .leaflet-popup-close-button {
+            color: #94a3b8 !important;
+            font-size: 22px !important;
+        }
+
         .leaflet-control-zoom a {
             background-color: #0f172a !important;
             color: #cbd5e1 !important;
@@ -95,6 +126,7 @@
                 left: auto !important;
                 right: 10px !important;
             }
+
             .leaflet-control-attribution {
                 font-size: 9px !important;
                 padding: 1px 4px !important;
@@ -113,8 +145,9 @@
             font-weight: 800;
             font-size: 13px;
             border: 3px solid white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
         }
+
         .stop-marker.start {
             background: #10b981;
             width: 38px;
@@ -131,7 +164,7 @@
             background: #0f172a;
             border-top-left-radius: 20px;
             border-top-right-radius: 20px;
-            box-shadow: 0 -10px 40px rgba(0,0,0,0.6);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
             transform: translateY(0);
             transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
             display: flex;
@@ -141,9 +174,17 @@
             padding-bottom: env(safe-area-inset-bottom, 0);
         }
 
-        #bottomSheet[data-state="peek"]     { transform: translateY(calc(92dvh - 120px)); }
-        #bottomSheet[data-state="half"]     { transform: translateY(calc(92dvh - 50dvh)); }
-        #bottomSheet[data-state="expanded"] { transform: translateY(0); }
+        #bottomSheet[data-state="peek"] {
+            transform: translateY(calc(92dvh - 120px));
+        }
+
+        #bottomSheet[data-state="half"] {
+            transform: translateY(calc(92dvh - 50dvh));
+        }
+
+        #bottomSheet[data-state="expanded"] {
+            transform: translateY(0);
+        }
 
         .drag-handle {
             padding: 8px 0 4px;
@@ -154,6 +195,7 @@
             user-select: none;
             flex-shrink: 0;
         }
+
         .drag-handle::after {
             content: '';
             width: 40px;
@@ -162,7 +204,10 @@
             border-radius: 3px;
             transition: background 0.2s;
         }
-        .drag-handle:active::after { background: #6366f1; }
+
+        .drag-handle:active::after {
+            background: #6366f1;
+        }
 
         @media (min-width: 768px) {
             #bottomSheet {
@@ -176,7 +221,10 @@
                 border-right: 1px solid #1e293b;
                 box-shadow: none;
             }
-            .drag-handle { display: none; }
+
+            .drag-handle {
+                display: none;
+            }
         }
 
         #topBar {
@@ -189,10 +237,15 @@
             padding-top: calc(8px + env(safe-area-inset-top, 0));
             pointer-events: none;
         }
-        #topBar > * { pointer-events: auto; }
+
+        #topBar>* {
+            pointer-events: auto;
+        }
 
         @media (min-width: 768px) {
-            #topBar { display: none; }
+            #topBar {
+                display: none;
+            }
         }
 
         .glass-btn {
@@ -200,7 +253,7 @@
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(51, 65, 85, 0.6);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
             min-width: 44px;
             min-height: 44px;
             display: flex;
@@ -208,7 +261,10 @@
             justify-content: center;
             transition: transform 0.1s;
         }
-        .glass-btn:active { transform: scale(0.94); }
+
+        .glass-btn:active {
+            transform: scale(0.94);
+        }
 
         #fabCalculate {
             position: fixed;
@@ -219,8 +275,14 @@
             min-width: 60px;
             min-height: 60px;
         }
-        #fabCalculate:active { transform: scale(0.94); }
-        #fabCalculate:disabled { opacity: 0.4; }
+
+        #fabCalculate:active {
+            transform: scale(0.94);
+        }
+
+        #fabCalculate:disabled {
+            opacity: 0.4;
+        }
 
         body[data-sheet="half"] #fabCalculate,
         body[data-sheet="expanded"] #fabCalculate {
@@ -230,7 +292,9 @@
         }
 
         @media (min-width: 768px) {
-            #fabCalculate { display: none !important; }
+            #fabCalculate {
+                display: none !important;
+            }
         }
 
         .sheet-tab {
@@ -253,8 +317,15 @@
             background: transparent;
             cursor: pointer;
         }
-        .sheet-tab i { font-size: 16px; }
-        .sheet-tab.active { color: #a5b4fc; }
+
+        .sheet-tab i {
+            font-size: 16px;
+        }
+
+        .sheet-tab.active {
+            color: #a5b4fc;
+        }
+
         .sheet-tab.active::after {
             content: '';
             position: absolute;
@@ -265,10 +336,18 @@
             background: #6366f1;
             border-radius: 2px 2px 0 0;
         }
-        .sheet-tab:active { background: rgba(99, 102, 241, 0.08); }
 
-        .sheet-panel { display: none; }
-        .sheet-panel.active { display: block; }
+        .sheet-tab:active {
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .sheet-panel {
+            display: none;
+        }
+
+        .sheet-panel.active {
+            display: block;
+        }
 
         .agency-row {
             display: flex;
@@ -284,7 +363,11 @@
             cursor: pointer;
             user-select: none;
         }
-        .agency-row:active { background: rgba(99, 102, 241, 0.12); }
+
+        .agency-row:active {
+            background: rgba(99, 102, 241, 0.12);
+        }
+
         .agency-row.selected {
             background: rgba(99, 102, 241, 0.15);
             border-color: rgba(99, 102, 241, 0.4);
@@ -297,6 +380,7 @@
             max-height: 100dvh;
             border-radius: 0;
         }
+
         @media (min-width: 640px) {
             .modal-card {
                 max-width: 640px;
@@ -320,8 +404,13 @@
             gap: 16px;
         }
 
-        .swal2-container { z-index: 99999 !important; }
-        .swal2-popup { font-family: 'Plus Jakarta Sans', sans-serif !important; }
+        .swal2-container {
+            z-index: 99999 !important;
+        }
+
+        .swal2-popup {
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
 
         @media (min-width: 768px) {
             body {
@@ -332,6 +421,7 @@
                 height: 100vh;
                 overflow: hidden;
             }
+
             #sidebar {
                 position: relative !important;
                 transform: translateX(0) !important;
@@ -341,7 +431,13 @@
                 width: auto;
                 z-index: 10;
             }
-            #menuBackdrop, #btnOpenMenu, #btnCloseMenu { display: none !important; }
+
+            #menuBackdrop,
+            #btnOpenMenu,
+            #btnCloseMenu {
+                display: none !important;
+            }
+
             #bottomSheet {
                 position: relative !important;
                 transform: none !important;
@@ -357,7 +453,11 @@
                 z-index: 10;
                 overflow: hidden;
             }
-            .drag-handle { display: none !important; }
+
+            .drag-handle {
+                display: none !important;
+            }
+
             #map {
                 position: relative !important;
                 inset: auto !important;
@@ -367,9 +467,23 @@
                 width: 100%;
                 z-index: 1;
             }
-            #topBar, #fabCalculate { display: none !important; }
-            .leaflet-top.leaflet-left { top: 10px !important; left: auto !important; right: 10px !important; }
-            .safe-top, .safe-bottom { padding-top: 0; padding-bottom: 0; }
+
+            #topBar,
+            #fabCalculate {
+                display: none !important;
+            }
+
+            .leaflet-top.leaflet-left {
+                top: 10px !important;
+                left: auto !important;
+                right: 10px !important;
+            }
+
+            .safe-top,
+            .safe-bottom {
+                padding-top: 0;
+                padding-bottom: 0;
+            }
         }
 
         .stop-row {
@@ -383,22 +497,36 @@
             transition: all 0.2s;
             touch-action: manipulation;
         }
-        .stop-row.pending { border-left: 3px solid #475569; }
+
+        .stop-row.pending {
+            border-left: 3px solid #475569;
+        }
+
         .stop-row.current {
             border-left: 3px solid #6366f1;
             background: rgba(99, 102, 241, 0.08);
             box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3);
             animation: pulse-border 2s ease-in-out infinite;
         }
+
         @keyframes pulse-border {
-            0%, 100% { box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3); }
-            50% { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            }
         }
+
         .stop-row.visited {
             border-left: 3px solid #10b981;
             background: rgba(16, 185, 129, 0.06);
             opacity: 0.65;
         }
+
         .stop-row.visited .stop-name {
             text-decoration: line-through;
             text-decoration-thickness: 2px;
@@ -418,11 +546,28 @@
             cursor: pointer;
             font-size: 18px;
         }
-        .check-btn:active { transform: scale(0.9); }
 
-        .stop-row.pending .check-btn { border-color: #334155; background: #0f172a; color: #64748b; }
-        .stop-row.current .check-btn { border-color: #6366f1; background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
-        .stop-row.visited .check-btn { border-color: #10b981; background: #10b981; color: white; }
+        .check-btn:active {
+            transform: scale(0.9);
+        }
+
+        .stop-row.pending .check-btn {
+            border-color: #334155;
+            background: #0f172a;
+            color: #64748b;
+        }
+
+        .stop-row.current .check-btn {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+        }
+
+        .stop-row.visited .check-btn {
+            border-color: #10b981;
+            background: #10b981;
+            color: white;
+        }
 
         #progressCard {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
@@ -431,16 +576,19 @@
             padding: 14px;
             transition: all 0.3s;
         }
+
         #progressCard.completed {
             background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
             border-color: rgba(16, 185, 129, 0.35);
         }
+
         #progressFill {
             height: 6px;
             background: linear-gradient(90deg, #6366f1, #8b5cf6);
             border-radius: 999px;
             transition: width 0.4s cubic-bezier(0.32, 0.72, 0, 1);
         }
+
         #progressCard.completed #progressFill {
             background: linear-gradient(90deg, #10b981, #34d399);
         }
@@ -449,7 +597,8 @@
 
 <body class="bg-slate-950 text-slate-100 antialiased" data-sheet="peek">
 
-    <div id="bootOverlay" style="display: flex;" class="fixed inset-0 bg-slate-950 z-[9999] flex-col items-center justify-center space-y-3">
+    <div id="bootOverlay" style="display: flex;"
+        class="fixed inset-0 bg-slate-950 z-[9999] flex-col items-center justify-center space-y-3">
         <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Cargando rutas...</p>
     </div>
@@ -498,7 +647,8 @@
             <button class="sheet-tab" data-tab="agencies">
                 <i class="fa fa-store"></i>
                 <span>Agencias</span>
-                <span id="tabAgencyCount" class="absolute top-2 right-4 bg-brand-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] hidden">0</span>
+                <span id="tabAgencyCount"
+                    class="absolute top-2 right-4 bg-brand-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] hidden">0</span>
             </button>
             <button class="sheet-tab" data-tab="route">
                 <i class="fa fa-route"></i>
@@ -533,25 +683,30 @@
                         <div class="w-full border-t border-slate-800"></div>
                     </div>
                     <div class="relative flex justify-center">
-                        <span class="bg-slate-900 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">o</span>
+                        <span
+                            class="bg-slate-900 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">o</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <button data-start-mode="manual" class="start-mode-btn py-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-2">
+                    <button data-start-mode="manual"
+                        class="start-mode-btn py-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-2">
                         <i class="fa fa-keyboard"></i>
                         <span>Manual</span>
                     </button>
-                    <button data-start-mode="agency" class="start-mode-btn py-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-2">
+                    <button data-start-mode="agency"
+                        class="start-mode-btn py-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-2">
                         <i class="fa fa-store"></i>
                         <span>Agencia</span>
                     </button>
                 </div>
 
                 <div id="manualStartPanel" class="hidden space-y-3">
-                    <input type="number" step="any" id="startLat" inputmode="decimal" placeholder="Latitud (ej: 18.4861)"
+                    <input type="number" step="any" id="startLat" inputmode="decimal"
+                        placeholder="Latitud (ej: 18.4861)"
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 font-mono">
-                    <input type="number" step="any" id="startLng" inputmode="decimal" placeholder="Longitud (ej: -69.9312)"
+                    <input type="number" step="any" id="startLng" inputmode="decimal"
+                        placeholder="Longitud (ej: -69.9312)"
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 font-mono">
                     <button id="btnSetManualStart"
                         class="w-full py-3 bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white text-sm font-bold rounded-xl transition-all">
@@ -560,25 +715,32 @@
                 </div>
 
                 <div id="agencyStartPanel" class="hidden">
-                    <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800 rounded-xl p-4 text-center">
+                    <div
+                        class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800 rounded-xl p-4 text-center">
                         <i class="fa fa-info-circle text-brand-400 mb-2 block text-lg"></i>
-                        Ve a la pestaña <b class="text-brand-400">Agencias</b>, busca una y toca el ícono <i class="fa fa-flag-checkered text-emerald-400"></i> para marcarla como punto de partida.
+                        Ve a la pestaña <b class="text-brand-400">Agencias</b>, busca una y toca el ícono <i
+                            class="fa fa-flag-checkered text-emerald-400"></i> para marcarla como punto de partida.
                     </div>
-                    <button id="btnGoToAgencies" class="w-full mt-3 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition-all">
+                    <button id="btnGoToAgencies"
+                        class="w-full mt-3 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition-all">
                         <i class="fa fa-arrow-right mr-2"></i>Ir a Agencias
                     </button>
                 </div>
 
-                <div id="startPointStatus" class="hidden bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4 flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <div id="startPointStatus"
+                    class="hidden bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4 flex items-start gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                         <i class="fa fa-flag-checkered"></i>
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Punto de partida</p>
-                        <p class="text-sm font-semibold text-slate-100 truncate mt-0.5" id="startPointLabel">Sin definir</p>
+                        <p class="text-sm font-semibold text-slate-100 truncate mt-0.5" id="startPointLabel">Sin definir
+                        </p>
                         <p class="text-[11px] text-slate-500 font-mono truncate" id="startPointCoords">—</p>
                     </div>
-                    <button id="btnClearStart" class="text-slate-500 hover:text-rose-400 p-2 -m-2" aria-label="Eliminar punto de partida">
+                    <button id="btnClearStart" class="text-slate-500 hover:text-rose-400 p-2 -m-2"
+                        aria-label="Eliminar punto de partida">
                         <i class="fa fa-xmark text-lg"></i>
                     </button>
                 </div>
@@ -590,17 +752,21 @@
                     </h4>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Modo de transporte</label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Modo de
+                            transporte</label>
                         <div class="grid grid-cols-3 gap-2">
-                            <button data-profile="driving" class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
+                            <button data-profile="driving"
+                                class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
                                 <i class="fa fa-car text-lg"></i>
                                 <span class="text-[10px] font-bold">Auto</span>
                             </button>
-                            <button data-profile="cycling" class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
+                            <button data-profile="cycling"
+                                class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
                                 <i class="fa fa-bicycle text-lg"></i>
                                 <span class="text-[10px] font-bold">Bici</span>
                             </button>
-                            <button data-profile="walking" class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
+                            <button data-profile="walking"
+                                class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
                                 <i class="fa fa-person-walking text-lg"></i>
                                 <span class="text-[10px] font-bold">A pie</span>
                             </button>
@@ -609,7 +775,8 @@
                     </div>
 
                     <label class="flex items-center gap-3 cursor-pointer select-none py-2">
-                        <input type="checkbox" id="roundTripCheck" class="w-5 h-5 rounded bg-slate-950 border border-slate-700 text-emerald-500 focus:ring-0 focus:ring-offset-0">
+                        <input type="checkbox" id="roundTripCheck"
+                            class="w-5 h-5 rounded bg-slate-950 border border-slate-700 text-emerald-500 focus:ring-0 focus:ring-offset-0">
                         <span class="text-sm text-slate-300">Regresar al punto de partida</span>
                     </label>
                 </div>
@@ -619,17 +786,21 @@
             <div class="sheet-panel p-4 space-y-3" data-panel="agencies">
 
                 <div class="relative">
-                    <i class="fa fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"></i>
+                    <i
+                        class="fa fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"></i>
                     <input type="text" id="agencySearch" placeholder="Buscar por ID, dirección o zona..."
                         autocomplete="off" spellcheck="false"
                         class="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
-                    <button id="btnClearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-2" aria-label="Limpiar">
+                    <button id="btnClearSearch"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-2"
+                        aria-label="Limpiar">
                         <i class="fa fa-xmark"></i>
                     </button>
                 </div>
 
                 <div class="flex gap-2">
-                    <select id="zoneFilterList" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                    <select id="zoneFilterList"
+                        class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
                         <option value="ALL">Todas las zonas</option>
                     </select>
                 </div>
@@ -647,7 +818,8 @@
                     </button>
                 </div>
 
-                <div class="flex items-center justify-between bg-brand-600/10 border border-brand-500/20 rounded-2xl px-4 py-3">
+                <div
+                    class="flex items-center justify-between bg-brand-600/10 border border-brand-500/20 rounded-2xl px-4 py-3">
                     <span class="text-xs font-bold text-brand-400 uppercase tracking-wider">
                         <i class="fa fa-check-circle mr-2"></i>Seleccionadas
                     </span>
@@ -672,7 +844,8 @@
                     <h3 class="text-sm font-bold text-slate-300 mb-1">Sin ruta calculada</h3>
                     <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
                         Selecciona un punto de partida y al menos 2 agencias. Toca el botón
-                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-600 text-white text-[10px] font-bold mx-1 align-middle">
+                        <span
+                            class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-600 text-white text-[10px] font-bold mx-1 align-middle">
                             <i class="fa fa-route"></i>
                         </span>
                         para optimizar.
@@ -726,7 +899,8 @@
                     </div>
 
                     <div>
-                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <h4
+                            class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
                             <i class="fa fa-list-ol text-brand-400"></i>
                             Orden de paradas
                         </h4>
@@ -758,21 +932,27 @@
                             </div>
                         </div>
 
-                        <div class="mb-4 rounded-2xl border border-sky-500/20 bg-sky-950/20 p-3 space-y-3" aria-live="polite">
+                        <div class="mb-4 rounded-2xl border border-sky-500/20 bg-sky-950/20 p-3 space-y-3"
+                            aria-live="polite">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-sky-200"><i class="fa fa-location-crosshairs mr-1"></i> GPS inteligente</span>
+                                <span class="text-xs font-bold text-sky-200"><i
+                                        class="fa fa-location-crosshairs mr-1"></i> GPS inteligente</span>
                                 <span id="smartGpsAccuracy" class="text-[11px] text-slate-400">Sin ubicación</span>
                             </div>
-                            <p id="smartGpsNext" class="text-xs text-slate-300">Activa el GPS para ver la distancia a la siguiente agencia.</p>
+                            <p id="smartGpsNext" class="text-xs text-slate-300">Activa el GPS para ver la distancia a la
+                                siguiente agencia.</p>
                             <div class="grid grid-cols-2 gap-2">
-                                <button id="btnSmartReroute" disabled class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold">
+                                <button id="btnSmartReroute" disabled
+                                    class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold">
                                     <i class="fa fa-arrows-rotate mr-1"></i> Reoptimizar pendientes
                                 </button>
-                                <button id="btnStopGps" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                                <button id="btnStopGps"
+                                    class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
                                     <i class="fa fa-location-dot mr-1"></i> Detener GPS
                                 </button>
                             </div>
-                            <p class="text-[10px] text-slate-500">Se solicitará confirmación al llegar. El rastreo funciona mientras la página permanezca abierta y el navegador permita GPS.</p>
+                            <p class="text-[10px] text-slate-500">Se solicitará confirmación al llegar. El rastreo
+                                funciona mientras la página permanezca abierta y el navegador permita GPS.</p>
                         </div>
 
                         <div id="routeStopsList" class="space-y-2"></div>
@@ -792,7 +972,8 @@
         </div>
     </div>
 
-    <div id="stopsModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-0 sm:p-4">
+    <div id="stopsModal"
+        class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-0 sm:p-4">
         <div class="modal-card bg-slate-900 border border-slate-800 flex flex-col shadow-2xl">
             <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center safe-top">
                 <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
@@ -809,7 +990,8 @@
         </div>
     </div>
 
-    <div id="saveRouteModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-0 sm:p-4">
+    <div id="saveRouteModal"
+        class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-0 sm:p-4">
         <div class="modal-card sm:!h-auto bg-slate-900 border border-slate-800 flex flex-col shadow-2xl">
             <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center safe-top">
                 <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
@@ -823,13 +1005,15 @@
 
             <div class="p-6 space-y-4 overflow-y-auto">
                 <div>
-                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Nombre de la ruta</label>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Nombre de la
+                        ruta</label>
                     <input type="text" id="routeName" maxlength="80" placeholder="Ej: Ruta Norte Lunes"
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
                 </div>
 
                 <p class="text-xs text-slate-500 leading-relaxed">
-                    Se guardará el orden exacto de las paradas, el punto de partida y las métricas para consultarla después.
+                    Se guardará el orden exacto de las paradas, el punto de partida y las métricas para consultarla
+                    después.
                 </p>
             </div>
 
@@ -885,77 +1069,75 @@
         const GPS_TRAIL_MAX_POINTS = 600;
         const DEFAULT_CENTER = [18.7357, -70.1627];
 
-        const bootOverlay      = document.getElementById("bootOverlay");
-        const userEmailSpan    = document.getElementById("userEmail");
-        const userRoleSpan     = document.getElementById("userRole");
-        const btnLogout        = document.getElementById("btnLogout");
+        const bootOverlay = document.getElementById("bootOverlay");
         const selectionCountBig = document.getElementById("selectionCountBig");
-        const tabAgencyCount   = document.getElementById("tabAgencyCount");
-        const fabCalculate     = document.getElementById("fabCalculate");
+
+        const tabAgencyCount = document.getElementById("tabAgencyCount");
+        const fabCalculate = document.getElementById("fabCalculate");
         const btnCalculateDesktop = document.getElementById("btnCalculateDesktop");
         const btnCalculateDesktopText = document.getElementById("btnCalculateDesktopText");
-        const fabIcon          = document.getElementById("fabIcon");
-        const fabLabel         = document.getElementById("fabLabel");
-        const topBarStatus     = document.getElementById("topBarStatus");
-        const btnRecenter      = document.getElementById("btnRecenter");
+        const fabIcon = document.getElementById("fabIcon");
+        const fabLabel = document.getElementById("fabLabel");
+        const topBarStatus = document.getElementById("topBarStatus");
+        const btnRecenter = document.getElementById("btnRecenter");
 
-        const bottomSheet      = document.getElementById("bottomSheet");
-        const dragHandle       = document.getElementById("dragHandle");
+        const bottomSheet = document.getElementById("bottomSheet");
+        const dragHandle = document.getElementById("dragHandle");
 
         const agencyListForRoute = document.getElementById("agencyListForRoute");
-        const agencySearch     = document.getElementById("agencySearch");
-        const btnClearSearch   = document.getElementById("btnClearSearch");
-        const zoneFilterList   = document.getElementById("zoneFilterList");
+        const agencySearch = document.getElementById("agencySearch");
+        const btnClearSearch = document.getElementById("btnClearSearch");
+        const zoneFilterList = document.getElementById("zoneFilterList");
         const btnSelectAllFiltered = document.getElementById("btnSelectAllFiltered");
-        const btnDeselectAll   = document.getElementById("btnDeselectAll");
+        const btnDeselectAll = document.getElementById("btnDeselectAll");
 
-        const roundTripCheck   = document.getElementById("roundTripCheck");
-        const profileInput     = document.getElementById("profileInput");
+        const roundTripCheck = document.getElementById("roundTripCheck");
+        const profileInput = document.getElementById("profileInput");
 
         const startPointStatus = document.getElementById("startPointStatus");
-        const startPointLabel  = document.getElementById("startPointLabel");
+        const startPointLabel = document.getElementById("startPointLabel");
         const startPointCoords = document.getElementById("startPointCoords");
-        const btnClearStart    = document.getElementById("btnClearStart");
+        const btnClearStart = document.getElementById("btnClearStart");
         const btnUseMyLocation = document.getElementById("btnUseMyLocation");
         const btnUseMyLocationText = document.getElementById("btnUseMyLocationText");
-        const geoStatus        = document.getElementById("geoStatus");
+        const geoStatus = document.getElementById("geoStatus");
         const manualStartPanel = document.getElementById("manualStartPanel");
         const agencyStartPanel = document.getElementById("agencyStartPanel");
         const btnSetManualStart = document.getElementById("btnSetManualStart");
-        const btnGoToAgencies  = document.getElementById("btnGoToAgencies");
+        const btnGoToAgencies = document.getElementById("btnGoToAgencies");
 
-        const calcOverlay      = document.getElementById("calcOverlay");
-        const calcStatusText   = document.getElementById("calcStatusText");
-        const calcStatusSub    = document.getElementById("calcStatusSub");
+        const calcOverlay = document.getElementById("calcOverlay");
+        const calcStatusText = document.getElementById("calcStatusText");
+        const calcStatusSub = document.getElementById("calcStatusSub");
 
-        const routeEmpty       = document.getElementById("routeEmpty");
-        const routeContent     = document.getElementById("routeContent");
-        const summaryDistance  = document.getElementById("summaryDistance");
-        const summaryDuration  = document.getElementById("summaryDuration");
-        const summaryStops     = document.getElementById("summaryStops");
-        const routeStopsList   = document.getElementById("routeStopsList");
-        const progressCard     = document.getElementById("progressCard");
-        const progressLabel    = document.getElementById("progressLabel");
-        const progressPct      = document.getElementById("progressPct");
-        const progressFill     = document.getElementById("progressFill");
-        const btnMarkNext      = document.getElementById("btnMarkNext");
+        const routeEmpty = document.getElementById("routeEmpty");
+        const routeContent = document.getElementById("routeContent");
+        const summaryDistance = document.getElementById("summaryDistance");
+        const summaryDuration = document.getElementById("summaryDuration");
+        const summaryStops = document.getElementById("summaryStops");
+        const routeStopsList = document.getElementById("routeStopsList");
+        const progressCard = document.getElementById("progressCard");
+        const progressLabel = document.getElementById("progressLabel");
+        const progressPct = document.getElementById("progressPct");
+        const progressFill = document.getElementById("progressFill");
+        const btnMarkNext = document.getElementById("btnMarkNext");
         const btnResetProgress = document.getElementById("btnResetProgress");
         const btnSmartReroute = document.getElementById("btnSmartReroute");
         const btnStopGps = document.getElementById("btnStopGps");
         const smartGpsAccuracy = document.getElementById("smartGpsAccuracy");
         const smartGpsNext = document.getElementById("smartGpsNext");
 
-        const btnOpenGoogleMaps   = document.getElementById("btnOpenGoogleMaps");
-        const btnShowDetails      = document.getElementById("btnShowDetails");
+        const btnOpenGoogleMaps = document.getElementById("btnOpenGoogleMaps");
+        const btnShowDetails = document.getElementById("btnShowDetails");
         const btnExportRouteExcel = document.getElementById("btnExportRouteExcel");
-        const btnSaveRoute        = document.getElementById("btnSaveRoute");
+        const btnSaveRoute = document.getElementById("btnSaveRoute");
 
-        const stopsModal       = document.getElementById("stopsModal");
-        const stopsModalBody   = document.getElementById("stopsModalBody");
+        const stopsModal = document.getElementById("stopsModal");
+        const stopsModalBody = document.getElementById("stopsModalBody");
         const btnCloseStopsModal = document.getElementById("btnCloseStopsModal");
 
-        const saveRouteModal   = document.getElementById("saveRouteModal");
-        const routeNameInput   = document.getElementById("routeName");
+        const saveRouteModal = document.getElementById("saveRouteModal");
+        const routeNameInput = document.getElementById("routeName");
         const btnCloseSaveModal = document.getElementById("btnCloseSaveModal");
         const btnCancelSaveRoute = document.getElementById("btnCancelSaveRoute");
         const btnConfirmSaveRoute = document.getElementById("btnConfirmSaveRoute");
@@ -982,91 +1164,74 @@
         let promptedArrivalKey = null;
         let arrivalPromptOpen = false;
 
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.replace("login.html");
+                return;
+            }
 
-        btnLogout.addEventListener("click", async () => {
-            const res = await Swal.fire({
-                title: "¿Cerrar sesión?",
-                icon: "question",
-                showCancelButton: true,
-                confirmButtonText: "Sí, salir",
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: "#e11d48",
-                cancelButtonColor: "#475569"
-            });
-            if (!res.isConfirmed) return;
-            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-            await signOut(auth);
-            window.location.replace("login.html");
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userSnap.exists()) {
+                    await Swal.fire("Cuenta no registrada", "Contacta al administrador.", "error");
+                    await signOut(auth);
+                    window.location.replace("login.html");
+                    return;
+                }
+
+
+
+                const userData = userSnap.data();
+                if (userData.enabled === false) {
+                    await Swal.fire("Usuario inhabilitado", "Tu acceso ha sido revocado.", "warning");
+                    await signOut(auth);
+                    window.location.replace("login.html");
+                    return;
+                }
+
+                isAdmin = userData.role === "admin";   // ✅ Asigna a la variable del módulo
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
+
+
+                // 🔒 VALIDACIÓN DE ACCESO AL MÓDULO DE RUTAS
+                if (!isAdmin && !modulos.includes("rutas")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de optimización de rutas.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    window.location.replace("index.html");
+                    return;
+                }
+
+                if (!isAdmin) {
+                    document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
+                }
+
+                if (!mapInitialized) {
+                    initMap();
+                    mapInitialized = true;
+                }
+
+                if (!controlsInitialized) {
+                    setupBottomSheet();
+                    setupSheetTabs();
+                    setupProfileButtons();
+                    setupStartModeButtons();
+                    setupEventListeners();
+                    controlsInitialized = true;
+                }
+
+                await loadAgencies();
+                bootOverlay.style.display = "none";
+
+            } catch (err) {
+                console.error("[boot] ❌ ERROR:", err);
+                window.location.replace("login.html");
+            }
         });
 
-        onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-        window.location.replace("login.html");
-        return;
-    }
-
-    userEmailSpan.innerText = user.email;
-
-    try {
-        const userSnap = await getDoc(doc(db, "users", user.uid));
-        if (!userSnap.exists()) {
-            await Swal.fire("Cuenta no registrada", "Contacta al administrador.", "error");
-            await signOut(auth);
-            window.location.replace("login.html");
-            return;
-        }
-
-        const userData = userSnap.data();
-        if (userData.enabled === false) {
-            await Swal.fire("Usuario inhabilitado", "Tu acceso ha sido revocado.", "warning");
-            await signOut(auth);
-            window.location.replace("login.html");
-            return;
-        }
-
-        const isAdmin = userData.role === "admin";
-        const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
-        
-        // 🔒 VALIDACIÓN DE ACCESO AL MÓDULO DE RUTAS
-        if (!isAdmin && !modulos.includes("rutas")) {
-            await Swal.fire({
-                icon: "error",
-                title: "Acceso denegado",
-                text: "No tienes permiso para acceder al módulo de optimización de rutas.",
-                confirmButtonText: "Aceptar"
-            });
-            window.location.replace("index.html");
-            return;
-        }
-
-        userRoleSpan.innerText = isAdmin ? "Administrador" : "Visualizador";
-
-        if (!isAdmin) {
-            document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
-        }
-
-        if (!mapInitialized) {
-            initMap();
-            mapInitialized = true;
-        }
-
-        if (!controlsInitialized) {
-            setupBottomSheet();
-            setupSheetTabs();
-            setupProfileButtons();
-            setupStartModeButtons();
-            setupEventListeners();
-            controlsInitialized = true;
-        }
-
-        await loadAgencies();
-        bootOverlay.style.display = "none";
-
-    } catch (err) {
-        console.error("[boot] ❌ ERROR:", err);
-        window.location.replace("login.html");
-    }
-});
         function initMap() {
             map = L.map("map", {
                 zoomControl: true,
@@ -1151,8 +1316,8 @@
                 const halfY = h - window.innerHeight * 0.5;
 
                 const distances = [
-                    { state: "peek",     dist: Math.abs(currentTransform - peekY) },
-                    { state: "half",     dist: Math.abs(currentTransform - halfY) },
+                    { state: "peek", dist: Math.abs(currentTransform - peekY) },
+                    { state: "half", dist: Math.abs(currentTransform - halfY) },
                     { state: "expanded", dist: Math.abs(currentTransform - 0) }
                 ];
                 distances.sort((a, b) => a.dist - b.dist);
@@ -1458,7 +1623,7 @@
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
             );
         }
-        
+
         function updateLiveUserMarker(lat, lng, label) {
             const liveIcon = L.divIcon({
                 className: "",
@@ -1615,9 +1780,8 @@
             row.className = `agency-row${isSelected ? " selected" : ""}`;
 
             const cb = document.createElement("div");
-            cb.className = `w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
-                isSelected ? "bg-brand-600 border-brand-500" : "bg-slate-950 border-slate-700"
-            }`;
+            cb.className = `w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${isSelected ? "bg-brand-600 border-brand-500" : "bg-slate-950 border-slate-700"
+                }`;
             if (isSelected) cb.innerHTML = `<i class="fa fa-check text-white text-xs"></i>`;
             row.appendChild(cb);
 
@@ -1642,11 +1806,10 @@
             row.appendChild(content);
 
             const btnStart = document.createElement("button");
-            btnStart.className = `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all text-base ${
-                isStart
+            btnStart.className = `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all text-base ${isStart
                     ? "bg-emerald-500/20 text-emerald-400"
                     : "text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 active:bg-emerald-500/20"
-            }`;
+                }`;
             btnStart.title = isStart ? "Este es el punto de partida" : "Marcar como punto de partida";
             btnStart.innerHTML = `<i class="fa fa-flag-checkered"></i>`;
             btnStart.addEventListener("click", (e) => {
@@ -2100,7 +2263,7 @@
             const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
             progressLabel.textContent = `${done} de ${total} visitadas`;
-            progressPct.textContent =`${pct}%`;
+            progressPct.textContent = `${pct}%`;
             progressFill.style.width = `${pct}%`;
         }
 
@@ -2162,7 +2325,7 @@
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Ruta");
-            XLSX.writeFile(wb, `Ruta_${new Date().toISOString().slice(0,10)}.xlsx`);
+            XLSX.writeFile(wb, `Ruta_${new Date().toISOString().slice(0, 10)}.xlsx`);
         }
 
         function showSaveRouteModal() {
@@ -2229,6 +2392,5 @@
         }
     </script>
 </body>
+
 </html>
-
-

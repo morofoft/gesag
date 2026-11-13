@@ -206,6 +206,626 @@ initSidebar("sidebar-container");
 
 
 ================================================================================
+ARCHIVO: bitacora.html
+================================================================================
+
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bitácora y Pendientes | GesagPro</title>
+
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex antialiased">
+
+    <!-- OVERLAY DE VERIFICACIÓN DE SESIÓN -->
+    <div id="bootOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Verificando Sesión...</p>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar-container" class="h-full flex shrink-0"></div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="mainContent" class="flex-1 flex flex-col min-h-screen overflow-hidden hidden">
+
+        <!-- HEADER -->
+        <header class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 backdrop-blur-md">
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0" aria-label="Abrir menú">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="text-base font-bold text-slate-100 truncate">Bitácora de Campo & Pendientes</h1>
+                    <p class="text-[11px] text-slate-400 truncate">Notas rápidas, retiros, seguimiento e historial</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="roleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                    <i class="fa-solid fa-clipboard-list text-xs"></i>
+                    <span id="roleBadgeText">Bitácora</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-8 space-y-6 bg-slate-950">
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- FORMULARIO NUEVA NOTA / PENDIENTE (5 columnas) -->
+                <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 p-6 rounded-3xl shadow-xl backdrop-blur-xl space-y-5">
+                    <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-brand-500"></i>
+                        Registrar Nuevo Pendiente / Nota
+                    </h2>
+
+                    <form id="bitacoraForm" class="space-y-4" novalidate>
+                        
+                        <!-- Tipo de Registro (Agencia BD vs Libre/Construcción) -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                    Ubicación / Agencia <span class="text-rose-400">*</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 text-[11px] text-brand-400 cursor-pointer font-semibold">
+                                    <input type="checkbox" id="chkCustomAgency" class="accent-brand-500 rounded">
+                                    <span>Agencia libre / En construcción</span>
+                                </label>
+                            </div>
+
+                            <!-- Buscador Interactivo de Agencias de la BD -->
+                            <div id="agencySelectWrap" class="relative">
+                                <input type="text" id="searchAgencyInput" placeholder="🔍 Escribe para buscar agencia o zona..." class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                                <input type="hidden" id="selectedAgencyId" value="">
+                                
+                                <!-- Dropdown de resultados de búsqueda -->
+                                <div id="agencyDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl max-h-56 overflow-y-auto custom-scroll z-50">
+                                    <!-- Dinámico -->
+                                </div>
+                            </div>
+
+                            <!-- Inputs para Agencia Libre / En Construcción -->
+                            <div id="agencyCustomWrap" class="hidden space-y-3">
+                                <input type="text" id="customAgencyName" maxlength="80" placeholder="Nombre de la agencia o lugar (ej. Local en Plaza Central)" class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                                <input type="text" id="customAgencyZone" maxlength="50" placeholder="Zona o sector (ej. ZONA NORTE / EN OBRA)" class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+
+                        <!-- Categoría / Tipo de Nota -->
+                        <div>
+                            <label for="selectCategory" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                Categoría <span class="text-rose-400">*</span>
+                            </label>
+                            <select id="selectCategory" required class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                <option value="Pendiente a retirar / Entregar">Pendiente a retirar / Entregar</option>
+                                <option value="Incidencia / Faltante técnico">Incidencia / Faltante técnico</option>
+                                <option value="Visita de supervisión realizada">Visita de supervisión realizada</option>
+                                <option value="Nota general / En construcción">Nota general / En construcción</option>
+                            </select>
+                        </div>
+
+                        <!-- Prioridad -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Prioridad</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-center text-xs font-bold text-slate-300 hover:border-slate-600 transition flex items-center justify-center gap-1.5">
+                                    <input type="radio" name="priority" value="baja" class="accent-brand-500"> Baja
+                                </label>
+                                <label class="cursor-pointer bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-center text-xs font-bold text-amber-400 hover:border-amber-500/50 transition flex items-center justify-center gap-1.5">
+                                    <input type="radio" name="priority" value="media" checked class="accent-brand-500"> Media
+                                </label>
+                                <label class="cursor-pointer bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-center text-xs font-bold text-rose-400 hover:border-rose-500/50 transition flex items-center justify-center gap-1.5">
+                                    <input type="radio" name="priority" value="alta" class="accent-brand-500"> Urgente
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Detalle / Mensaje -->
+                        <div>
+                            <label for="txtMessage" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                Detalle de la nota / pendiente <span class="text-rose-400">*</span>
+                            </label>
+                            <textarea id="txtMessage" required rows="4" maxlength="500" placeholder="Ej. Dejé 2 rollos de etiquetas y falta retirar el dispositivo dañado..." class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-4 text-sm focus:outline-none focus:border-brand-500 custom-scroll resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" id="btnSubmitNote" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-bold py-3.5 px-6 rounded-xl transition shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            Guardar en Bitácora
+                        </button>
+                    </form>
+                </div>
+
+                <!-- LISTADO DE NOTAS Y PENDIENTES (7 columnas) -->
+                <div class="lg:col-span-7 space-y-4">
+
+                    <!-- Filtros de Estado -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-1.5 flex gap-1">
+                        <button data-filter="ALL" class="filter-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition bg-brand-600 text-white">Todos</button>
+                        <button data-filter="pendiente" class="filter-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">Pendientes</button>
+                        <button data-filter="en_proceso" class="filter-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">En Proceso</button>
+                        <button data-filter="resuelto" class="filter-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">Resueltos</button>
+                    </div>
+
+                    <!-- Contenedor de Tarjetas -->
+                    <div id="notesList" class="space-y-3 custom-scroll max-h-[700px] overflow-y-auto pr-1">
+                        <!-- Dinámico -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- SCRIPT DE LÓGICA -->
+    <script type="module">
+        import { initSidebar } from "./js/sidebar.js";
+        initSidebar("sidebar-container");
+
+        import { db, auth } from "./js/firebase/firebase.init.js";
+        import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, query, orderBy, onSnapshot, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // DOM Elements
+        const bootOverlay = document.getElementById("bootOverlay");
+        const mainContent = document.getElementById("mainContent");
+        const chkCustomAgency = document.getElementById("chkCustomAgency");
+        const agencySelectWrap = document.getElementById("agencySelectWrap");
+        const agencyCustomWrap = document.getElementById("agencyCustomWrap");
+        const searchAgencyInput = document.getElementById("searchAgencyInput");
+        const selectedAgencyId = document.getElementById("selectedAgencyId");
+        const agencyDropdown = document.getElementById("agencyDropdown");
+        const customAgencyName = document.getElementById("customAgencyName");
+        const customAgencyZone = document.getElementById("customAgencyZone");
+        const bitacoraForm = document.getElementById("bitacoraForm");
+        const notesList = document.getElementById("notesList");
+        
+        let currentUser = null;
+        let allAgencies = [];
+        let allNotes = [];
+        let activeFilter = "ALL";
+        let unsubscribe = null;
+
+        // Autenticación y permisos
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.replace("login.html"); return; }
+            currentUser = user;
+
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userSnap.exists() || userSnap.data().enabled === false) {
+                    await Swal.fire("Acceso denegado", "Tu cuenta no está autorizada.", "error");
+                    window.location.replace("login.html"); return;
+                }
+
+                bootOverlay.classList.add("hidden");
+                mainContent.classList.remove("hidden");
+
+                await loadAgenciesForSearch();
+                subscribeToNotes();
+                bindEvents();
+
+            } catch (err) {
+                console.error("Error al iniciar bitácora:", err);
+                window.location.replace("index.html");
+            }
+        });
+
+        // Cargar agencias para el buscador
+        async function loadAgenciesForSearch() {
+            try {
+                const snap = await getDocs(collection(db, "agencias"));
+                allAgencies = [];
+                snap.forEach(d => {
+                    const data = d.data();
+                    const realId = data.idReal ?? data.codigo ?? "";
+                    const zona = data.zona ? String(data.zona).toUpperCase() : "SIN ZONA";
+                    const name = data.nombre || `Agencia ID: ${realId}`;
+                    allAgencies.push({ id: d.id, name, zona, realId });
+                });
+                allAgencies.sort((a, b) => a.name.localeCompare(b.name));
+            } catch (err) {
+                console.error("Error cargando agencias:", err);
+            }
+        }
+
+        // Lógica del buscador interactivo
+        searchAgencyInput.addEventListener("input", () => {
+            const queryText = searchAgencyInput.value.toLowerCase().trim();
+            selectedAgencyId.value = ""; // Limpiar selección previa si edita
+            if (!queryText) {
+                agencyDropdown.classList.add("hidden");
+                return;
+            }
+
+            const filtered = allAgencies.filter(ag => 
+                ag.name.toLowerCase().includes(queryText) || 
+                ag.zona.toLowerCase().includes(queryText) || 
+                ag.realId.toLowerCase().includes(queryText)
+            );
+
+            agencyDropdown.innerHTML = "";
+            if (filtered.length === 0) {
+                agencyDropdown.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">No se encontraron agencias.</div>`;
+            } else {
+                filtered.forEach(ag => {
+                    const item = document.createElement("div");
+                    item.className = "p-3 hover:bg-slate-800 cursor-pointer text-xs transition border-b border-slate-800/50 last:border-none";
+                    item.innerHTML = `<div class="font-bold text-white">${escapeHtml(ag.name)}</div><div class="text-slate-400 text-[10px]">Zona: ${escapeHtml(ag.zona)} · ID: ${escapeHtml(ag.realId)}</div>`;
+                    item.addEventListener("click", () => {
+                        searchAgencyInput.value = `${ag.name} [${ag.zona}]`;
+                        selectedAgencyId.value = ag.id;
+                        agencyDropdown.classList.add("hidden");
+                    });
+                    agencyDropdown.appendChild(item);
+                });
+            }
+            agencyDropdown.classList.remove("hidden");
+        });
+
+        // Cerrar dropdown al hacer clic fuera
+        document.addEventListener("click", (e) => {
+            if (!agencySelectWrap.contains(e.target)) {
+                agencyDropdown.classList.add("hidden");
+            }
+        });
+
+        // Alternar entre Agencia Registrada vs Libre / En Construcción
+        chkCustomAgency.addEventListener("change", () => {
+            const isCustom = chkCustomAgency.checked;
+            agencySelectWrap.classList.toggle("hidden", isCustom);
+            agencyCustomWrap.classList.toggle("hidden", !isCustom);
+            if(isCustom) {
+                searchAgencyInput.value = "";
+                selectedAgencyId.value = "";
+            } else {
+                customAgencyName.value = "";
+                customAgencyZone.value = "";
+            }
+        });
+
+        // Eventos generales
+        function bindEvents() {
+            bitacoraForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const isCustom = chkCustomAgency.checked;
+                
+                let agencyName = "";
+                let agencyZone = "";
+                let agencyIdRef = null;
+
+                if (isCustom) {
+                    agencyName = customAgencyName.value.trim();
+                    agencyZone = customAgencyZone.value.trim() ? customAgencyZone.value.trim().toUpperCase() : "EN CONSTRUCCIÓN / LIBRE";
+                    if (!agencyName) {
+                        Swal.fire("Falta nombre", "Indica el nombre de la agencia libre o en construcción.", "warning");
+                        return;
+                    }
+                } else {
+                    const selectedId = selectedAgencyId.value;
+                    if (!selectedId) {
+                        Swal.fire("Selección requerida", "Busca y selecciona una agencia válida de la lista.", "warning");
+                        return;
+                    }
+                    const found = allAgencies.find(a => a.id === selectedId);
+                    if (found) {
+                        agencyName = found.name;
+                        agencyZone = found.zona;
+                        agencyIdRef = found.id;
+                    }
+                }
+
+                const categoria = document.getElementById("selectCategory").value;
+                const prioridad = document.querySelector('input[name="priority"]:checked').value;
+                const mensaje = document.getElementById("txtMessage").value.trim();
+
+                if (!mensaje) {
+                    Swal.fire("Falta detalle", "Escribe el contenido de la nota o pendiente.", "warning");
+                    return;
+                }
+
+                try {
+                    await addDoc(collection(db, "bitacora"), {
+                        agencyName,
+                        agencyZone,
+                        agencyIdRef,
+                        categoria,
+                        prioridad,
+                        mensaje,
+                        status: "pendiente",
+                        historial: [
+                            { texto: mensaje, fecha: new Date().toISOString(), autor: currentUser.email || "Usuario" }
+                        ],
+                        createdBy: currentUser.uid,
+                        createdAt: serverTimestamp()
+                    });
+
+                    bitacoraForm.reset();
+                    agencyCustomWrap.classList.add("hidden");
+                    agencySelectWrap.classList.remove("hidden");
+                    chkCustomAgency.checked = false;
+                    selectedAgencyId.value = "";
+
+                    Swal.fire({
+                        toast: true, position: "top-end", icon: "success",
+                        title: "¡Nota guardada en bitácora!", showConfirmButton: false, timer: 2000
+                    });
+                } catch (err) {
+                    console.error("Error guardando nota:", err);
+                    Swal.fire("Error", "No se pudo guardar la nota.", "error");
+                }
+            });
+
+            // Filtros
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeFilter = btn.dataset.filter;
+                    document.querySelectorAll(".filter-btn").forEach(b => {
+                        b.className = b.dataset.filter === activeFilter 
+                            ? "filter-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition bg-brand-600 text-white"
+                            : "filter-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
+                    });
+                    renderNotes();
+                });
+            });
+        }
+
+        // Suscripción a Firestore en tiempo real
+        function subscribeToNotes() {
+            const q = query(collection(db, "bitacora"), orderBy("createdAt", "desc"));
+            unsubscribe = onSnapshot(q, (snapshot) => {
+                allNotes = [];
+                snapshot.forEach(d => allNotes.push({ id: d.id, ...d.data() }));
+                renderNotes();
+            }, (error) => {
+                console.error("Error escuchando bitácora:", error);
+            });
+        }
+
+        // Renderizado de tarjetas
+        function renderNotes() {
+            notesList.innerHTML = "";
+            let filtered = allNotes;
+            if (activeFilter !== "ALL") {
+                filtered = allNotes.filter(n => n.status === activeFilter);
+            }
+
+            if (filtered.length === 0) {
+                notesList.innerHTML = `
+                    <div class="text-center py-12 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+                        <i class="fa-solid fa-clipboard text-3xl text-slate-600 mb-2 block"></i>
+                        <p class="text-slate-400 text-sm font-bold">No hay registros</p>
+                        <p class="text-slate-500 text-xs mt-1">Usa el formulario para registrar notas o pendientes.</p>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(note => {
+                notesList.appendChild(buildNoteCard(note));
+            });
+        }
+
+        function buildNoteCard(note) {
+            const card = document.createElement("div");
+            card.className = "fade-in bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 hover:border-slate-700 transition";
+
+            let priorityBadge = "";
+            if (note.prioridad === "alta") priorityBadge = `<span class="px-2 py-0.5 bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold rounded-full">Urgente</span>`;
+            else if (note.prioridad === "media") priorityBadge = `<span class="px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-bold rounded-full">Media</span>`;
+            else priorityBadge = `<span class="px-2 py-0.5 bg-slate-800 text-slate-400 text-[10px] font-bold rounded-full">Baja</span>`;
+
+            let statusBadge = "";
+            if (note.status === "resuelto") statusBadge = `<span class="px-2.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold rounded-full">Resuelto</span>`;
+            else if (note.status === "en_proceso") statusBadge = `<span class="px-2.5 py-0.5 bg-brand-500/10 text-brand-400 border border-brand-500/30 text-[10px] font-bold rounded-full">En Proceso</span>`;
+            else statusBadge = `<span class="px-2.5 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-bold rounded-full">Pendiente</span>`;
+
+            // Historial / Comentarios resumen
+            const historialCount = Array.isArray(note.historial) ? note.historial.length : 1;
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-building text-brand-400 text-xs"></i>
+                            ${escapeHtml(note.agencyName)}
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5 font-semibold">
+                            <i class="fa-solid fa-map-pin mr-1 text-slate-500"></i> Zona: ${escapeHtml(note.agencyZone)}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${priorityBadge}
+                        ${statusBadge}
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/50 border border-slate-800/60 rounded-xl p-3 text-xs text-slate-300 space-y-1.5">
+                    <p class="font-bold text-indigo-300 text-[11px]">${escapeHtml(note.categoria)}</p>
+                    <p class="whitespace-pre-wrap leading-relaxed">${escapeHtml(note.mensaje)}</p>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/60 text-[11px]">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-500"><i class="fa-regular fa-clock mr-1"></i>${timeAgo(note.createdAt)}</span>
+                        <button onclick="window.openSeguimientoModal('${note.id}')" class="text-brand-400 hover:text-brand-300 font-bold flex items-center gap-1 bg-brand-500/10 px-2 py-0.5 rounded-lg border border-brand-500/20">
+                            <i class="fa-solid fa-comments text-[10px]"></i> Seguimiento (${historialCount})
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <select onchange="window.updateNoteStatus('${note.id}', this.value)" class="bg-slate-950 border border-slate-800 text-slate-300 text-[11px] rounded-lg px-2 py-1 focus:outline-none cursor-pointer">
+                            <option value="pendiente" ${note.status === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+                            <option value="en_proceso" ${note.status === 'en_proceso' ? 'selected' : ''}>En Proceso</option>
+                            <option value="resuelto" ${note.status === 'resuelto' ? 'selected' : ''}>Resuelto</option>
+                        </select>
+                        <button onclick="window.deleteNote('${note.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg transition" title="Eliminar nota">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        // Modal de Seguimiento e Historial
+        window.openSeguimientoModal = async function(noteId) {
+            const note = allNotes.find(n => n.id === noteId);
+            if (!note) return;
+
+            let historialHtml = '';
+            if (Array.isArray(note.historial) && note.historial.length > 0) {
+                note.historial.forEach((h, i) => {
+                    const fechaFmt = h.fecha ? new Date(h.fecha).toLocaleString("es-DO") : "Reciente";
+                    historialHtml += `
+                        <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-1 text-left">
+                            <div class="flex justify-between text-[10px] text-slate-400">
+                                <span class="font-bold text-indigo-400">${escapeHtml(h.autor || 'Usuario')}</span>
+                                <span>${fechaFmt}</span>
+                            </div>
+                            <p class="text-xs text-slate-200 whitespace-pre-wrap">${escapeHtml(h.texto)}</p>
+                        </div>
+                    `;
+                });
+            } else {
+                historialHtml = `<p class="text-xs text-slate-500 text-center py-2">No hay comentarios de seguimiento aún.</p>`;
+            }
+
+            const { value: nuevoComentario } = await Swal.fire({
+                title: `<span class="text-sm font-bold text-white">Historial de Seguimiento</span>`,
+                html: `
+                    <div class="space-y-4 text-left">
+                        <div class="text-xs text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <strong>Agencia:</strong> ${escapeHtml(note.agencyName)}<br>
+                            <strong>Pendiente original:</strong> ${escapeHtml(note.mensaje)}
+                        </div>
+                        <div class="space-y-2 max-h-48 overflow-y-auto custom-scroll pr-1">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Línea de tiempo:</p>
+                            ${historialHtml}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Añadir nuevo avance / comentario:</label>
+                            <textarea id="swalComment" rows="3" class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-3 text-xs focus:outline-none focus:border-brand-500 custom-scroll resize-none" placeholder="Escribe el avance del seguimiento..."></textarea>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: "Guardar Comentario",
+                cancelButtonText: "Cerrar",
+                confirmButtonColor: "#6366f1",
+                cancelButtonColor: "#475569",
+                customClass: { popup: 'bg-slate-900 border border-slate-800 rounded-3xl text-white' },
+                preConfirm: () => {
+                    const text = document.getElementById('swalComment').value.trim();
+                    if (!text) {
+                        Swal.showValidationMessage('Escribe un comentario antes de guardar');
+                    }
+                    return text;
+                }
+            });
+
+            if (nuevoComentario) {
+                try {
+                    const nuevoRegistro = {
+                        texto: nuevoComentario,
+                        fecha: new Date().toISOString(),
+                        autor: currentUser.email || "Usuario"
+                    };
+                    await updateDoc(doc(db, "bitacora", noteId), {
+                        historial: arrayUnion(nuevoRegistro)
+                    });
+                    Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Seguimiento actualizado", showConfirmButton: false, timer: 1500 });
+                } catch (err) {
+                    console.error("Error guardando seguimiento:", err);
+                    Swal.fire("Error", "No se pudo registrar el comentario.", "error");
+                }
+            }
+        };
+
+        window.updateNoteStatus = async function(id, newStatus) {
+            try {
+                await updateDoc(doc(db, "bitacora", id), { status: newStatus });
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Estado actualizado", showConfirmButton: false, timer: 1500 });
+            } catch (err) {
+                console.error("Error actualizando estado:", err);
+            }
+        };
+
+        window.deleteNote = async function(id) {
+            const res = await Swal.fire({
+                title: "¿Eliminar registro?", text: "Esta nota se borrará permanentemente.", icon: "warning",
+                showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Cancelar",
+                confirmButtonColor: "#e11d48", cancelButtonColor: "#475569"
+            });
+            if (!res.isConfirmed) return;
+
+            try {
+                await deleteDoc(doc(db, "bitacora", id));
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Nota eliminada", showConfirmButton: false, timer: 1500 });
+            } catch (err) {
+                console.error("Error eliminando nota:", err);
+            }
+        };
+
+        function timeAgo(ts) {
+            if (!ts) return "hace un momento";
+            const date = ts.toDate ? ts.toDate() : new Date(ts);
+            const diff = Math.floor((Date.now() - date.getTime()) / 1000);
+            if (diff < 60) return "hace unos segundos";
+            const min = Math.floor(diff / 60);
+            if (min < 60) return `hace ${min} min`;
+            const h = Math.floor(min / 60);
+            if (h < 24) return `hace ${h} h`;
+            const d = Math.floor(h / 24);
+            return `hace ${d} d`;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+    </script>
+</body>
+</html>
+
+
+================================================================================
 ARCHIVO: cercana.html
 ================================================================================
 
@@ -320,6 +940,48 @@ initSidebar("sidebar-container");                            // 👈 AGREGAR
     requireAuth().then(session => {
         if (!session) return;
         initGeolocatedProximity();
+    });
+
+
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        try {
+            const userSnap = await getDoc(doc(db, "users", user.uid));
+            if (!userSnap.exists()) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            const userData = userSnap.data();
+            if (userData.enabled === false) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            const isAdmin = userData.role === "admin";
+            const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
+
+            // 🔒 Validación de acceso a Agencias Cercanas
+            if (!isAdmin && !modulos.includes("cercana")) {
+                await Swal.fire({
+                    icon: "error",
+                    title: "Acceso denegado",
+                    text: "No tienes permiso para acceder al módulo de agencias cercanas.",
+                    confirmButtonText: "Aceptar"
+                });
+                window.location.replace("index.html");
+                return;
+            }
+
+            initGeolocatedProximity();
+        } catch (err) {
+            console.error("Error de sesión:", err);
+            window.location.replace("index.html");
+        }
     });
 
     function initGeolocatedProximity() {
@@ -880,7 +1542,6 @@ ARCHIVO: configuracion.html
         const btnSaveSingleIcon = document.getElementById("btnSaveSingleIcon");
         const btnSaveSingleText = document.getElementById("btnSaveSingleText");
 
-        const userEmailSpan = document.getElementById("userEmail");
         const userRoleSpan = document.getElementById("userRole");
 
         let parsedAgencies = [];
@@ -919,8 +1580,6 @@ ARCHIVO: configuracion.html
                 return;
             }
 
-            userEmailSpan.innerText = user.email;
-
             try {
                 const userSnap = await getDoc(doc(db, "users", user.uid));
                 if (!userSnap.exists()) {
@@ -948,18 +1607,16 @@ ARCHIVO: configuracion.html
                     return;
                 }
 
-                isAdmin = userData.role === "admin";
-                userRoleSpan.innerText = isAdmin ? "Administrador" : "Visualizador";
-                userRoleSpan.className = isAdmin
-                    ? "text-[10px] font-bold text-indigo-400 uppercase tracking-wider"
-                    : "text-[10px] font-bold text-slate-500 uppercase tracking-wider";
+                const isAdmin = userData.role === "admin";
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
 
-                if (!isAdmin) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: '¡Error!',
-                        text: 'Acceso denegado: solo administradores pueden importar datos.',
-                        confirmButtonText: 'Aceptar'
+                // 🔒 Validación de acceso al módulo de Mapa
+                if (!isAdmin && !modulos.includes("configuracion")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de configuracion.",
+                        confirmButtonText: "Aceptar"
                     });
                     window.location.replace("index.html");
                     return;
@@ -1608,6 +2265,56 @@ ARCHIVO: imprimir.html
             font-size: var(--print-font-size);
         }
 
+        /* Contenedor base de la hoja de vista previa */
+        .paper-sheet {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
+            margin: 2rem auto;
+            padding: 15mm; /* Margen interno típico de impresión */
+            box-sizing: border-box;
+            transition: width 0.3s ease, min-height 0.3s ease;
+        }
+
+        /* Tamaños estándar simulados en pantalla */
+        .paper-a4 {
+            width: 210mm;
+            min-height: 297mm;
+        }
+
+        .paper-letter {
+            width: 8.5in;
+            min-height: 11in;
+        }
+
+        .paper-legal {
+            width: 8.5in;
+            min-height: 14in;
+        }
+
+        /* Paginación visual en pantalla */
+        .page-break-divider {
+            border: none;
+            border-top: 2px dashed #6366f1;
+            margin: 20px 0;
+            position: relative;
+            text-align: center;
+        }
+        .page-break-divider::after {
+            content: attr(data-page-text);
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4f46e5;
+            color: #fff;
+            font-size: 8pt;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
         .print-header-block {
             border: 1px solid #999;
             border-radius: 6px;
@@ -1655,7 +2362,6 @@ ARCHIVO: imprimir.html
         .cell-num   { text-align: center; font-family: monospace; }
         .cell-id    { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;}
         .cell-zona  { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;}
-        /* Dirección: permitimos que ocupe el resto y cortamos el texto si es muy largo */
         .cell-dir   { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
         .cell-obs   { text-align: left; }
         .cell-custom{ text-align: left; }
@@ -1681,8 +2387,8 @@ ARCHIVO: imprimir.html
         }
 
         @page {
-            size: A4;
-            margin: 12mm 8mm 10mm 8mm; 
+            size: A4 portrait;
+            margin: 0mm; 
         }
 
         @media print {
@@ -1703,16 +2409,20 @@ ARCHIVO: imprimir.html
                 flex: none !important;
             }
             main { padding: 0 !important; margin: 0 !important; background: #fff !important; }
-            #sidebar-container, .no-print { display: none !important; }
+            #sidebar-container, .no-print, header, nav, .toolbar { display: none !important; }
 
-            #printArea {
+            .paper-sheet {
                 box-shadow: none !important;
                 border-radius: 0 !important;
-                padding: 0 !important;
                 margin: 0 !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                padding: 12mm !important;
                 background: #fff !important;
-                width: 100% !important;
-                max-width: none !important;
+            }
+
+            .page-break-divider {
+                display: none !important;
             }
 
             #printTable {
@@ -1846,11 +2556,20 @@ ARCHIVO: imprimir.html
                     </div>
                 </div>
 
-                <!-- Nombre -->
+                <!-- Nombre y Plantillas de Encabezado -->
                 <div>
-                    <label for="printName" class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">
-                        Nombre en el encabezado (opcional)
-                    </label>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="printName" class="block text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Nombre o Motivo en el encabezado
+                        </label>
+                        <select id="headerTemplateSelect" class="bg-slate-900 border border-slate-800 text-slate-300 text-[11px] rounded-lg px-2 py-1 focus:outline-none focus:border-brand-500 cursor-pointer">
+                            <option value="">-- Plantillas rápidas --</option>
+                            <option value="Auditoría Interna de Rutas">Auditoría Interna</option>
+                            <option value="Control de Ruta Ordinario">Control Ordinario</option>
+                            <option value="Supervisión y Monitoreo de Agencias">Supervisión de Agencias</option>
+                            <option value="Levantamiento de Zona">Levantamiento de Zona</option>
+                        </select>
+                    </div>
                     <input type="text" id="printName" maxlength="80" placeholder="Ej. Juan Pérez" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
                 </div>
 
@@ -1913,7 +2632,15 @@ ARCHIVO: imprimir.html
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                            <div>
+                                <label for="paperSizeSelect" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tamaño de Papel</label>
+                                <select id="paperSizeSelect" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
+                                    <option value="a4" selected>A4 (210 × 297 mm)</option>
+                                    <option value="letter">Carta / Letter (8.5 × 11 in)</option>
+                                    <option value="legal">Oficio / Legal (8.5 × 14 in)</option>
+                                </select>
+                            </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Altura de fila</label>
                                 <select id="printRowHeight" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
@@ -1982,66 +2709,68 @@ ARCHIVO: imprimir.html
                 </div>
             </div>
 
-            <!-- ÁREA IMPRIMIBLE -->
-            <div id="printArea" class="rounded-2xl p-6 sm:p-10 shadow-2xl">
+            <!-- ÁREA IMPRIMIBLE (CONTENEDOR CON TAMAÑO DE HOJA DINÁMICO) -->
+            <div id="printContainer" class="paper-sheet paper-a4 rounded-2xl shadow-2xl transition-all duration-300">
+                <div id="printArea">
 
-                <!-- ENCABEZADO -->
-                <div class="print-header-block">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
-                        <div style="display: flex; align-items: center; gap: 12px;">
-                            <svg style="width: 32px; height: 42px; fill: #4f46e5;" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <g>
-                                    <rect x="0" y="0" width="18" height="130" rx="4" />
-                                    <rect x="26" y="0" width="18" height="70" rx="4" />
-                                    <rect x="52" y="0" width="18" height="130" rx="4" />
-                                    <rect x="78" y="0" width="18" height="38" rx="4" />
-                                    <rect x="78" y="68" width="18" height="62" rx="4" />
-                                </g>
-                            </svg>
-                            <div>
-                                <div style="font-weight: 800; font-size: 15pt; line-height: 1.1;">GesagPro</div>
-                                <div style="font-size: 8pt; color: #555;">Sistema de Gestión de Agencias</div>
+                    <!-- ENCABEZADO -->
+                    <div class="print-header-block">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <svg style="width: 32px; height: 42px; fill: #4f46e5;" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <g>
+                                        <rect x="0" y="0" width="18" height="130" rx="4" />
+                                        <rect x="26" y="0" width="18" height="70" rx="4" />
+                                        <rect x="52" y="0" width="18" height="130" rx="4" />
+                                        <rect x="78" y="0" width="18" height="38" rx="4" />
+                                        <rect x="78" y="68" width="18" height="62" rx="4" />
+                                    </g>
+                                </svg>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 15pt; line-height: 1.1;">GesagPro</div>
+                                    <div style="font-size: 8pt; color: #555;">Sistema de Gestión de Agencias</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right; font-size: 9pt;">
+                                <div style="font-weight: 700;">Reporte de Agencias</div>
+                                <div style="margin-top: 4px;"><b>Fecha de impresión:</b></div>
+                                <div id="printDate" style="font-family: monospace; font-size: 9pt;">—</div>
                             </div>
                         </div>
-                        <div style="text-align: right; font-size: 9pt;">
-                            <div style="font-weight: 700;">Reporte de Agencias</div>
-                            <div style="margin-top: 4px;"><b>Fecha de impresión:</b></div>
-                            <div id="printDate" style="font-family: monospace; font-size: 9pt;">—</div>
+
+                        <div class="header-inner">
+                            <div style="font-size: 10.5pt; margin-bottom: 6px;">
+                                <b>Nombre:</b>
+                                <span id="printNameDisplay" style="display: inline-block; min-width: 280px; border-bottom: 1px solid #000; padding: 0 6px 2px;"></span>
+                            </div>
+                            <div style="font-size: 10pt;">
+                                <b>Filtro aplicado:</b>
+                                <span id="printFilterDisplay">Todas las agencias</span>
+                                &nbsp;·&nbsp;
+                                <b>Total:</b>
+                                <span id="printTotalDisplay">0 agencias</span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="header-inner">
-                        <div style="font-size: 10.5pt; margin-bottom: 6px;">
-                            <b>Nombre:</b>
-                            <span id="printNameDisplay" style="display: inline-block; min-width: 280px; border-bottom: 1px solid #000; padding: 0 6px 2px;"></span>
-                        </div>
-                        <div style="font-size: 10pt;">
-                            <b>Filtro aplicado:</b>
-                            <span id="printFilterDisplay">Todas las agencias</span>
-                            &nbsp;·&nbsp;
-                            <b>Total:</b>
-                            <span id="printTotalDisplay">0 agencias</span>
-                        </div>
-                    </div>
+                    <!-- TABLA CON <tfoot> PARA EL PIE DE PÁGINA -->
+                    <table id="printTable">
+                        <thead id="printTableHead"></thead>
+                        <tbody id="printTableBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 24px; color: #666;">Cargando agencias...</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="100%" style="border: none !important; padding-top: 15px !important; text-align: center; font-size: 8pt; color: #666;">
+                                    Generado por <b>Gesag Dev Pedro Garcia</b> · GesagPro © 2026
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
                 </div>
-
-                <!-- TABLA CON <tfoot> PARA EL PIE DE PÁGINA -->
-                <table id="printTable">
-                    <thead id="printTableHead"></thead>
-                    <tbody id="printTableBody">
-                        <tr>
-                            <td colspan="5" style="text-align: center; padding: 24px; color: #666;">Cargando agencias...</td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="100%" style="border: none !important; padding-top: 15px !important; text-align: center; font-size: 8pt; color: #666;">
-                                Generado por <b>Gesag Dev Pedro Garcia</b> · GesagPro © 2026
-                            </td>
-                        </tr>
-                    </tfoot>
-                </table>
-
             </div>
 
         </main>
@@ -2065,6 +2794,7 @@ ARCHIVO: imprimir.html
         const btnClearZones = document.getElementById("btnClearZones");
         const printNameInput = document.getElementById("printName");
         const printNameDisplay = document.getElementById("printNameDisplay");
+        const headerTemplateSelect = document.getElementById("headerTemplateSelect");
         const countPrint = document.getElementById("countPrint");
         const printTotalDisplay = document.getElementById("printTotalDisplay");
         const btnPrint = document.getElementById("btnPrint");
@@ -2085,6 +2815,8 @@ ARCHIVO: imprimir.html
         const columnsCount = document.getElementById("columnsCount");
         const btnShowAllColumns = document.getElementById("btnShowAllColumns");
         const btnDefaultColumns = document.getElementById("btnDefaultColumns");
+        const paperSizeSelect = document.getElementById("paperSizeSelect");
+        const printContainer = document.getElementById("printContainer");
 
         // ────────────────────────────────────────────────
         // ESTADO
@@ -2094,13 +2826,14 @@ ARCHIVO: imprimir.html
         let selectedZones = new Set();
         let enabledColumns = new Set();
 
-        const PRINT_SETTINGS_KEY = "gesagpro.printSettings.v4";
+        const PRINT_SETTINGS_KEY = "gesagpro.printSettings.v5";
 
         const DEFAULTS = {
             rowHeight: "28",
             fontSize: "8.5",
             colScale: "100",
             firmaWidth: "180",
+            paperSize: "a4",
             columns: ["num", "idReal", "zona", "direccion", "firma"]
         };
 
@@ -2110,16 +2843,14 @@ ARCHIVO: imprimir.html
             ultra:   { rowHeight: "14", fontSize: "6",   colScale: "85",  firmaWidth: "120" }
         };
 
-        // Columnas actualizadas
         const COLUMN_DEFS = {
             num:           { label: "#",                     icon: "fa-hashtag",             width: "var(--print-col-num)",  align: "center" },
             idReal:        { label: "ID Real",               icon: "fa-barcode",             width: "var(--print-col-id)",   align: "center" },
             zona:          { label: "Zona",                  icon: "fa-map",                 width: "var(--print-col-zona)", align: "left" },
-            /* Dirección ahora ocupa el 100% del espacio sobrante */
             direccion:     { label: "Dirección",             icon: "fa-location-dot",        width: "100%",                  align: "left" },
             observaciones: { label: "Observaciones",         icon: "fa-pen-to-square",       width: "var(--print-col-obs)",  align: "left" },
             personalizado: { label: "Personalizado",         icon: "fa-square-plus",         width: "var(--print-col-custom)",align: "left" },
-            firma:         { label: "Firma",   icon: "fa-signature",           width: "var(--print-firma-width)",align: "center" }
+            firma:         { label: "Firma",                 icon: "fa-signature",           width: "var(--print-firma-width)",align: "center" }
         };
 
         const COLUMN_ORDER = ["num", "idReal", "zona", "direccion", "observaciones", "personalizado", "firma"];
@@ -2170,7 +2901,7 @@ ARCHIVO: imprimir.html
         });
 
         // ────────────────────────────────────────────────
-        // CARGA DE AGENCIAS (Mejorada la lectura de dirección)
+        // CARGA DE AGENCIAS
         // ────────────────────────────────────────────────
         async function loadAgencies() {
             const snap = await getDocs(collection(db, "agencias"));
@@ -2183,7 +2914,6 @@ ARCHIVO: imprimir.html
                 const zona = data.zona ? String(data.zona).toUpperCase().trim() : "SIN ZONA";
                 if (zona) zonesSet.add(zona);
 
-                // Aseguramos leer el campo aunque tenga variaciones (direccion, dirección, address)
                 const direccionRaw = data.direccion ?? data.dirección ?? data.address ?? "";
                 
                 allAgencies.push({
@@ -2291,6 +3021,17 @@ ARCHIVO: imprimir.html
             btnClearZones.addEventListener("click", () => { selectedZones.clear(); syncZoneCheckboxes(); updatePreview(); });
 
             printNameInput.addEventListener("input", () => { printNameDisplay.textContent = printNameInput.value.trim(); });
+            
+            if (headerTemplateSelect) {
+                headerTemplateSelect.addEventListener("change", (e) => {
+                    if (e.target.value) {
+                        printNameInput.value = e.target.value;
+                        printNameDisplay.textContent = e.target.value;
+                        savePrintSettings();
+                    }
+                });
+            }
+
             btnPreviewRefresh.addEventListener("click", updatePreview);
 
             btnPrint.addEventListener("click", () => {
@@ -2302,6 +3043,20 @@ ARCHIVO: imprimir.html
 
             btnShowAllColumns.addEventListener("click", () => { enabledColumns = new Set(COLUMN_ORDER); syncColumnCheckboxes(); savePrintSettings(); updatePreview(); });
             btnDefaultColumns.addEventListener("click", () => { enabledColumns = new Set(DEFAULTS.columns); syncColumnCheckboxes(); savePrintSettings(); updatePreview(); });
+
+            if (paperSizeSelect && printContainer) {
+                paperSizeSelect.addEventListener("change", (e) => {
+                    updatePaperSize(e.target.value);
+                    savePrintSettings();
+                    updatePreview();
+                });
+            }
+        }
+
+        function updatePaperSize(size) {
+            if (!printContainer) return;
+            printContainer.classList.remove("paper-a4", "paper-letter", "paper-legal");
+            printContainer.classList.add(`paper-${size}`);
         }
 
         function syncZoneCheckboxes() {
@@ -2334,6 +3089,11 @@ ARCHIVO: imprimir.html
                 if (saved.fontSize) printFontSize.value = saved.fontSize;
                 if (saved.colScale) printColScale.value = saved.colScale;
                 if (saved.firmaWidth) printFirmaWidth.value = saved.firmaWidth;
+                if (saved.paperSize && paperSizeSelect) paperSizeSelect.value = saved.paperSize;
+                if (saved.printName && printNameInput) {
+                    printNameInput.value = saved.printName;
+                    printNameDisplay.textContent = saved.printName;
+                }
 
                 if (Array.isArray(saved.columns) && saved.columns.length > 0) {
                     const valid = saved.columns.filter(c => COLUMN_ORDER.includes(c));
@@ -2345,10 +3105,19 @@ ARCHIVO: imprimir.html
                 enabledColumns = new Set(DEFAULTS.columns);
             }
 
+            if (paperSizeSelect) {
+                updatePaperSize(paperSizeSelect.value);
+            }
+
             applyPrintSettings();
 
-            [printRowHeight, printFontSize, printColScale, printFirmaWidth].forEach(el => {
-                el.addEventListener("change", () => { applyPrintSettings(); savePrintSettings(); updatePreview(); });
+            [printRowHeight, printFontSize, printColScale, printFirmaWidth, printNameInput].forEach(el => {
+                if (el) {
+                    el.addEventListener("change", () => { applyPrintSettings(); savePrintSettings(); updatePreview(); });
+                    if (el === printNameInput) {
+                        el.addEventListener("input", () => { savePrintSettings(); });
+                    }
+                }
             });
 
             document.querySelectorAll(".preset-btn").forEach(btn => {
@@ -2371,7 +3140,11 @@ ARCHIVO: imprimir.html
                 printFontSize.value = DEFAULTS.fontSize;
                 printColScale.value = DEFAULTS.colScale;
                 printFirmaWidth.value = DEFAULTS.firmaWidth;
+                if (paperSizeSelect) paperSizeSelect.value = DEFAULTS.paperSize;
+                updatePaperSize(DEFAULTS.paperSize);
                 enabledColumns = new Set(DEFAULTS.columns);
+                printNameInput.value = "";
+                printNameDisplay.textContent = "";
 
                 applyPrintSettings(); syncColumnCheckboxes(); savePrintSettings(); updatePreview();
             });
@@ -2416,6 +3189,8 @@ ARCHIVO: imprimir.html
                 fontSize: printFontSize.value,
                 colScale: printColScale.value,
                 firmaWidth: printFirmaWidth.value,
+                paperSize: paperSizeSelect ? paperSizeSelect.value : "a4",
+                printName: printNameInput ? printNameInput.value : "",
                 columns: Array.from(enabledColumns)
             };
             try {
@@ -2426,13 +3201,25 @@ ARCHIVO: imprimir.html
         }
 
         // ────────────────────────────────────────────────
-        // PREVIEW
+        // PREVIEW & PAGINACIÓN AUTOMÁTICA
         // ────────────────────────────────────────────────
         function getEnabledColumnKeys() { return COLUMN_ORDER.filter(key => enabledColumns.has(key)); }
+
+        function getEstimatedRowsPerPage() {
+            const rowHeight = parseInt(printRowHeight.value, 10) || 28;
+            const paperSize = paperSizeSelect ? paperSizeSelect.value : "a4";
+            
+            let usableHeight = 900; // A4 por defecto
+            if (paperSize === "letter") usableHeight = 850;
+            if (paperSize === "legal") usableHeight = 1150;
+            
+            return Math.max(Math.floor(usableHeight / rowHeight), 5);
+        }
 
         function updatePreview() {
             const list = getFilteredAgencies();
             const cols = getEnabledColumnKeys();
+            const rowsPerPage = getEstimatedRowsPerPage();
 
             countPrint.textContent = list.length;
             printTotalDisplay.textContent = `${list.length} agencia${list.length === 1 ? "" : "s"}`;
@@ -2456,7 +3243,20 @@ ARCHIVO: imprimir.html
                 return;
             }
 
+            let pageNum = 1;
             list.forEach((agency, idx) => {
+                if (idx > 0 && idx % rowsPerPage === 0) {
+                    pageNum++;
+                    const dividerTr = document.createElement("tr");
+                    const dividerTd = document.createElement("td");
+                    dividerTd.colSpan = cols.length;
+                    dividerTd.style.border = "none";
+                    dividerTd.style.padding = "0";
+                    dividerTd.innerHTML = `<div class="page-break-divider" data-page-text="Página ${pageNum}"></div>`;
+                    dividerTr.appendChild(dividerTd);
+                    printTableBody.appendChild(dividerTr);
+                }
+
                 const tr = document.createElement("tr");
                 cols.forEach(key => tr.appendChild(buildCell(key, agency, idx)));
                 printTableBody.appendChild(tr);
@@ -2485,7 +3285,6 @@ ARCHIVO: imprimir.html
                 case "zona": td.className = "cell-zona"; td.textContent = agency.zona; break;
                 case "direccion": 
                     td.className = "cell-dir"; 
-                    // Si está vacío, ponemos un guion; si no, mostramos la dirección limpia
                     td.textContent = agency.direccion ? agency.direccion : "—"; 
                     break;
                 case "observaciones": td.className = "cell-obs"; td.textContent = ""; break;
@@ -4031,35 +4830,55 @@ initSidebar("sidebar-container");
         // AUTENTICACIÓN
         // ────────────────────────────────────────────────
         onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-        window.location.replace("login.html");
-        return;
-    }
+            if (!user) {
+                window.location.replace("login.html");
+                return;
+            }
 
-    try {
-        const userSnap = await getDoc(doc(db, "users", user.uid));
-        if (!userSnap.exists()) { /* ...igual... */ }
-        const userData = userSnap.data();
-        if (userData.enabled === false) { /* ...igual... */ }
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userSnap.exists()) {
+                    await Swal.fire("Cuenta no registrada", "Contacta al administrador.", "error");
+                    await signOut(auth);
+                    window.location.replace("login.html");
+                    return;
+                }
 
-        isAdmin = userData.role === "admin";
-        // 👇 El sidebar ahora se encarga de mostrar email y rol.
+                const userData = userSnap.data();
+                if (userData.enabled === false) {
+                    await Swal.fire("Usuario inhabilitado", "Tu acceso ha sido revocado.", "warning");
+                    await signOut(auth);
+                    window.location.replace("login.html");
+                    return;
+                }
 
-        if (!isAdmin) {
-            document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
-        }
+                const isAdmin = userData.role === "admin";
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
 
-        if (!mapInitialized) {
-            initMap();
-            mapInitialized = true;
-        }
+                // 🔒 Validación de acceso al módulo de Mapa
+                if (!isAdmin && !modulos.includes("mapa")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de mapa interactivo.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    window.location.replace("index.html");
+                    return;
+                }
 
-        await loadData();
-        loadingOverlay.classList.add("hidden");
-    } catch (err) { /* ...igual... */ }
-});
-        
+                if (!mapInitialized) {
+                    initMap();
+                    mapInitialized = true;
+                }
 
+                await loadData();
+                loadingOverlay.classList.add("hidden");
+            } catch (err) {
+                console.error("Error en sesión del mapa:", err);
+                window.location.replace("index.html");
+            }
+        });
         // ────────────────────────────────────────────────
         // INICIALIZACIÓN DEL MAPA
         // ────────────────────────────────────────────────
@@ -4783,10 +5602,6 @@ ARCHIVO: reportes.html
         const btnLoadMoreText = document.getElementById("btnLoadMoreText");
         const printDate = document.getElementById("printDate");
 
-        const userEmailSpan = document.getElementById("userEmail");
-        const userRoleSpan = document.getElementById("userRole");
-        const btnLogout = document.getElementById("btnLogout");
-
         let rawAgencies = [];
         let filteredAgencies = [];
         let zoneChartInstance = null;
@@ -4805,7 +5620,6 @@ ARCHIVO: reportes.html
         return;
     }
 
-    userEmailSpan.innerText = user.email;
 
     try {
         const userSnap = await getDoc(doc(db, "users", user.uid));
@@ -4839,11 +5653,7 @@ ARCHIVO: reportes.html
             return;
         }
 
-        userRoleSpan.innerText = isAdmin ? "Administrador" : "Visualizador";
-        userRoleSpan.className = isAdmin
-            ? "text-[10px] font-bold text-indigo-400 uppercase tracking-wider"
-            : "text-[10px] font-bold text-slate-500 uppercase tracking-wider";
-
+      
         if (!isAdmin) {
             document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
         }
@@ -4859,48 +5669,6 @@ ARCHIVO: reportes.html
         window.location.replace("login.html");
     }
 });
-btnLogout.addEventListener("click", async () => {
-    const result = await Swal.fire({
-        title: '¿Cerrar sesión?',
-        text: '¿Estás seguro de que deseas salir de tu cuenta?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#dc2626',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'Sí, cerrar sesión',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        focusCancel: true
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-        Swal.fire({
-            title: 'Cerrando sesión...',
-            text: 'Por favor, espera.',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            didOpen: () => Swal.showLoading()
-        });
-
-        await signOut(auth);
-
-        window.location.replace("login.html");
-
-    } catch (error) {
-        console.error('Error al cerrar sesión:', error);
-
-        Swal.fire({
-            icon: 'error',
-            title: '¡Error!',
-            text: 'No se pudo cerrar la sesión. Inténtalo nuevamente.',
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb'
-        });
-    }
-});
-
 
         async function loadReportData() {
             try {
@@ -7506,7 +8274,7 @@ ARCHIVO: sugerencias.html
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sugerencias e Integraciones - GesagPro</title>
-<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -7514,31 +8282,63 @@ ARCHIVO: sugerencias.html
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .custom-scroll::-webkit-scrollbar { width: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        .fade-in { animation: fadeIn 0.3s ease-out; }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
     </style>
 </head>
 
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col relative selection:bg-indigo-500 selection:text-white">
-    
+<body
+    class="bg-slate-950 text-slate-100 min-h-screen flex flex-col relative selection:bg-indigo-500 selection:text-white">
+
     <!-- LUCES DE FONDO -->
-    <div class="absolute top-0 left-1/4 w-[500px] h-[300px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none"></div>
-    <div class="absolute bottom-10 right-10 w-[400px] h-[400px] bg-emerald-600/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div
+        class="absolute top-0 left-1/4 w-[500px] h-[300px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none">
+    </div>
+    <div
+        class="absolute bottom-10 right-10 w-[400px] h-[400px] bg-emerald-600/5 rounded-full blur-[100px] pointer-events-none">
+    </div>
 
     <!-- OVERLAY DE VERIFICACIÓN -->
-    <div id="bootOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
+    <div id="bootOverlay"
+        class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
         <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Verificando Sesión...</p>
     </div>
@@ -7548,7 +8348,8 @@ ARCHIVO: sugerencias.html
         <!-- HEADER -->
         <header class="max-w-6xl w-full mx-auto px-6 py-6 flex justify-between items-center">
             <div class="flex items-center gap-3">
-                <a href="index.html" class="w-10 h-10 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-2xl flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                <a href="index.html"
+                    class="w-10 h-10 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-2xl flex items-center justify-center text-slate-300 hover:text-white transition-all">
                     <i class="fa-solid fa-arrow-left text-sm"></i>
                 </a>
                 <div>
@@ -7557,7 +8358,8 @@ ARCHIVO: sugerencias.html
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <span id="roleBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                <span id="roleBadge"
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                     <i class="fa-solid fa-lightbulb text-xs"></i>
                     <span id="roleBadgeText">...</span>
                 </span>
@@ -7594,14 +8396,16 @@ ARCHIVO: sugerencias.html
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                 <!-- FORMULARIO (7 columnas) -->
-                <div class="lg:col-span-7 bg-slate-900/80 border border-slate-800 p-6 sm:p-8 rounded-3xl shadow-2xl backdrop-blur-xl space-y-6">
+                <div
+                    class="lg:col-span-7 bg-slate-900/80 border border-slate-800 p-6 sm:p-8 rounded-3xl shadow-2xl backdrop-blur-xl space-y-6">
 
                     <div>
                         <h2 class="text-2xl font-black text-white tracking-tight">
                             ¿Tienes una idea o necesitas una integración?
                         </h2>
                         <p class="text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
-                            Escribe tus comentarios, herramientas que usas o módulos que te gustaría ver agregados en las próximas versiones.
+                            Escribe tus comentarios, herramientas que usas o módulos que te gustaría ver agregados en
+                            las próximas versiones.
                         </p>
                     </div>
 
@@ -7610,7 +8414,8 @@ ARCHIVO: sugerencias.html
                         <!-- NOMBRE / CORREO -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="sgNombre" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                <label for="sgNombre"
+                                    class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                                     Tu Nombre <span class="text-rose-400">*</span>
                                 </label>
                                 <input type="text" id="sgNombre" required maxlength="80" autocomplete="name"
@@ -7618,7 +8423,8 @@ ARCHIVO: sugerencias.html
                                     class="w-full bg-slate-800/60 border border-slate-700/80 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600">
                             </div>
                             <div>
-                                <label for="sgEmail" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                <label for="sgEmail"
+                                    class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                                     Correo <span class="text-slate-600 font-normal normal-case">(opcional)</span>
                                 </label>
                                 <input type="email" id="sgEmail" maxlength="120" autocomplete="email" spellcheck="false"
@@ -7629,13 +8435,15 @@ ARCHIVO: sugerencias.html
 
                         <!-- CATEGORIA -->
                         <div>
-                            <label for="sgCategoria" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                            <label for="sgCategoria"
+                                class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                                 Categoría <span class="text-rose-400">*</span>
                             </label>
                             <select id="sgCategoria" required
                                 class="w-full bg-slate-800/60 border border-slate-700/80 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 transition-all cursor-pointer">
                                 <option value="">-- Selecciona una categoría --</option>
-                                <option value="Nueva Integración (API, WhatsApp, ERP, etc.)">Nueva Integración (API, WhatsApp, ERP, etc.)</option>
+                                <option value="Nueva Integración (API, WhatsApp, ERP, etc.)">Nueva Integración (API,
+                                    WhatsApp, ERP, etc.)</option>
                                 <option value="Nuevo Módulo / Sección">Nuevo Módulo / Sección</option>
                                 <option value="Mejora de Función Existente">Mejora de Función Existente</option>
                                 <option value="Reporte o Métrica Personalizada">Reporte o Métrica Personalizada</option>
@@ -7646,7 +8454,8 @@ ARCHIVO: sugerencias.html
                         <!-- MENSAJE -->
                         <div>
                             <div class="flex items-center justify-between mb-2">
-                                <label for="sgMensaje" class="block text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                <label for="sgMensaje"
+                                    class="block text-xs font-bold text-slate-400 uppercase tracking-wider">
                                     Detalles <span class="text-rose-400">*</span>
                                 </label>
                                 <span id="charCounter" class="text-[10px] font-mono text-slate-500">0 / 1000</span>
@@ -7656,7 +8465,8 @@ ARCHIVO: sugerencias.html
                                 class="w-full bg-slate-800/60 border border-slate-700/80 text-white rounded-xl p-4 text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600 custom-scroll resize-none"></textarea>
                         </div>
 
-                        <div id="formMessage" class="hidden text-xs p-3 rounded-xl" role="alert" aria-live="polite"></div>
+                        <div id="formMessage" class="hidden text-xs p-3 rounded-xl" role="alert" aria-live="polite">
+                        </div>
 
                         <button type="submit" id="btnSubmit"
                             class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-lg shadow-indigo-600/25 active:scale-[0.99] flex items-center justify-center gap-2 text-sm">
@@ -7673,15 +8483,21 @@ ARCHIVO: sugerencias.html
                         <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest">
                             <span id="panelTitle">Sugerencias</span>
                         </h3>
-                        <span id="panelCount" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold">0</span>
+                        <span id="panelCount"
+                            class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold">0</span>
                     </div>
 
                     <!-- Filtros admin -->
-                    <div id="adminFilters" class="hidden bg-slate-900/60 border border-slate-800 rounded-2xl p-1 flex gap-1">
-                        <button data-filter="ALL" class="filter-btn flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-all">Todas</button>
-                        <button data-filter="pendiente" class="filter-btn flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-all">Pendientes</button>
-                        <button data-filter="aprobada" class="filter-btn flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-all">Aprobadas</button>
-                        <button data-filter="rechazada" class="filter-btn flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-all">Rechazadas</button>
+                    <div id="adminFilters"
+                        class="hidden bg-slate-900/60 border border-slate-800 rounded-2xl p-1 flex gap-1">
+                        <button data-filter="ALL"
+                            class="filter-btn flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-all">Todas</button>
+                        <button data-filter="pendiente"
+                            class="filter-btn flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-all">Pendientes</button>
+                        <button data-filter="aprobada"
+                            class="filter-btn flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-all">Aprobadas</button>
+                        <button data-filter="rechazada"
+                            class="filter-btn flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-all">Rechazadas</button>
                     </div>
 
                     <!-- LISTA -->
@@ -7726,42 +8542,42 @@ ARCHIVO: sugerencias.html
         // ────────────────────────────────────────────────
         // DOM
         // ────────────────────────────────────────────────
-        const bootOverlay      = document.getElementById("bootOverlay");
-        const mainContent      = document.getElementById("mainContent");
-        const roleBadgeText    = document.getElementById("roleBadgeText");
-        const btnReload        = document.getElementById("btnReload");
-        const adminStats       = document.getElementById("adminStats");
-        const adminFilters     = document.getElementById("adminFilters");
-        const suggestionsList  = document.getElementById("suggestionsList");
-        const panelTitle       = document.getElementById("panelTitle");
-        const panelCount       = document.getElementById("panelCount");
+        const bootOverlay = document.getElementById("bootOverlay");
+        const mainContent = document.getElementById("mainContent");
+        const roleBadgeText = document.getElementById("roleBadgeText");
+        const btnReload = document.getElementById("btnReload");
+        const adminStats = document.getElementById("adminStats");
+        const adminFilters = document.getElementById("adminFilters");
+        const suggestionsList = document.getElementById("suggestionsList");
+        const panelTitle = document.getElementById("panelTitle");
+        const panelCount = document.getElementById("panelCount");
 
-        const suggestionForm   = document.getElementById("suggestionForm");
-        const sgNombre         = document.getElementById("sgNombre");
-        const sgEmail          = document.getElementById("sgEmail");
-        const sgCategoria      = document.getElementById("sgCategoria");
-        const sgMensaje        = document.getElementById("sgMensaje");
-        const charCounter      = document.getElementById("charCounter");
-        const formMessage      = document.getElementById("formMessage");
-        const btnSubmit        = document.getElementById("btnSubmit");
-        const btnSubmitIcon    = document.getElementById("btnSubmitIcon");
-        const btnSubmitText    = document.getElementById("btnSubmitText");
+        const suggestionForm = document.getElementById("suggestionForm");
+        const sgNombre = document.getElementById("sgNombre");
+        const sgEmail = document.getElementById("sgEmail");
+        const sgCategoria = document.getElementById("sgCategoria");
+        const sgMensaje = document.getElementById("sgMensaje");
+        const charCounter = document.getElementById("charCounter");
+        const formMessage = document.getElementById("formMessage");
+        const btnSubmit = document.getElementById("btnSubmit");
+        const btnSubmitIcon = document.getElementById("btnSubmitIcon");
+        const btnSubmitText = document.getElementById("btnSubmitText");
 
-        const statTotal    = document.getElementById("statTotal");
-        const statPending  = document.getElementById("statPending");
+        const statTotal = document.getElementById("statTotal");
+        const statPending = document.getElementById("statPending");
         const statApproved = document.getElementById("statApproved");
         const statRejected = document.getElementById("statRejected");
 
         // ────────────────────────────────────────────────
         // ESTADO
         // ────────────────────────────────────────────────
-        let currentUser    = null;
+        let currentUser = null;
         let currentProfile = null;
-        let isAdmin        = false;
+        let isAdmin = false;
         let allSuggestions = [];        // Solo para admin
-        let mySuggestions  = [];        // Solo para viewer
-        let activeFilter   = "ALL";     // Para admin
-        let unsubscribe    = null;
+        let mySuggestions = [];        // Solo para viewer
+        let activeFilter = "ALL";     // Para admin
+        let unsubscribe = null;
 
         const CATEGORY_ICONS = {
             "Nueva Integración (API, WhatsApp, ERP, etc.)": "fa-plug",
@@ -7771,59 +8587,103 @@ ARCHIVO: sugerencias.html
             "Otro Comentario": "fa-comment-dots"
         };
 
-        // ────────────────────────────────────────────────
+// ────────────────────────────────────────────────
         // AUTENTICACIÓN
         // ────────────────────────────────────────────────
+        console.log("🚀 [1] Iniciando script de autenticación en sugerencias.html");
+
         onAuthStateChanged(auth, async (user) => {
+            console.log("🔄 [2] onAuthStateChanged se disparó. Usuario detectado:", user ? user.uid : "Ninguno (null)");
+
             if (!user) {
+                console.log("🚪 [3] No hay sesión activa. Redirigiendo a login.html...");
+                bootOverlay.classList.add("hidden");
                 window.location.replace("login.html");
                 return;
             }
 
-            currentUser = user;
-
             try {
-                const userSnap = await getDoc(doc(db, "users", user.uid));
+                console.log("📡 [4] Intentando consultar Firestore para UID:", user.uid);
+                
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error("Timeout de conexión a Firestore (8s)")), 8000)
+                );
+
+                const fetchUserDoc = getDoc(doc(db, "users", user.uid));
+                const userSnap = await Promise.race([fetchUserDoc, timeoutPromise]);
+
+                console.log("📥 [5] Firestore respondió. ¿Existe el documento?", userSnap.exists());
 
                 if (!userSnap.exists()) {
-                    await Swal.fire("Cuenta no registrada", "Contacta al administrador.", "error");
+                    bootOverlay.classList.add("hidden");
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Usuario no registrado",
+                        text: "No se encontró un perfil asociado a esta cuenta."
+                    });
                     await signOut(auth);
                     window.location.replace("login.html");
                     return;
                 }
 
+                currentUser = user;
                 currentProfile = userSnap.data();
+                console.log("👤 [6] Perfil cargado correctamente:", currentProfile.role);
 
-                if (currentProfile.enabled === false) {
-                    await Swal.fire("Usuario inhabilitado", "Tu acceso ha sido revocado.", "warning");
+                if (!currentProfile || currentProfile.enabled === false) {
+                    bootOverlay.classList.add("hidden");
+                    await Swal.fire({
+                        icon: "warning",
+                        title: "Acceso denegado",
+                        text: "Tu cuenta está inhabilitada."
+                    });
                     await signOut(auth);
                     window.location.replace("login.html");
                     return;
                 }
 
                 isAdmin = currentProfile.role === "admin";
+                const modulos = Array.isArray(currentProfile.modulos) ? currentProfile.modulos : [];
 
-                // Configurar UI según rol
-                setupUIForRole();
+                if (!isAdmin && !modulos.includes("sugerencias")) {
+                    console.log("⛔ [7] Acceso denegado al módulo sugerencias.");
+                    bootOverlay.classList.add("hidden");
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de sugerencias.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    window.location.replace("index.html");
+                    return;
+                }
 
-                // Pre-llenar formulario
-                sgNombre.value = currentProfile.username || "";
-                sgEmail.value = user.email || "";
-
-                // Cargar sugerencias
-                subscribeToSuggestions();
-
+                console.log("✅ [8] Acceso concedido. Ocultando overlay y mostrando contenido.");
+                
+                // Ocultar pantalla de carga y mostrar el contenido principal
                 bootOverlay.classList.add("hidden");
                 mainContent.classList.remove("hidden");
 
+                // Configurar interfaz y activar la escucha en tiempo real
+                setupUIForRole();
+                subscribeToSuggestions();
+
             } catch (err) {
-                console.error("Error al validar sesión:", err);
-                await Swal.fire("Error", "No se pudieron verificar tus credenciales.", "error");
-                window.location.replace("login.html");
+                console.error("❌ [ERROR CRÍTICO] Capturado en try/catch:", err);
+                bootOverlay.classList.add("hidden");
+                
+                await Swal.fire({
+                    icon: "error",
+                    title: "Error de conexión",
+                    text: "No se pudo validar tu sesión: " + err.message
+                });
+                window.location.replace("index.html");
             }
         });
-
+       
+       
         function setupUIForRole() {
+        
             if (isAdmin) {
                 roleBadgeText.textContent = "Vista Administrador";
                 panelTitle.textContent = "Todas las Sugerencias";
@@ -8415,6 +9275,7 @@ ARCHIVO: sugerencias.html
         }
     </script>
 </body>
+
 </html>
 
 
@@ -8672,23 +9533,10 @@ ARCHIVO: users.html
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // ────────────────────────────────────────────────
-        // MÓDULOS DISPONIBLES EN EL SISTEMA
-        // ────────────────────────────────────────────────
-        const AVAILABLE_MODULES = [
-            { key: "index", label: "Dashboard", icon: "fa-house" },
-            { key: "mapa", label: "Mapa", icon: "fa-map-location-dot" },
-            { key: "cercana", label: "Cercanas", icon: "fa-location-dot" },
-            { key: "rutas", label: "Rutas", icon: "fa-route" },
-            { key: "reportes", label: "Reportes", icon: "fa-chart-pie" },
-            { key: "imprimir", label: "Imprimir", icon: "fa-print" },
-            { key: "sugerencias", label: "Sugerencias", icon: "fa-lightbulb" },
-            { key: "acerca", label: "Acerca de", icon: "fa-circle-info" }
-        ];
-
-        // Módulos por defecto para un viewer sin configuración previa
-        const DEFAULT_VIEWER_MODULES = ["index", "mapa", "reportes", "rutas", "sugerencias", "cercana"];
-
+        import {
+            AVAILABLE_MODULES,
+            DEFAULT_VIEWER_MODULES
+        } from "./js/auth.guard.js"
 
 
         // ────────────────────────────────────────────────
@@ -8801,12 +9649,16 @@ ARCHIVO: users.html
                     return;
                 }
 
-                if (userData.role !== "admin") {
-                    Swal.fire({
-                        icon: 'error',
-                        title: '¡Error!',
-                        text: 'Acceso denegado: Solo los administradores pueden gestionar usuarios.',
-                        confirmButtonText: 'Aceptar'
+                const isAdmin = userData.role === "admin";
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
+
+                // 🔒 Validación de acceso al módulo de Mapa
+                if (!isAdmin && !modulos.includes("user")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de usuario.",
+                        confirmButtonText: "Aceptar"
                     });
                     window.location.replace("index.html");
                     return;
@@ -9661,8 +10513,6 @@ ARCHIVO: zonas.html
         // DOM
         // ────────────────────────────────────────────────
         const securityOverlay  = document.getElementById("securityOverlay");
-        const userEmailSpan    = document.getElementById("userEmail");
-        const btnLogout        = document.getElementById("btnLogout");
 
         const newZoneInput     = document.getElementById("newZoneInput");
         const newZoneHint      = document.getElementById("newZoneHint");
@@ -9691,25 +10541,6 @@ ARCHIVO: zonas.html
         // ────────────────────────────────────────────────
         let knownZones = [];            // Array de strings (nombres en mayúsculas)
         let agencyCountsByZone = {};    // { "ZONA A": 12, "ZONA B": 3 }
-
-
-        // ────────────────────────────────────────────────
-        // LOGOUT
-        // ────────────────────────────────────────────────
-        btnLogout.addEventListener("click", async () => {
-            const res = await Swal.fire({
-                title: "¿Cerrar sesión?",
-                icon: "question",
-                showCancelButton: true,
-                confirmButtonText: "Sí, salir",
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: "#e11d48",
-                cancelButtonColor: "#475569"
-            });
-            if (!res.isConfirmed) return;
-            await signOut(auth);
-            window.location.replace("login.html");
-        });
 
         // ────────────────────────────────────────────────
         // VERIFICACIÓN DE ADMIN
@@ -9745,7 +10576,6 @@ ARCHIVO: zonas.html
                     return;
                 }
 
-                userEmailSpan.innerText = user.email;
                 securityOverlay.classList.add("hidden");
                 await loadZones();
 
@@ -10491,10 +11321,14 @@ export const AVAILABLE_MODULES = [
     { key: "reportes",    label: "Reportes",    icon: "fa-chart-pie" },
     { key: "imprimir",    label: "Imprimir",    icon: "fa-print" },
     { key: "sugerencias", label: "Sugerencias", icon: "fa-lightbulb" },
-    { key: "acerca",      label: "Acerca de",   icon: "fa-circle-info" }
+    { key: "acerca",      label: "Acerca de",   icon: "fa-circle-info" },
+    { key: "bitacora",    label: "Bitacora",     icon: "fa-circle-info" },
+    { key: "user",        label: "Usuario",      icon: "fa-user" },
+    { key: "configuracion",label: "Configuracion",icon: "fa-gear" },
+    { key: "zonas",label: "Zonas",icon: "fa-map" },
 ];
 
-export const DEFAULT_VIEWER_MODULES = ["index", "mapa", "reportes"];
+export const DEFAULT_VIEWER_MODULES = ["index"];
 
 // ────────────────────────────────────────────────
 // GUARD POR MÓDULO
@@ -10624,6 +11458,12 @@ export function initSidebar(containerId = "sidebar-container") {
                     <span>Inicio / Directorio</span>
                 </a>
 
+                <!-- Gestion zonas -->
+                <a href="zonas.html" data-module="zonas" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fa-solid fa-map-location-dot text-slate-400 w-4 text-center"></i>
+                    <span>Gestion zonas</span>
+                </a>
+
                 <!-- Mapa Interactivo -->
                 <a href="mapa.html" data-module="mapa" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
                     <i class="fa-solid fa-map-location-dot text-slate-400 w-4 text-center"></i>
@@ -10642,6 +11482,15 @@ export function initSidebar(containerId = "sidebar-container") {
                     <span>Agencias Cercanas</span>
                 </a>
 
+                <!-- Bitacora -->
+                <a href="bitacora.html" data-module="bitacora" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fa-solid fa-location-arrow text-slate-400 w-4 text-center"></i>
+                    <span>Bitacora</span>
+                </a>
+
+
+                
+
                 <!-- Generador de Impresión -->
                 <a href="imprimir.html" data-module="imprimir" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
                     <i class="fa-solid fa-print text-slate-400 w-4 text-center"></i>
@@ -10657,13 +11506,19 @@ export function initSidebar(containerId = "sidebar-container") {
                 <p class="px-3 text-[10px] font-black text-slate-500 uppercase tracking-wider mt-5 mb-2">Administración</p>
 
                 <!-- Carga / Configuración (Solo Administradores) -->
-                <a href="configuracion.html" data-admin-only data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                <a href="configuracion.html" data-module="configuracion" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
                     <i class="fa-solid fa-sliders text-slate-400 w-4 text-center"></i>
                     <span>Carga / Configuración</span>
                 </a>
 
+                <!-- Carga / Configuración (Solo Administradores) -->
+                <a href="users.html" data-module="user" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fa-solid fa-sliders text-slate-400 w-4 text-center"></i>
+                    <span>Usuarios</span>
+                </a>
+
                 <!-- Sugerencias -->
-                <a href="sugerencias.html" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                <a href="sugerencias.html" data-module="sugerencias" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
                     <i class="fa-solid fa-lightbulb text-slate-400 w-4 text-center"></i>
                     <span>Buzón de Ideas</span>
                 </a>
@@ -10775,12 +11630,7 @@ function setupAuthenticationAndPermissions() {
                 userRoleSpan.className = isAdmin 
                     ? "text-[10px] font-bold text-indigo-400 uppercase tracking-wider"
                     : "text-[10px] font-bold text-slate-500 uppercase tracking-wider";
-            }
-
-            // Ocultar enlaces de administración
-            if (!isAdmin) {
-                document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
-            }
+            }   
 
             // Ocultar enlaces de módulos sin permiso explícito
             document.querySelectorAll("[data-module]").forEach(el => {

@@ -44,6 +44,12 @@ export function initSidebar(containerId = "sidebar-container") {
                     <span>Inicio / Directorio</span>
                 </a>
 
+                <!-- Gestion zonas -->
+                <a href="zonas.html" data-admin-only data-module="zonas" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fa-solid fa-map-location-dot text-slate-400 w-4 text-center"></i>
+                    <span>Gestion zonas</span>
+                </a>
+
                 <!-- Mapa Interactivo -->
                 <a href="mapa.html" data-module="mapa" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
                     <i class="fa-solid fa-map-location-dot text-slate-400 w-4 text-center"></i>

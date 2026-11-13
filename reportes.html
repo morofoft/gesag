@@ -281,10 +281,6 @@
         const btnLoadMoreText = document.getElementById("btnLoadMoreText");
         const printDate = document.getElementById("printDate");
 
-        const userEmailSpan = document.getElementById("userEmail");
-        const userRoleSpan = document.getElementById("userRole");
-        const btnLogout = document.getElementById("btnLogout");
-
         let rawAgencies = [];
         let filteredAgencies = [];
         let zoneChartInstance = null;
@@ -303,7 +299,6 @@
         return;
     }
 
-    userEmailSpan.innerText = user.email;
 
     try {
         const userSnap = await getDoc(doc(db, "users", user.uid));
@@ -337,11 +332,7 @@
             return;
         }
 
-        userRoleSpan.innerText = isAdmin ? "Administrador" : "Visualizador";
-        userRoleSpan.className = isAdmin
-            ? "text-[10px] font-bold text-indigo-400 uppercase tracking-wider"
-            : "text-[10px] font-bold text-slate-500 uppercase tracking-wider";
-
+      
         if (!isAdmin) {
             document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
         }
@@ -357,48 +348,6 @@
         window.location.replace("login.html");
     }
 });
-btnLogout.addEventListener("click", async () => {
-    const result = await Swal.fire({
-        title: '¿Cerrar sesión?',
-        text: '¿Estás seguro de que deseas salir de tu cuenta?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#dc2626',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'Sí, cerrar sesión',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        focusCancel: true
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-        Swal.fire({
-            title: 'Cerrando sesión...',
-            text: 'Por favor, espera.',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            didOpen: () => Swal.showLoading()
-        });
-
-        await signOut(auth);
-
-        window.location.replace("login.html");
-
-    } catch (error) {
-        console.error('Error al cerrar sesión:', error);
-
-        Swal.fire({
-            icon: 'error',
-            title: '¡Error!',
-            text: 'No se pudo cerrar la sesión. Inténtalo nuevamente.',
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb'
-        });
-    }
-});
-
 
         async function loadReportData() {
             try {

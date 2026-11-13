@@ -224,6 +224,21 @@
                     window.location.replace("login.html"); return;
                 }
 
+                const userData = userSnap.data();
+                const isAdmin = userData.role === "admin";
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
+
+                if (!isAdmin && !modulos.includes("bitacora")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de bitácora.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    window.location.replace("index.html");
+                    return;
+                }
+
                 bootOverlay.classList.add("hidden");
                 mainContent.classList.remove("hidden");
 
@@ -236,7 +251,6 @@
                 window.location.replace("index.html");
             }
         });
-
         // Cargar agencias para el buscador
         async function loadAgenciesForSearch() {
             try {

@@ -425,12 +425,7 @@
             const lng = agency.lng;
             const address = agency.direccion || "";
 
-            let mapUrl = null;
-            if (lat && lng) {
-                mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-            } else if (address) {
-                mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address + " " + name)}`;
-            }
+            
 
             const card = document.createElement("div");
             card.className = `group relative p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-3 ${
@@ -494,13 +489,14 @@
                     </span>
 
                     <div class="flex items-center gap-1 shrink-0">
-                        ${mapUrl ? `
-                            <a href="${mapUrl}" target="_blank" rel="noopener"
+                                               ${(lat && lng) || address ? `
+                            <button type="button" data-action="navigate" data-id="${escapeHtml(agency.id)}"
                                class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:bg-brand-600 hover:text-white flex items-center justify-center transition-all text-xs"
-                               title="Ver en Mapa">
+                               title="Navegar (Google Maps / Waze)">
                                 <i class="fa fa-map-location-dot"></i>
-                            </a>
+                            </button>
                         ` : ""}
+
                         ${isAdmin ? `
                             <button data-action="edit" data-id="${escapeHtml(agency.id)}"
                                 class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center transition-all text-xs"
@@ -541,9 +537,10 @@
             const agency = allAgencies.find(a => a.id === id);
             if (!agency) return;
 
-            if (action === "edit")   openEditModal(agency);
-            if (action === "toggle") toggleAgencyStatus(agency);
-            if (action === "delete") deleteAgency(agency);
+            if (action === "edit")     openEditModal(agency);
+            if (action === "toggle")   toggleAgencyStatus(agency);
+            if (action === "delete")   deleteAgency(agency);
+            if (action === "navigate") openNavigation(agency);   // 🔧 NEW
         });
 
         // ────────────────────────────────────────────────
@@ -813,6 +810,64 @@ async function deleteAgency(agency) {
                 const opt = document.createElement("option");
                 opt.value = z;
                 zonesDatalist.appendChild(opt);
+            });
+        }
+
+                // ════════════════════════════════════════════════════════
+        // NAVEGACIÓN — Picker Google Maps / Waze
+        // ════════════════════════════════════════════════════════
+        function openNavigation(agency) {
+            const lat = Number(agency.lat);
+            const lng = Number(agency.lng);
+            const hasCoords = Number.isFinite(lat) && Number.isFinite(lng)
+                           && lat !== 0 && lng !== 0;
+
+            // Sin coordenadas: fallback a búsqueda por dirección en Google Maps
+            if (!hasCoords) {
+                const query = [agency.direccion, agency.idReal].filter(Boolean).join(" ").trim();
+                if (!query) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Sin ubicación",
+                        text: "Esta agencia no tiene coordenadas ni dirección registrada.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    return;
+                }
+                window.open(
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+                return;
+            }
+
+            Swal.fire({
+                title: "¿Cómo deseas navegar?",
+                text: "Selecciona tu aplicación de mapas preferida",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: '<i class="fa fa-map mr-1"></i> Google Maps',
+                cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
+                confirmButtonColor: "#2563eb",
+                cancelButtonColor: "#00d7ff",
+                background: "#0f172a",
+                color: "#f8fafc",
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.open(
+                        `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                    window.open(
+                        `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+                }
             });
         }
 
