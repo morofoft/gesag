@@ -1,381 +1,598 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="h-full bg-[#022c22]">
 
 <head>
     <meta charset="UTF-8">
     <title>GesagPro | Agencias Cercanas</title>
     <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    animation: { 'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite' }
+                }
+            }
+        }
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            -webkit-font-smoothing: antialiased;
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+        ::-webkit-scrollbar { display: none; }
+
+        .map-tiles { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+        #circularMap { width: 100%; height: 100%; z-index: 10; background: #111113; }
+        .leaflet-control-attribution, .leaflet-control-zoom { display: none !important; }
+
+        .glass-panel {
+            background: rgba(17, 17, 19, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .glass {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(10px);
-        }
-
-        .custom-scroll::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .custom-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
-        }
+        #mapCircleWrapper { transition: border-color 0.5s ease, box-shadow 0.5s ease; }
+        #zoneFilters::-webkit-scrollbar { display: none; }
     </style>
 </head>
 
-<body class="bg-slate-950 min-h-screen flex flex-col text-slate-100 antialiased">
-    <div id="sidebar-container" class="h-full flex shrink-0"></div>
-    <!-- OVERLAY DE CARGA -->
-    <div id="bootOverlay"
-        class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
-        <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Calculando agencias cercanas...</p>
+<body class="bg-[#022c22] min-h-screen flex flex-col text-slate-100 antialiased relative overflow-hidden">
+
+    <div class="fixed top-[-20%] left-[-10%] w-[120%] h-[50%] bg-gradient-to-b from-emerald-500/20 to-transparent blur-[80px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-emerald-900/30 rounded-full blur-[100px] pointer-events-none z-0"></div>
+
+    <div id="sidebar-container" class="h-full flex shrink-0 relative z-50"></div>
+    
+    <div id="bootOverlay" class="fixed inset-0 bg-[#022c22] z-[100] flex flex-col items-center justify-center space-y-4">
+        <div class="relative w-16 h-16">
+            <div class="absolute inset-0 border-4 border-emerald-500/30 rounded-full"></div>
+            <div class="absolute inset-0 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+        <p class="text-xs font-bold text-emerald-100 tracking-[0.2em] uppercase">Localizando...</p>
     </div>
 
-    <header
-        class="bg-gradient-to-r from-indigo-700 to-violet-800 text-white pt-8 pb-12 px-6 rounded-b-[2.5rem] shadow-2xl">
-        <div class="max-w-4xl mx-auto flex justify-between items-center mb-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                    <span class="flex h-2 w-2">
-                        <span
-                            class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <p id="estadoGPS" class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-80">Rastreo GPS
-                        Activo</p>
-                </div>
-                <h1 class="text-3xl font-extrabold tracking-tight">Agencias Cercanas</h1>
+    <main class="flex-1 max-w-lg w-full mx-auto px-4 py-6 relative z-10 flex flex-col h-screen">
+        
+        <!-- HEADER -->
+        <div class="flex justify-between items-center mb-4 z-20">
+            <a href="index.html" class="w-11 h-11 glass-panel hover:bg-[#111113] rounded-2xl flex items-center justify-center text-white transition-all active:scale-95 shadow-lg">
+                <i class="fa fa-house text-lg"></i>
+            </a>
+            
+            <div class="flex items-center gap-2 glass-panel px-4 py-2 rounded-full shadow-lg transition-colors duration-300" id="gpsStatusPill">
+                <span class="flex h-2.5 w-2.5 relative">
+                    <span id="gpsPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span id="gpsDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <p id="estadoGPS" class="text-[10px] uppercase font-black tracking-wider text-emerald-100">GPS Activo</p>
             </div>
-            <div class="flex gap-2">
-                <a href="index.html"
-                    class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center text-white transition">
-                    <i class="fa fa-home"></i>
-                </a>
-                <a href="mapa.html"
-                    class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center text-white transition">
-                    <i class="fa fa-map-location-dot"></i>
-                </a>
+
+            <a href="mapa.html" class="w-11 h-11 glass-panel hover:bg-[#111113] rounded-2xl flex items-center justify-center text-white transition-all active:scale-95 shadow-lg">
+                <i class="fa fa-map-location-dot text-lg"></i>
+            </a>
+        </div>
+
+        <!-- FILTROS DE ZONAS (Carrusel) -->
+        <div id="zoneFilters" class="flex overflow-x-auto gap-2 mb-4 z-20 pb-1">
+            <button class="zone-chip active bg-emerald-500 text-[#022c22] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shadow-lg" data-zone="ALL">Todas las Zonas</button>
+        </div>
+
+        <!-- ZONA DEL MAPA CIRCULAR -->
+        <div class="flex-1 flex flex-col items-center justify-center relative mb-4">
+            
+            <div class="absolute top-0 z-30 glass-panel px-6 py-2.5 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5)] border-emerald-500/30 flex flex-col items-center" id="distanceBadge">
+                <h2 class="text-2xl font-black text-white drop-shadow-lg tracking-tight" id="distanceText">-- Metros</h2>
+                <span id="routeWarning" class="text-[9px] font-bold text-amber-400 uppercase tracking-widest hidden animate-pulse">Fuera de Ruta</span>
+            </div>
+
+            <div id="mapCircleWrapper" class="relative w-[80vw] h-[80vw] max-w-[320px] max-h-[320px] mt-8 rounded-full border-[8px] border-emerald-500 shadow-[0_0_60px_rgba(16,185,129,0.4)] overflow-hidden bg-[#111113]">
+                <div id="circularMap"></div>
+                <div class="absolute inset-0 rounded-full shadow-[inset_0_0_30px_rgba(0,0,0,0.8)] pointer-events-none z-20"></div>
+            </div>
+
+            <button id="btnMyLocation" class="absolute bottom-2 right-2 sm:right-8 z-30 w-11 h-11 bg-emerald-500 hover:bg-emerald-400 text-[#022c22] rounded-full shadow-[0_4px_20px_rgba(16,185,129,0.6)] flex items-center justify-center transition-all active:scale-90 border-2 border-emerald-300" title="Centrar en mi ubicación">
+                <i class="fa-solid fa-crosshairs text-lg"></i>
+            </button>
+        </div>
+
+        <!-- INFORMACIÓN DE LA AGENCIA -->
+        <div class="text-center space-y-1 mb-4 z-20 transition-opacity duration-200" id="agencyInfoContainer">
+            <h1 class="text-3xl font-black text-white tracking-tight drop-shadow-md" id="agencyName">Cargando...</h1>
+            <p class="text-[11px] font-bold text-slate-300 max-w-[280px] mx-auto leading-relaxed uppercase tracking-wide opacity-90" id="agencyAddress">Obteniendo dirección...</p>
+            <div class="inline-block bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-0.5 rounded-md mt-1">
+                <p class="text-[9px] font-black text-emerald-400 uppercase tracking-widest" id="agencyZone">ZONA</p>
             </div>
         </div>
-    </header>
 
-    <main class="max-w-4xl w-full mx-auto flex-1 -mt-8 px-4 space-y-6 pb-12">
-
-        <!-- AGENCIA MÁS CERCANA (DESTACADA) -->
-        <div id="closestAgencyContainer">
-            <div class="bg-slate-900 border border-slate-800 rounded-[2rem] p-6 shadow-xl animate-pulse">
-                <div class="h-4 bg-slate-800 w-24 rounded mb-4"></div>
-                <div class="h-8 bg-slate-800 w-48 rounded mb-6"></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="h-12 bg-slate-800 rounded-2xl"></div>
-                    <div class="h-12 bg-slate-800 rounded-2xl"></div>
-                </div>
-            </div>
+        <!-- BOTONES DE ACCIÓN -->
+        <div class="grid grid-cols-2 gap-3 mb-4 z-20">
+            <button type="button" id="btnNavigate" class="py-3 px-4 bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-[#022c22] text-sm font-black rounded-xl transition-all shadow-[0_8px_20px_-6px_rgba(16,185,129,0.6)] flex items-center justify-center gap-2 active:scale-95 border border-emerald-400/50">
+                <i class="fa fa-diamond-turn-right text-base"></i> Navegar
+            </button>
+            <button type="button" id="btnDetails" class="py-3 px-4 glass-panel hover:bg-[#111113] text-white text-sm font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95 border border-slate-700">
+                <i class="fa fa-circle-info text-base"></i> Detalles
+            </button>
         </div>
 
         <!-- BUSCADOR -->
-        <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+        <div class="relative z-30 mt-auto">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                 <i class="fa fa-search"></i>
             </span>
-            <input type="text" id="inputSearch" placeholder="Buscar por código, dirección o zona..."
-                class="w-full pl-11 pr-4 py-4 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition-all shadow-inner placeholder:text-slate-500 font-medium">
-        </div>
-
-        <!-- LISTADO DE AGENCIAS ORDENADAS POR DISTANCIA -->
-        <div>
-            <h3 class="px-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">
-                Listado por Distancia
-            </h3>
-            <div id="agencyList" class="space-y-3">
-                <!-- Dinámico -->
-            </div>
+            <input type="text" id="inputSearch" placeholder="Buscar por código..."
+                class="w-full pl-11 pr-4 py-3.5 bg-[#111113] border border-slate-700 rounded-xl text-sm text-white font-bold focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/50 transition-all shadow-2xl placeholder:text-slate-500 hover:border-slate-600">
+            
+            <div id="searchResults" class="hidden absolute left-0 right-0 bottom-full mb-2 bg-[#111113] border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto overflow-x-hidden"></div>
         </div>
 
     </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-geometryutil@0.10.3/src/leaflet.geometryutil.js"></script>
+    
     <script type="module">
         import { db } from "./js/firebase/firebase.init.js";
         import { requireModule } from "./js/auth.guard.js";
         import { initSidebar } from "./js/sidebar.js";
         import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Inicializa sidebar dinámico
         initSidebar("sidebar-container");
 
         const bootOverlay = document.getElementById("bootOverlay");
-        const closestAgencyContainer = document.getElementById("closestAgencyContainer");
-        const agencyList = document.getElementById("agencyList");
         const inputSearch = document.getElementById("inputSearch");
+        const searchResults = document.getElementById("searchResults");
         const estadoGPS = document.getElementById("estadoGPS");
+        
+        const distanceText = document.getElementById("distanceText");
+        const routeWarning = document.getElementById("routeWarning");
+        const agencyName = document.getElementById("agencyName");
+        const agencyAddress = document.getElementById("agencyAddress");
+        const agencyZone = document.getElementById("agencyZone");
+        const agencyInfoContainer = document.getElementById("agencyInfoContainer");
+        const btnNavigate = document.getElementById("btnNavigate");
+        const btnMyLocation = document.getElementById("btnMyLocation");
+        const mapCircleWrapper = document.getElementById("mapCircleWrapper");
+        const gpsDot = document.getElementById("gpsDot");
+        const gpsPing = document.getElementById("gpsPing");
+        const zoneFiltersContainer = document.getElementById("zoneFilters");
 
         let allAgencies = [];
         let userCoords = null;
+        let userAccuracy = 0;
+        let currentAgency = null;
+        let isManualSelection = false;
+        let currentZoneFilter = "ALL";
 
-        // Guard: valida sesión + enabled + módulo "cercana".
-        // Si no hay permiso, muestra Swal y redirige a index.html automáticamente.
-        requireModule("cercana").then(session => {
-            if (!session) return; // ya redirigió
-            initGeolocatedProximity();
-        });
+        let map = null;
+        let routeLine = null;
+        let trailLine = null;
+        let trailCoords = [];
+        let markerAgency = null;
+        let markerUser = null;
+        let accuracyCircle = null;
+        let isFirstLoad = true;
+        
+        // Capa para los marcadores grises de la zona
+        let zoneMarkersGroup = null; 
 
+        let watchId = null;
+        let batteryCheckInterval = null;
+        let isBatterySaverMode = false;
 
-        function initGeolocatedProximity() {
-            if (!navigator.geolocation) {
-                estadoGPS.textContent = "GPS no soportado";
-                userCoords = { lat: 18.7357, lng: -70.1627 };
-                loadAgencies();
-                return;
-            }
+        function initMap() {
+            map = L.map('circularMap', { zoomControl: false, attributionControl: false }).setView([18.7357, -70.1627], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'map-tiles' }).addTo(map);
+            
+            // Inicializar grupo de marcadores grises
+            zoneMarkersGroup = L.layerGroup().addTo(map);
 
-            navigator.geolocation.watchPosition(
-                (position) => {
-                    userCoords = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
-                    estadoGPS.textContent = `GPS Activo (±${Math.round(position.coords.accuracy)}m)`;
-                    if (allAgencies.length > 0) renderProximityData();
-                },
-                (error) => {
-                    console.warn("Error de geolocalización:", error.message);
-                    estadoGPS.textContent = "GPS Inactivo (Usando ubicación por defecto)";
-                    // Coordenadas por defecto (Ej: Centro del país o San Juan)
-                    userCoords = { lat: 18.7357, lng: -70.1627 };
-                    if (allAgencies.length > 0) renderProximityData();
-                },
-                { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
-            );
-
-            loadAgencies();
+            trailLine = L.polyline([], { color: '#52525b', weight: 4, dashArray: '5, 10', opacity: 0.6, lineCap: 'round' }).addTo(map);
         }
 
-        async function loadAgencies() {
+        requireModule("cercana").then(session => {
+            if (!session) return;
+            initMap();
+            initBatteryOptimization();
+            loadAgenciesFromCache();
+            startGeolocationTracking();
+        });
+
+        // --- OPTIMIZACIÓN DE BATERÍA ---
+        async function initBatteryOptimization() {
+            try {
+                const battery = await navigator.getBattery();
+                const checkBattery = () => {
+                    if (battery.level <= 0.20 && !battery.charging && !isBatterySaverMode) activateBatterySaver();
+                    else if ((battery.level > 0.20 || battery.charging) && isBatterySaverMode) deactivateBatterySaver();
+                };
+                checkBattery();
+                battery.addEventListener('levelchange', checkBattery);
+                battery.addEventListener('chargingchange', checkBattery);
+            } catch (e) { console.warn("Battery API no soportada."); }
+        }
+
+        function activateBatterySaver() {
+            isBatterySaverMode = true;
+            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+            batteryCheckInterval = setInterval(() => {
+                navigator.geolocation.getCurrentPosition(handlePositionUpdate, handleGeolocationError, { enableHighAccuracy: true });
+            }, 120000); 
+            Swal.fire({ icon: 'info', title: 'Modo Ahorro Activado', text: 'Batería baja (<20%). GPS actualizado cada 2 mins.', toast: true, position: 'top-end', showConfirmButton: false, timer: 4000, background: '#111113', color: '#f8fafc' });
+        }
+
+        function deactivateBatterySaver() {
+            isBatterySaverMode = false;
+            if (batteryCheckInterval) clearInterval(batteryCheckInterval);
+            startGeolocationTracking();
+            Swal.fire({ icon: 'success', title: 'GPS Restaurado', text: 'Batería recuperada. Rastreo en tiempo real.', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, background: '#111113', color: '#f8fafc' });
+        }
+
+        // --- GPS Y RASTRO ---
+        function startGeolocationTracking() {
+            if (!navigator.geolocation) {
+                setBorderState('error');
+                estadoGPS.textContent = "GPS no soportado";
+                return;
+            }
+            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+            watchId = navigator.geolocation.watchPosition(handlePositionUpdate, handleGeolocationError, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+            loadAgenciesFromServer();
+        }
+
+        function handlePositionUpdate(position) {
+            const newLat = position.coords.latitude;
+            const newLng = position.coords.longitude;
+            userAccuracy = position.coords.accuracy;
+
+            const hasMoved = !userCoords || calculateDistance(userCoords.lat, userCoords.lng, newLat, newLng) > 0.01;
+            userCoords = { lat: newLat, lng: newLng };
+            
+            estadoGPS.textContent = `GPS (±${Math.round(userAccuracy)}m)`;
+            
+            if (userAccuracy > 30) setBorderState('warning');
+            else if (!isManualSelection && !currentAgency) setBorderState('loading');
+            else setBorderState('success');
+
+            if (hasMoved) {
+                trailCoords.push([newLat, newLng]);
+                if (trailCoords.length > 50) trailCoords.shift();
+                trailLine.setLatLngs(trailCoords);
+            }
+
+            if (allAgencies.length > 0) {
+                if (isManualSelection && currentAgency) {
+                    if (hasMoved) updateMapAndRoute(currentAgency);
+                } else {
+                    findClosestAgency(); 
+                }
+            }
+        }
+
+        function handleGeolocationError(error) {
+            setBorderState('error');
+            estadoGPS.textContent = "Sin señal GPS";
+            gpsDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500";
+            gpsPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75";
+            if (!userCoords) {
+                userCoords = { lat: 18.7357, lng: -70.1627 };
+                if (allAgencies.length > 0) findClosestAgency();
+            }
+        }
+
+        // --- FILTRO POR ZONAS ---
+        function renderZoneFilters() {
+            const zones = new Set();
+            allAgencies.forEach(a => { if (a.zona) zones.add(a.zona); });
+            
+            zoneFiltersContainer.innerHTML = `<button class="zone-chip active bg-emerald-500 text-[#022c22] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shadow-lg" data-zone="ALL">Todas las Zonas</button>`;
+            
+            Array.from(zones).sort().forEach(zone => {
+                const btn = document.createElement("button");
+                btn.className = "zone-chip bg-[#111113] border border-slate-700 text-slate-300 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors hover:border-emerald-500";
+                btn.dataset.zone = zone;
+                btn.textContent = zone;
+                zoneFiltersContainer.appendChild(btn);
+            });
+
+            document.querySelectorAll(".zone-chip").forEach(chip => {
+                chip.addEventListener("click", (e) => {
+                    document.querySelectorAll(".zone-chip").forEach(c => {
+                        c.className = "zone-chip bg-[#111113] border border-slate-700 text-slate-300 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors hover:border-emerald-500";
+                    });
+                    e.target.className = "zone-chip active bg-emerald-500 text-[#022c22] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shadow-lg";
+                    
+                    currentZoneFilter = e.target.dataset.zone;
+                    isManualSelection = false;
+                    findClosestAgency();
+                });
+            });
+        }
+
+        function loadAgenciesFromCache() {
+            const cached = localStorage.getItem('gesagpro_agencias_cache');
+            if (cached) {
+                try {
+                    allAgencies = JSON.parse(cached);
+                    renderZoneFilters();
+                    if (userCoords) findClosestAgency();
+                } catch (e) { console.warn("Error caché"); }
+            }
+        }
+
+        async function loadAgenciesFromServer() {
             try {
                 const snap = await getDocs(collection(db, "agencias"));
                 allAgencies = [];
-
                 snap.forEach(docSnap => {
                     const data = docSnap.data();
                     if (data.enabled === false) return;
-                    const lat = Number(data.lat ?? data.latitud ?? 0);
-                    const lng = Number(data.lng ?? data.longitud ?? 0);
+                    const lat = Number(data.lat ?? 0);
+                    const lng = Number(data.lng ?? 0);
                     if (!lat || !lng) return;
-
-                    allAgencies.push({
-                        id: docSnap.id,
-                        idReal: data.idReal || data.idreal || "S/N",
-                        zona: data.zona || "GENERAL",
-                        direccion: data.direccion || "Sin dirección",
-                        lat,
-                        lng
-                    });
+                    allAgencies.push({ id: docSnap.id, idReal: data.idReal || "S/N", zona: data.zona || "GENERAL", direccion: data.direccion || "Sin dirección", lat, lng });
                 });
 
                 bootOverlay.classList.add("hidden");
-                renderProximityData();
-
+                localStorage.setItem('gesagpro_agencias_cache', JSON.stringify(allAgencies));
+                renderZoneFilters();
+                if (userCoords) findClosestAgency();
             } catch (err) {
-                console.error("Error al cargar agencias:", err);
+                console.error("Error Firestore:", err);
                 bootOverlay.classList.add("hidden");
-                agencyList.innerHTML = `<p class="text-center text-rose-400 py-8 text-xs">Error al cargar agencias desde Firestore.</p>`;
             }
         }
 
-        function renderProximityData() {
+        // --- LÓGICA DE RUTAS Y MARCADORES GRISES ---
+        function findClosestAgency() {
             if (!userCoords || allAgencies.length === 0) return;
 
-            const queryText = inputSearch.value.toLowerCase().trim();
+            let agenciesToEvaluate = allAgencies;
+            if (currentZoneFilter !== "ALL") {
+                agenciesToEvaluate = allAgencies.filter(a => a.zona === currentZoneFilter);
+            }
 
-            // Calcular distancias con Haversine
-            const evaluated = allAgencies.map(agency => {
+            if (agenciesToEvaluate.length === 0) {
+                agencyName.textContent = "Sin agencias";
+                agencyAddress.textContent = `No hay agencias en ${currentZoneFilter}`;
+                agencyZone.textContent = "---";
+                distanceText.textContent = "-- Km";
+                setBorderState('warning');
+                zoneMarkersGroup.clearLayers(); // Limpiar marcadores grises
+                return;
+            }
+
+            const evaluated = agenciesToEvaluate.map(agency => {
                 const distKm = calculateDistance(userCoords.lat, userCoords.lng, agency.lat, agency.lng);
                 return { ...agency, distKm };
             }).sort((a, b) => a.distKm - b.distKm);
 
-            const filtered = evaluated.filter(a => {
-                if (!queryText) return true;
-                return a.idReal.toLowerCase().includes(queryText) ||
-                    a.direccion.toLowerCase().includes(queryText) ||
-                    a.zona.toLowerCase().includes(queryText);
-            });
+            const closest = evaluated[0];
+            
+            // Llenar el mapa con marcadores grises de las OTRAS agencias en la zona
+            zoneMarkersGroup.clearLayers();
+            if (currentZoneFilter !== "ALL" && !isManualSelection) {
+                const grayIcon = L.divIcon({
+                    html: `<div style="background-color: #334155; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0f172a; display: flex; align-items: center; justify-content: center; opacity: 0.8; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fa fa-store" style="color: #94a3b8; font-size: 10px;"></i></div>`,
+                    className: '', iconSize: [22, 22], iconAnchor: [11, 11]
+                });
 
-            if (filtered.length === 0) {
-                closestAgencyContainer.innerHTML = "";
-                agencyList.innerHTML = `<p class="text-center text-slate-500 py-8 text-xs">No se encontraron agencias.</p>`;
+                evaluated.forEach(ag => {
+                    if (ag.id !== closest.id) {
+                        const marker = L.marker([ag.lat, ag.lng], { icon: grayIcon }).addTo(zoneMarkersGroup);
+                        // Al tocar un marcador gris, lo seleccionamos como principal
+                        marker.on('click', () => {
+                            ag.distKm = calculateDistance(userCoords.lat, userCoords.lng, ag.lat, ag.lng);
+                            selectAgency(ag, true); // true = Selección manual
+                        });
+                    }
+                });
+            }
+
+            if (currentAgency && currentAgency.id === closest.id) {
+                currentAgency.distKm = closest.distKm;
+                updateTexts(closest);
+                return;
+            }
+            selectAgency(closest, false);
+        }
+
+        function selectAgency(agency, manual = false) {
+            currentAgency = agency;
+            isManualSelection = manual;
+            updateTexts(agency);
+            updateMapAndRoute(agency);
+        }
+
+        function updateTexts(agency) {
+            agencyInfoContainer.classList.add('opacity-0');
+            setTimeout(() => {
+                agencyName.textContent = agency.idReal;
+                agencyAddress.textContent = agency.direccion;
+                agencyZone.textContent = agency.zona;
+                
+                const distText = agency.distKm < 1 ? `${Math.round(agency.distKm * 1000)} Metros` : `${agency.distKm.toFixed(1)} Km`;
+                distanceText.textContent = distText;
+
+                agencyInfoContainer.classList.remove('opacity-0');
+            }, 150);
+        }
+
+        async function updateMapAndRoute(agency) {
+            if (!userCoords) return;
+
+            if (markerAgency) map.removeLayer(markerAgency);
+            if (markerUser) map.removeLayer(markerUser);
+            if (routeLine) map.removeLayer(routeLine);
+            if (accuracyCircle) map.removeLayer(accuracyCircle);
+
+            accuracyCircle = L.circle([userCoords.lat, userCoords.lng], {
+                radius: userAccuracy, color: '#3b82f6', fillColor: '#3b82f6', fillOpacity: 0.15, weight: 1, opacity: 0.5
+            }).addTo(map);
+
+            const userIcon = L.divIcon({ html: `<div style="width: 20px; height: 20px; background: #ef4444; border: 3px solid #111; border-radius: 50%; box-shadow: 0 0 0 rgba(239, 68, 68, 0.4); animation: pulse 2s infinite;"></div>`, className: '', iconSize: [20, 20], iconAnchor: [10, 10] });
+            markerUser = L.marker([userCoords.lat, userCoords.lng], { icon: userIcon }).addTo(map);
+
+            // El marcador seleccionado (Rojo brillante)
+            const agencyIcon = L.divIcon({
+                html: `<div style="background-color: #ef4444; width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff; box-shadow: 0 4px 15px rgba(239,68,68,0.6); display: flex; align-items: center; justify-content: center;"><i class="fa fa-store" style="transform: rotate(45deg); color: white; font-size: 14px;"></i></div>`,
+                className: '', iconSize: [34, 34], iconAnchor: [17, 34]
+            });
+            markerAgency = L.marker([agency.lat, agency.lng], { icon: agencyIcon }).addTo(map);
+
+            const bounds = L.latLngBounds([[userCoords.lat, userCoords.lng], [agency.lat, agency.lng]]);
+            if (isFirstLoad || isManualSelection) {
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+                isFirstLoad = false;
+            } else {
+                map.setView([userCoords.lat, userCoords.lng], map.getZoom(), { animate: true });
+            }
+
+            setBorderState('loading');
+            const url = `https://router.project-osrm.org/route/v1/driving/${userCoords.lng},${userCoords.lat};${agency.lng},${agency.lat}?overview=full&geometries=geojson`;
+            
+            try {
+                const data = await fetchOSRMWithRetry(url, 3); 
+                if (data && data.routes && data.routes.length > 0) {
+                    routeLine = L.geoJSON(data.routes[0].geometry, {
+                        style: { color: '#8b5cf6', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' }
+                    }).addTo(map);
+
+                    if (isFirstLoad || isManualSelection) map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+                    setBorderState('success'); 
+                    checkOffRoute(routeLine);
+                }
+            } catch (err) {
+                routeLine = L.polyline([[userCoords.lat, userCoords.lng], [agency.lat, agency.lng]], {color: '#8b5cf6', weight: 6, dashArray: '10, 10'}).addTo(map);
+                setBorderState('warning');
+            }
+        }
+
+        function checkOffRoute(routeGeoJson) {
+            routeWarning.classList.add("hidden");
+            setBorderState('success');
+
+            if (!routeGeoJson || !userCoords) return;
+
+            try {
+                const closestPoint = L.GeometryUtil.closest(map, routeGeoJson, [userCoords.lat, userCoords.lng]);
+                if (!closestPoint) return;
+                const distanceOffRoute = map.distance([userCoords.lat, userCoords.lng], closestPoint);
+
+                if (distanceOffRoute > 50) {
+                    routeWarning.classList.remove("hidden");
+                    setBorderState('warning'); 
+                }
+            } catch (e) { console.warn(e); }
+        }
+
+        async function fetchOSRMWithRetry(url, maxRetries) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(res => setTimeout(res, 1500));
+                }
+            }
+        }
+
+        function setBorderState(state) {
+            mapCircleWrapper.classList.remove('border-emerald-500', 'shadow-[0_0_60px_rgba(16,185,129,0.4)]', 'border-amber-500', 'shadow-[0_0_60px_rgba(245,158,11,0.4)]', 'border-rose-500', 'shadow-[0_0_60px_rgba(244,63,94,0.4)]', 'border-slate-700', 'shadow-none', 'animate-pulse-fast');
+            if (state === 'success') mapCircleWrapper.classList.add('border-emerald-500', 'shadow-[0_0_60px_rgba(16,185,129,0.4)]');
+            else if (state === 'warning') mapCircleWrapper.classList.add('border-amber-500', 'shadow-[0_0_60px_rgba(245,158,11,0.4)]', 'animate-pulse-fast');
+            else if (state === 'error') mapCircleWrapper.classList.add('border-rose-500', 'shadow-[0_0_60px_rgba(244,63,94,0.4)]');
+            else if (state === 'loading') mapCircleWrapper.classList.add('border-slate-600');
+        }
+
+        // --- BOTONES Y BUSCADOR ---
+        btnMyLocation.addEventListener("click", () => {
+            isManualSelection = false;
+            currentZoneFilter = "ALL";
+            document.querySelectorAll(".zone-chip").forEach(c => c.className = "zone-chip bg-[#111113] border border-slate-700 text-slate-300 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors hover:border-emerald-500");
+            document.querySelector('[data-zone="ALL"]').className = "zone-chip active bg-emerald-500 text-[#022c22] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shadow-lg";
+            
+            inputSearch.value = "";
+            searchResults.classList.add("hidden");
+            if (userCoords) {
+                findClosestAgency();
+                btnMyLocation.classList.add("animate-ping");
+                setTimeout(() => btnMyLocation.classList.remove("animate-ping"), 500);
+            }
+        });
+
+        inputSearch.addEventListener("input", () => {
+            const query = inputSearch.value.toLowerCase().trim();
+            searchResults.innerHTML = "";
+
+            if (!query) {
+                searchResults.classList.add("hidden");
+                isManualSelection = false;
+                findClosestAgency();
                 return;
             }
 
-            // La más cercana es la primera del array ordenado global
-            const closest = evaluated[0];
-            renderClosestCard(closest);
+            const matches = allAgencies.filter(a => a.idReal.toLowerCase().includes(query) || a.direccion.toLowerCase().includes(query) || a.zona.toLowerCase().includes(query)).slice(0, 5);
 
-            // Listado general filtrado
-            agencyList.innerHTML = "";
-            filtered.forEach(agency => {
-                agencyList.appendChild(buildAgencyCard(agency));
+            if (matches.length === 0) {
+                searchResults.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center font-bold">No hay resultados</div>`;
+            } else {
+                matches.forEach(ag => {
+                    const div = document.createElement("div");
+                    div.className = "p-4 hover:bg-[#1a1a1c] cursor-pointer text-xs transition border-b border-slate-800/80 last:border-none flex items-center justify-between gap-3";
+                    div.innerHTML = `<div class="min-w-0"><div class="font-bold text-white text-sm truncate">${escapeHtml(ag.idReal)}</div><div class="text-slate-400 text-[10px] truncate mt-0.5">${escapeHtml(ag.direccion)}</div></div><i class="fa fa-chevron-right text-slate-600"></i>`;
+                    div.addEventListener("click", () => {
+                        inputSearch.value = ag.idReal;
+                        searchResults.classList.add("hidden");
+                        ag.distKm = calculateDistance(userCoords.lat, userCoords.lng, ag.lat, ag.lng);
+                        // Al buscar, limpiamos los marcadores grises de la zona
+                        zoneMarkersGroup.clearLayers();
+                        selectAgency(ag, true);
+                    });
+                    searchResults.appendChild(div);
+                });
+            }
+            searchResults.classList.remove("hidden");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!inputSearch.contains(e.target) && !searchResults.contains(e.target)) searchResults.classList.add("hidden");
+        });
+
+        btnNavigate.addEventListener("click", () => {
+            if (!currentAgency) return;
+            Swal.fire({
+                title: "¿Cómo deseas navegar?", showCancelButton: true, confirmButtonText: '<i class="fa fa-map mr-1"></i> Maps', cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze', confirmButtonColor: "#10b981", cancelButtonColor: "#1e293b", background: "#111113", color: "#f8fafc", reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) window.open(`https://www.google.com/maps/dir/?api=1&destination=${currentAgency.lat},${currentAgency.lng}`, "_blank");
+                else if (result.dismiss === Swal.DismissReason.cancel) window.open(`https://waze.com/ul?ll=${currentAgency.lat},${currentAgency.lng}&navigate=yes`, "_blank");
             });
-        }
+        });
 
-        function renderClosestCard(agency) {
-
-            closestAgencyContainer.innerHTML = `
-            <div class="bg-gradient-to-br from-indigo-900/90 to-slate-900 border border-indigo-500/30 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden">
-                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="flex justify-between items-start mb-3">
-                    <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider border border-indigo-500/30">
-                        Más cercana a ti
-                    </span>
-                    <span class="text-emerald-400 font-mono font-black text-sm">
-                        ${formatDistance(agency.distKm)}
-                    </span>
-                </div>
-                <h2 class="text-2xl font-black text-white mb-1">${escapeHtml(agency.idReal)}</h2>
-                <p class="text-xs text-slate-400 mb-6 flex items-center gap-2">
-                    <i class="fa fa-location-dot text-indigo-400"></i> ${escapeHtml(agency.direccion)}
-                </p>
-
-                                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" data-nav-lat="${agency.lat}" data-nav-lng="${agency.lng}"
-                       class="py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 active:scale-95">
-                        <i class="fa fa-diamond-turn-right"></i> Navegar
-                    </button>
-                    <button type="button" disabled
-                       class="py-3 px-4 bg-slate-800 text-slate-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
-                        <i class="fa fa-route"></i> Próximamente
-                    </button>
-                </div>
-
-            </div>
-        `;
-        }
-
-        function buildAgencyCard(agency) {
-
-            const card = document.createElement("div");
-            card.className = "bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-4 transition";
-
-            card.innerHTML = `
-            <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-indigo-400 font-black text-xs shrink-0">
-                    <i class="fa fa-store"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h4 class="font-bold text-sm text-white truncate">${escapeHtml(agency.idReal)}</h4>
-                        <span class="text-[9px] font-mono text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">${escapeHtml(agency.zona)}</span>
-                    </div>
-                    <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(agency.direccion)}</p>
-                </div>
-            </div>
-
-                        <div class="flex items-center gap-3 shrink-0">
-                <div class="text-right">
-                    <span class="block text-xs font-black text-emerald-400 font-mono">${formatDistance(agency.distKm)}</span>
-                </div>
-                <button type="button" data-nav-lat="${agency.lat}" data-nav-lng="${agency.lng}"
-                   class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white flex items-center justify-center transition text-xs"
-                   title="Navegar (Google Maps / Waze)">
-                    <i class="fa fa-location-arrow"></i>
-                </button>
-            </div>
-        `;
-            return card;
-        }
+        document.getElementById("btnDetails").addEventListener("click", () => {
+            if (!currentAgency) return;
+            Swal.fire({
+                title: `<span class="text-lg font-bold">${escapeHtml(currentAgency.idReal)}</span>`,
+                html: `<div class="text-left text-sm space-y-3 mt-4 text-slate-300"><div class="bg-[#09090b] p-3 rounded-xl border border-slate-800"><p class="text-[10px] uppercase text-slate-500 font-bold mb-1">Dirección</p><p class="font-medium">${escapeHtml(currentAgency.direccion)}</p></div><div class="bg-[#09090b] p-3 rounded-xl border border-slate-800"><p class="text-[10px] uppercase text-slate-500 font-bold mb-1">Zona</p><p class="font-medium text-emerald-400">${escapeHtml(currentAgency.zona)}</p></div></div>`,
+                confirmButtonText: 'Cerrar', confirmButtonColor: '#10b981', background: '#111113', color: '#f8fafc'
+            });
+        });
 
         function calculateDistance(lat1, lon1, lat2, lon2) {
-            const R = 6371; // Radio de la tierra en km
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a =
-                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return R * c;
+            const R = 6371; const dLat = (lat2 - lat1) * Math.PI / 180; const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
         }
-
-        function formatDistance(km) {
-            if (km < 1) return `${Math.round(km * 1000)} m`;
-            return `${km.toFixed(1)} km`;
-        }
-
-        function escapeHtml(str) {
-            return String(str ?? "").replace(/[&<>"']/g, (c) => ({
-                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-            }[c]));
-        }
-
-        inputSearch.addEventListener("input", () => renderProximityData());
-
-        // ════════════════════════════════════════════════════════
-        // Delegación de eventos para botones "Navegar"
-        // (una sola vez — sobrevive a cambios de innerHTML)
-        // ════════════════════════════════════════════════════════
-        closestAgencyContainer.addEventListener("click", handleNavClick);
-        agencyList.addEventListener("click", handleNavClick);
-
-        function handleNavClick(e) {
-            const btn = e.target.closest("[data-nav-lat]");
-            if (!btn) return;
-            e.preventDefault();
-            const lat = parseFloat(btn.dataset.navLat);
-            const lng = parseFloat(btn.dataset.navLng);
-            openNavigation(lat, lng);
-        }
-
-        // ════════════════════════════════════════════════════════
-        // NAVEGACIÓN — Picker Google Maps / Waze
-        // ════════════════════════════════════════════════════════
-        function openNavigation(lat, lng) {
-            if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return;
-
-            Swal.fire({
-                title: "¿Cómo deseas navegar?",
-                text: "Selecciona tu aplicación de mapas preferida",
-                icon: "question",
-                showCancelButton: true,
-                confirmButtonText: '<i class="fa fa-map mr-1"></i> Google Maps',
-                cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
-                confirmButtonColor: "#2563eb",
-                cancelButtonColor: "#00d7ff",
-                background: "#0f172a",
-                color: "#f8fafc",
-                reverseButtons: true
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.open(
-                        `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
-                        "_blank",
-                        "noopener,noreferrer"
-                    );
-                } else if (result.dismiss === Swal.DismissReason.cancel) {
-                    window.open(
-                        `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
-                        "_blank",
-                        "noopener,noreferrer"
-                    );
-                }
-            });
-        }
+        function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
     </script>
 </body>
-
 </html>

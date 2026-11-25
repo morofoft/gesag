@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full bg-slate-900">
+<html lang="es" class="h-full bg-[#09090b]">
 
 <head>
     <meta charset="UTF-8" />
@@ -13,10 +13,14 @@
             theme: {
                 extend: {
                     colors: {
+                        // Mapeamos "brand" a Esmeralda para no tocar todo el HTML
                         brand: {
-                            50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1',
-                            600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81',
+                            50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981',
+                            600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b',
                         }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                     }
                 }
             }
@@ -26,55 +30,49 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .custom-scroll::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-        .custom-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 8px;
-        }
-
-        .custom-scroll::-webkit-scrollbar-thumb:hover {
-            background: #475569;
+        /* Patrón de puntos de fondo (Estilo Linear/Vercel) */
+        .bg-dots {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
         }
     </style>
 </head>
 
-<body class="h-full bg-slate-950 text-slate-100 flex overflow-hidden antialiased">
+<body class="h-full bg-[#09090b] text-slate-100 flex overflow-hidden antialiased relative">
+
+    <!-- EFECTOS DE FONDO (Destellos y Grid) -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-teal-600/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="fixed inset-0 bg-dots pointer-events-none"></div>
 
     <!-- OVERLAY DE VERIFICACIÓN INICIAL -->
-    <div id="bootOverlay"
-        class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
-        <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+    <div id="bootOverlay" class="fixed inset-0 bg-[#09090b] z-[100] flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Cargando Panel...</p>
     </div>
 
     <!-- SIDEBAR -->
-
-    <div id="sidebar-container" class="h-full flex shrink-0"></div>
+    <div id="sidebar-container" class="h-full flex shrink-0 relative z-20"></div>
 
     <!-- ÁREA PRINCIPAL -->
-    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
 
-        <header
-            class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
+        <header class="h-16 bg-[#09090b]/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
             <div class="flex items-center gap-4">
-                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base"
-                    aria-label="Abrir menú">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base" aria-label="Abrir menú">
                     <i class="fa fa-bars"></i>
                 </button>
                 <div class="hidden sm:block">
@@ -84,55 +82,50 @@
             </div>
 
             <div class="flex-1 max-w-md">
-                <div class="relative">
-                    <span
-                        class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs">
+                <div class="relative group">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs transition-colors group-focus-within:text-emerald-400">
                         <i class="fa fa-magnifying-glass"></i>
                     </span>
                     <input id="searchInput" type="text" placeholder="Buscar por código, zona o dirección..."
                         autocomplete="off" spellcheck="false"
-                        class="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all shadow-inner" />
+                        class="w-full bg-[#111113] border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all shadow-inner hover:border-slate-700" />
                 </div>
             </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto px-6 py-6 custom-scroll bg-slate-950">
+        <main class="flex-1 overflow-y-auto px-6 py-6 custom-scroll">
 
-            <!-- KPIs -->
-            <!-- KPIs (Hacemos que las tarjetas de Activas e Inactivas funcionen como botones de filtro) -->
+            <!-- KPIs (Filtros) -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <div id="filterCardTotal"
-                    class="bg-slate-900/60 border border-brand-500/40 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-slate-900">
+                    class="bg-[#111113] border border-emerald-500/40 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-[#18181b] shadow-lg shadow-emerald-500/5">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Agencias</p>
-                        <h3 class="text-2xl font-black text-slate-100 mt-0.5" id="totalBadge">0</h3>
+                        <h3 class="text-2xl font-black text-white mt-0.5" id="totalBadge">0</h3>
                     </div>
-                    <div
-                        class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-400 border border-brand-500/20 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                         <i class="fa fa-store text-base"></i>
                     </div>
                 </div>
 
                 <div id="filterCardActive"
-                    class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-emerald-500/40">
+                    class="bg-[#111113] border border-slate-800 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-emerald-500/40 hover:bg-[#18181b]">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Activas</p>
                         <h3 class="text-2xl font-black text-emerald-400 mt-0.5" id="activeBadge">0</h3>
                     </div>
-                    <div
-                        class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                         <i class="fa fa-circle-check text-base"></i>
                     </div>
                 </div>
 
                 <div id="filterCardInactive"
-                    class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-rose-500/40">
+                    class="bg-[#111113] border border-slate-800 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-rose-500/40 hover:bg-[#18181b]">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Inactivas</p>
                         <h3 class="text-2xl font-black text-rose-400 mt-0.5" id="inactiveBadge">0</h3>
                     </div>
-                    <div
-                        class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
                         <i class="fa fa-circle-xmark text-base"></i>
                     </div>
                 </div>
@@ -142,7 +135,7 @@
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Listado Registrado</h3>
                 <a href="configuracion.html" data-admin-only
-                    class="bg-brand-600 hover:bg-brand-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center gap-2">
+                    class="bg-emerald-500 hover:bg-emerald-400 text-[#09090b] px-4 py-2.5 rounded-xl text-xs font-black transition-all shadow-[0_4px_20px_-4px_rgba(16,185,129,0.4)] hover:shadow-[0_4px_25px_-4px_rgba(16,185,129,0.6)] active:scale-95 flex items-center gap-2">
                     <i class="fa fa-plus text-xs"></i>
                     <span>Nueva Agencia</span>
                 </a>
@@ -150,74 +143,74 @@
 
             <!-- LOADING -->
             <div id="loading" class="text-center py-16">
-                <i class="fa fa-circle-notch animate-spin text-3xl text-brand-500 mb-3"></i>
-                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos
-                    Firestore...</p>
+                <i class="fa fa-circle-notch animate-spin text-3xl text-emerald-500 mb-3"></i>
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos Firestore...</p>
             </div>
 
-            <!-- GRID -->
-            <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12">
-            </div>
+            <!-- GRID DE AGENCIAS -->
+            <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12"></div>
 
         </main>
     </div>
 
     <!-- MODAL EDITAR AGENCIA -->
-    <div id="editModal"
-        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
+    <div id="editModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
+        <div class="bg-[#111113] border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl relative overflow-hidden">
+            <!-- Brillo superior del modal -->
+            <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
+
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i class="fa fa-pen-to-square text-brand-400"></i>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa fa-pen-to-square text-emerald-400"></i>
                     Editar Agencia
                 </h3>
-                <button id="btnCloseEditModal" class="text-slate-400 hover:text-white" aria-label="Cerrar">
+                <button id="btnCloseEditModal" class="text-slate-400 hover:text-white transition-colors" aria-label="Cerrar">
                     <i class="fa fa-xmark"></i>
                 </button>
             </div>
 
-            <form id="editForm" class="space-y-3 text-xs" novalidate>
+            <form id="editForm" class="space-y-4 text-xs" novalidate>
                 <input type="hidden" id="editDocId">
 
                 <div>
-                    <label class="block font-bold text-slate-400 mb-1 uppercase">ID Real</label>
+                    <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">ID Real</label>
                     <input type="text" id="editIdReal" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500">
+                        class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600">
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-400 mb-1 uppercase">Zona</label>
+                    <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Zona</label>
                     <input type="text" id="editZona" list="zonesDatalist" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500 font-bold uppercase">
+                        class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-bold uppercase placeholder:text-slate-600">
                     <datalist id="zonesDatalist"></datalist>
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-400 mb-1 uppercase">Dirección</label>
+                    <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Dirección</label>
                     <input type="text" id="editDireccion"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500">
+                        class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-slate-400 mb-1 uppercase">Latitud</label>
+                        <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Latitud</label>
                         <input type="number" step="any" id="editLat"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500">
+                            class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-400 mb-1 uppercase">Longitud</label>
+                        <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Longitud</label>
                         <input type="number" step="any" id="editLng"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500">
+                            class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600">
                     </div>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <div class="flex justify-end gap-2 pt-4 border-t border-slate-800 mt-2">
                     <button type="button" id="btnCancelEdit"
-                        class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl">
+                        class="px-5 py-2.5 bg-[#09090b] border border-slate-800 hover:border-slate-600 text-slate-300 font-semibold rounded-xl transition-all">
                         Cancelar
                     </button>
                     <button type="submit" id="btnSaveEdit"
-                        class="px-4 py-2 bg-brand-600 hover:bg-brand-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center gap-2">
+                        class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-[#09090b] font-black rounded-xl flex items-center gap-2 shadow-[0_4px_15px_-4px_rgba(16,185,129,0.4)] transition-all">
                         <i class="fa fa-floppy-disk" id="btnSaveEditIcon"></i>
                         <span id="btnSaveEditText">Guardar Cambios</span>
                     </button>
@@ -226,7 +219,7 @@
         </div>
     </div>
 
-    <!-- SCRIPT PRINCIPAL -->
+    <!-- SCRIPT PRINCIPAL (Lógica intacta) -->
     <script type="module">
         import { initSidebar } from "./js/sidebar.js";
         initSidebar("sidebar-container");
@@ -267,13 +260,10 @@
         let currentUser = null;
         let currentStatusFilter = "ALL";
 
-        // Referencias a las tarjetas de filtro KPI
         const filterCardTotal = document.getElementById("filterCardTotal");
         const filterCardActive = document.getElementById("filterCardActive");
         const filterCardInactive = document.getElementById("filterCardInactive");
 
-
-        // Eventos para filtrar al hacer clic en las tarjetas de KPIs
         filterCardTotal.addEventListener("click", () => {
             currentStatusFilter = "ALL";
             updateFilterCardStyles();
@@ -293,9 +283,9 @@
         });
 
         function updateFilterCardStyles() {
-            filterCardTotal.className = `bg-slate-900/60 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'ALL' ? 'border-brand-500 bg-slate-900' : 'border-slate-800/80'}`;
-            filterCardActive.className = `bg-slate-900/60 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'ACTIVE' ? 'border-emerald-500 bg-slate-900' : 'border-slate-800/80'}`;
-            filterCardInactive.className = `bg-slate-900/60 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'INACTIVE' ? 'border-rose-500 bg-slate-900' : 'border-slate-800/80'}`;
+            filterCardTotal.className = `bg-[#111113] p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'ALL' ? 'border-emerald-500/40 shadow-lg shadow-emerald-500/5 bg-[#18181b]' : 'border-slate-800'}`;
+            filterCardActive.className = `bg-[#111113] p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'ACTIVE' ? 'border-emerald-500/40 shadow-lg shadow-emerald-500/5 bg-[#18181b]' : 'border-slate-800'}`;
+            filterCardInactive.className = `bg-[#111113] p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'INACTIVE' ? 'border-rose-500/40 shadow-lg shadow-rose-500/5 bg-[#18181b]' : 'border-slate-800'}`;
         }
 
         // ────────────────────────────────────────────────
@@ -317,7 +307,10 @@
                         icon: 'error',
                         title: '¡Error!',
                         text: 'Tu cuenta no está registrada. Contacta al administrador.',
-                        confirmButtonText: 'Aceptar'
+                        confirmButtonText: 'Aceptar',
+                        confirmButtonColor: '#10b981',
+                        background: '#111113',
+                        color: '#f8fafc'
                     });
                     await signOut(auth);
                     window.location.replace("login.html");
@@ -331,31 +324,30 @@
                         icon: 'error',
                         title: '¡Error!',
                         text: 'Tu usuario ha sido inhabilitado.',
-                        confirmButtonText: 'Aceptar'
+                        confirmButtonText: 'Aceptar',
+                        confirmButtonColor: '#10b981',
+                        background: '#111113',
+                        color: '#f8fafc'
                     });
                     await signOut(auth);
                     window.location.replace("login.html");
                     return;
                 }
 
-                        const { promptSuggestionsIfDue } = await import("./js/sugerencias-modal.js");
-        await promptSuggestionsIfDue({
-            uid: user.uid,
-            isAdmin: userData.role === "admin",
-            modulos: Array.isArray(userData.modulos) ? userData.modulos : []
-        });
+                const { promptSuggestionsIfDue } = await import("./js/sugerencias-modal.js");
+                await promptSuggestionsIfDue({
+                    uid: user.uid,
+                    isAdmin: userData.role === "admin",
+                    modulos: Array.isArray(userData.modulos) ? userData.modulos : []
+                });
 
                 isAdmin = userData.role === "admin";
 
-                // Ocultar elementos solo-admin para viewers
                 if (!isAdmin) {
                     document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
                 }
 
-                // Ocultar overlay inicial
                 bootOverlay.classList.add("hidden");
-
-                // Cargar datos
                 await loadAgencies();
 
             } catch (err) {
@@ -363,7 +355,10 @@
                     icon: 'error',
                     title: '¡Error!',
                     text: 'Error al verificar tus credenciales.',
-                    confirmButtonText: 'Aceptar'
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
                 });
                 window.location.replace("login.html");
             }
@@ -384,7 +379,6 @@
                     allAgencies.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                // Ordenar por idReal ascendente
                 allAgencies.sort((a, b) => {
                     const aKey = String(a.idReal ?? "").toLowerCase();
                     const bKey = String(b.idReal ?? "").toLowerCase();
@@ -415,7 +409,6 @@
         function renderAgencies(agencies) {
             agenciesList.innerHTML = "";
 
-            // KPIs siempre sobre el total, no sobre lo filtrado
             const total = allAgencies.length;
             const activeCount = allAgencies.filter(a => a.enabled !== false).length;
             totalBadge.innerText = total;
@@ -424,7 +417,7 @@
 
             if (agencies.length === 0) {
                 agenciesList.innerHTML = `
-                    <div class="col-span-full text-center py-16 bg-slate-900/40 rounded-2xl border border-dashed border-slate-800">
+                    <div class="col-span-full text-center py-16 bg-[#111113] rounded-2xl border border-dashed border-slate-800">
                         <i class="fa fa-store-slash text-3xl text-slate-600 mb-3"></i>
                         <p class="text-slate-300 font-bold text-sm">No se encontraron agencias</p>
                         <p class="text-slate-500 text-xs mt-1">Intenta con otro término de búsqueda.</p>
@@ -447,29 +440,28 @@
             const lng = agency.lng;
             const address = agency.direccion || "";
 
-
-
             const card = document.createElement("div");
             card.className = `group relative p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-3 ${!isEnabled
-                ? "bg-slate-900/30 border-slate-800/50 opacity-60"
-                : "bg-slate-900/70 border-slate-800/80 hover:border-brand-500/40 hover:shadow-xl hover:shadow-brand-500/5 hover:-translate-y-1"
+                ? "bg-[#111113] border-slate-800/50 opacity-60"
+                : "bg-[#111113] border-slate-800 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/5 hover:-translate-y-1"
                 }`;
 
             card.innerHTML = `
                 <div>
                     <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="flex items-center gap-3 min-w-0">
+                            <!-- AVATAR ESTILO BOTÓN (Fondo esmeralda sólido, texto oscuro) -->
                             <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs tracking-wider shrink-0 ${isEnabled
-                    ? "bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-500/20"
+                    ? "bg-emerald-500 text-[#09090b] shadow-[0_4px_15px_-4px_rgba(16,185,129,0.4)]"
                     : "bg-slate-800 text-slate-500"
                 }">
                                 ${escapeHtml(initial)}
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-sm text-slate-100 truncate group-hover:text-brand-400 transition-colors">
+                                <h4 class="font-bold text-sm text-slate-100 truncate group-hover:text-emerald-400 transition-colors">
                                     ${escapeHtml(String(name))}
                                 </h4>
-                                <span class="inline-block text-[10px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/50 mt-0.5">
+                                <span class="inline-block text-[10px] font-mono text-slate-400 bg-[#09090b] px-2 py-0.5 rounded-md border border-slate-800 mt-0.5">
                                     ${escapeHtml(zone)}
                                 </span>
                             </div>
@@ -488,13 +480,13 @@
                         <div class="space-y-1.5 pt-2.5 border-t border-slate-800/60 text-xs text-slate-400">
                             ${address ? `
                                 <p class="flex items-center gap-2 truncate text-[11px]">
-                                    <i class="fa fa-location-dot text-brand-400 w-3.5 text-center shrink-0"></i>
+                                    <i class="fa fa-location-dot text-emerald-400 w-3.5 text-center shrink-0"></i>
                                     <span class="truncate">${escapeHtml(address)}</span>
                                 </p>
                             ` : ""}
                             ${agency.telefono ? `
                                 <p class="flex items-center gap-2 text-[11px]">
-                                    <i class="fa fa-phone text-brand-400 w-3.5 text-center shrink-0"></i>
+                                    <i class="fa fa-phone text-emerald-400 w-3.5 text-center shrink-0"></i>
                                     <span>${escapeHtml(String(agency.telefono))}</span>
                                 </p>
                             ` : ""}
@@ -508,9 +500,9 @@
                     </span>
 
                     <div class="flex items-center gap-1 shrink-0">
-                                               ${(lat && lng) || address ? `
+                        ${(lat && lng) || address ? `
                             <button type="button" data-action="navigate" data-id="${escapeHtml(agency.id)}"
-                               class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:bg-brand-600 hover:text-white flex items-center justify-center transition-all text-xs"
+                               class="w-7 h-7 rounded-lg bg-[#09090b] border border-slate-800 text-slate-300 hover:bg-emerald-500 hover:text-[#09090b] hover:border-emerald-500 flex items-center justify-center transition-all text-xs"
                                title="Navegar (Google Maps / Waze)">
                                 <i class="fa fa-map-location-dot"></i>
                             </button>
@@ -518,20 +510,20 @@
 
                         ${isAdmin ? `
                             <button data-action="edit" data-id="${escapeHtml(agency.id)}"
-                                class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center transition-all text-xs"
+                                class="w-7 h-7 rounded-lg bg-[#09090b] border border-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center transition-all text-xs"
                                 title="Editar">
                                 <i class="fa fa-pen"></i>
                             </button>
                             <button data-action="toggle" data-id="${escapeHtml(agency.id)}"
-                                class="w-7 h-7 rounded-lg flex items-center justify-center transition-all text-xs ${isEnabled
-                        ? "bg-slate-800 text-amber-400 hover:bg-amber-500/20"
-                        : "bg-slate-800 text-emerald-400 hover:bg-emerald-500/20"
+                                class="w-7 h-7 rounded-lg flex items-center justify-center transition-all text-xs bg-[#09090b] border border-slate-800 ${isEnabled
+                        ? "text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/50"
+                        : "text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/50"
                     }"
                                 title="${isEnabled ? "Inhabilitar" : "Habilitar"}">
                                 <i class="fa ${isEnabled ? "fa-ban" : "fa-check"}"></i>
                             </button>
                             <button data-action="delete" data-id="${escapeHtml(agency.id)}"
-                                class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:bg-rose-500/20 hover:text-rose-400 flex items-center justify-center transition-all text-xs"
+                                class="w-7 h-7 rounded-lg bg-[#09090b] border border-slate-800 text-slate-400 hover:bg-rose-500/20 hover:text-rose-400 hover:border-rose-500/50 flex items-center justify-center transition-all text-xs"
                                 title="Eliminar">
                                 <i class="fa fa-trash-can"></i>
                             </button>
@@ -544,7 +536,7 @@
         }
 
         // ────────────────────────────────────────────────
-        // DELEGACIÓN DE EVENTOS (Edit / Toggle / Delete)
+        // DELEGACIÓN DE EVENTOS
         // ────────────────────────────────────────────────
         agenciesList.addEventListener("click", (e) => {
             const btn = e.target.closest("button[data-action]");
@@ -558,7 +550,7 @@
             if (action === "edit") openEditModal(agency);
             if (action === "toggle") toggleAgencyStatus(agency);
             if (action === "delete") deleteAgency(agency);
-            if (action === "navigate") openNavigation(agency);   // 🔧 NEW
+            if (action === "navigate") openNavigation(agency);
         });
 
         // ────────────────────────────────────────────────
@@ -609,9 +601,12 @@
             if (!payload.idReal || !payload.zona) {
                 Swal.fire({
                     icon: 'warning',
-                    title: 'warning!',
+                    title: 'Atención',
                     text: 'ID Real y Zona son obligatorios.',
-                    confirmButtonText: 'Aceptar'
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
                 });
                 return;
             }
@@ -623,7 +618,6 @@
             try {
                 await updateDoc(doc(db, "agencias", id), payload);
 
-                // Actualizar array local
                 const idx = allAgencies.findIndex(a => a.id === id);
                 if (idx !== -1) {
                     allAgencies[idx] = { ...allAgencies[idx], ...payload };
@@ -636,7 +630,10 @@
                     icon: 'error',
                     title: '¡Error!',
                     text: 'No se pudieron guardar los cambios.',
-                    confirmButtonText: 'Aceptar'
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
                 });
             } finally {
                 btnSaveEdit.disabled = false;
@@ -648,7 +645,6 @@
         // ────────────────────────────────────────────────
         // HABILITAR / INHABILITAR
         // ────────────────────────────────────────────────
-
         async function toggleAgencyStatus(agency) {
             const isEnabled = agency.enabled !== false;
             const action = isEnabled ? "inhabilitar" : "habilitar";
@@ -659,14 +655,14 @@
                 html: `¿Seguro que deseas ${action} la agencia <strong>"${label}"</strong>?`,
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonColor: isEnabled ? '#dc2626' : '#16a34a',
-                cancelButtonColor: '#6b7280',
-                confirmButtonText: isEnabled
-                    ? 'Sí, inhabilitar'
-                    : 'Sí, habilitar',
+                confirmButtonColor: isEnabled ? '#dc2626' : '#10b981',
+                cancelButtonColor: '#334155',
+                confirmButtonText: isEnabled ? 'Sí, inhabilitar' : 'Sí, habilitar',
                 cancelButtonText: 'Cancelar',
                 reverseButtons: true,
-                focusCancel: true
+                focusCancel: true,
+                background: '#111113',
+                color: '#f8fafc'
             });
 
             if (!result.isConfirmed) return;
@@ -677,6 +673,8 @@
                     text: 'Por favor, espera.',
                     allowOutsideClick: false,
                     allowEscapeKey: false,
+                    background: '#111113',
+                    color: '#f8fafc',
                     didOpen: () => Swal.showLoading()
                 });
 
@@ -702,44 +700,47 @@
                         ? `La agencia "${label}" está habilitada nuevamente.`
                         : `La agencia "${label}" ha sido inhabilitada correctamente.`,
                     confirmButtonText: 'Aceptar',
-                    confirmButtonColor: '#2563eb',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc',
                     timer: 2500,
                     timerProgressBar: true
                 });
 
             } catch (err) {
                 console.error('Error al cambiar el estado de la agencia:', err);
-
                 Swal.fire({
                     icon: 'error',
                     title: '¡Error!',
                     text: 'No se pudo cambiar el estado de la agencia. Inténtalo nuevamente.',
                     confirmButtonText: 'Aceptar',
-                    confirmButtonColor: '#2563eb'
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
                 });
             }
         }
 
-
         // ────────────────────────────────────────────────
         // ELIMINAR
         // ────────────────────────────────────────────────
-
         async function deleteAgency(agency) {
             const label = agency.idReal || agency.id;
 
             const result = await Swal.fire({
                 title: '¿Eliminar agencia?',
                 html: `¿Deseas eliminar definitivamente la agencia <strong>"${label}"</strong>?<br><br>
-               <span style="color: #dc2626;">Esta acción no se puede deshacer.</span>`,
+               <span style="color: #f43f5e;">Esta acción no se puede deshacer.</span>`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#dc2626',
-                cancelButtonColor: '#6b7280',
+                cancelButtonColor: '#334155',
                 confirmButtonText: '<i class="fa-solid fa-trash"></i> Sí, eliminar',
                 cancelButtonText: 'Cancelar',
                 reverseButtons: true,
-                focusCancel: true
+                focusCancel: true,
+                background: '#111113',
+                color: '#f8fafc'
             });
 
             if (!result.isConfirmed) return;
@@ -750,6 +751,8 @@
                     text: 'Por favor, espera.',
                     allowOutsideClick: false,
                     allowEscapeKey: false,
+                    background: '#111113',
+                    color: '#f8fafc',
                     didOpen: () => Swal.showLoading()
                 });
 
@@ -763,24 +766,26 @@
                     title: '¡Agencia eliminada!',
                     text: `La agencia "${label}" se eliminó correctamente.`,
                     confirmButtonText: 'Aceptar',
-                    confirmButtonColor: '#2563eb',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc',
                     timer: 2500,
                     timerProgressBar: true
                 });
 
             } catch (err) {
                 console.error("Error al eliminar la agencia:", err);
-
                 Swal.fire({
                     icon: 'error',
                     title: '¡Error!',
                     text: 'No se pudo eliminar la agencia. Inténtalo nuevamente.',
                     confirmButtonText: 'Aceptar',
-                    confirmButtonColor: '#2563eb'
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
                 });
             }
         }
-
 
         // ────────────────────────────────────────────────
         // BÚSQUEDA CON DEBOUNCE
@@ -797,11 +802,9 @@
             const filtered = allAgencies.filter((agency) => {
                 const isEnabled = agency.enabled !== false;
 
-                // 1. Filtro por estado (Activas / Inactivas)
                 if (currentStatusFilter === "ACTIVE" && !isEnabled) return false;
                 if (currentStatusFilter === "INACTIVE" && isEnabled) return false;
 
-                // 2. Filtro por texto de búsqueda
                 if (!query) return true;
 
                 const code = String(agency.idReal ?? agency.id ?? "").toLowerCase();
@@ -815,7 +818,7 @@
         }
 
         // ────────────────────────────────────────────────
-        // DATALIST DE ZONAS PARA EL MODAL
+        // DATALIST DE ZONAS
         // ────────────────────────────────────────────────
         function populateZonesDatalist() {
             const zones = new Set();
@@ -840,7 +843,6 @@
             const hasCoords = Number.isFinite(lat) && Number.isFinite(lng)
                 && lat !== 0 && lng !== 0;
 
-            // Sin coordenadas: fallback a búsqueda por dirección en Google Maps
             if (!hasCoords) {
                 const query = [agency.direccion, agency.idReal].filter(Boolean).join(" ").trim();
                 if (!query) {
@@ -848,7 +850,10 @@
                         icon: "warning",
                         title: "Sin ubicación",
                         text: "Esta agencia no tiene coordenadas ni dirección registrada.",
-                        confirmButtonText: "Aceptar"
+                        confirmButtonText: "Aceptar",
+                        confirmButtonColor: '#10b981',
+                        background: '#111113',
+                        color: '#f8fafc'
                     });
                     return;
                 }
@@ -869,7 +874,7 @@
                 cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
                 confirmButtonColor: "#2563eb",
                 cancelButtonColor: "#00d7ff",
-                background: "#0f172a",
+                background: "#111113",
                 color: "#f8fafc",
                 reverseButtons: true
             }).then((result) => {
@@ -890,7 +895,7 @@
         }
 
         // ────────────────────────────────────────────────
-        // UTILIDAD: ESCAPE HTML (anti-XSS)
+        // UTILIDAD: ESCAPE HTML
         // ────────────────────────────────────────────────
         function escapeHtml(str) {
             return String(str ?? "").replace(/[&<>"']/g, (c) => ({
@@ -903,5 +908,4 @@
         }
     </script>
 </body>
-
 </html>

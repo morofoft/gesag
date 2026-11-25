@@ -1,55 +1,54 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="h-full bg-[#09090b]">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - Consulta de Agencias</title>
+    <title>Iniciar Sesión | GesagPro</title>
     <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 500: '#10b981', 600: '#059669' }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+        .bg-dots {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
         }
-
-
-        @keyframes svgRainbow {
-    0%   { filter: hue-rotate(0deg) drop-shadow(0 4px 3px rgba(0,0,0,0.3)); }
-    100% { filter: hue-rotate(360deg) drop-shadow(0 4px 3px rgba(0,0,0,0.3)); }
-}
-
-.animate-svg-rainbow {
-    fill: #6366f1; /* Color base para iniciar la rotación */
-    animation: svgRainbow 5s infinite linear;
-}
     </style>
-
-
 </head>
 
-<body
-    class="bg-slate-950 min-h-screen flex items-center justify-center p-4 text-slate-100 selection:bg-indigo-500 selection:text-white">
+<body class="h-full bg-[#09090b] text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white flex">
 
-    <!-- CONTENEDOR PRINCIPAL -->
-    <div
-        class="bg-slate-900/80 border border-slate-800/90 w-full max-w-md p-8 rounded-3xl shadow-2xl backdrop-blur-xl relative overflow-hidden">
+    <!-- MITAD IZQUIERDA: BRANDING Y DISEÑO -->
+    <div class="hidden lg:flex w-1/2 relative bg-[#040404] flex-col justify-between p-12 overflow-hidden border-r border-slate-800/50">
+        
+        <div class="absolute top-[-20%] left-[-10%] w-[40rem] h-[40rem] bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute inset-0 bg-dots opacity-30 pointer-events-none"></div>
 
-        <!-- ELEMENTOS DECORATIVOS DE FONDO -->
-        <div class="absolute -top-16 -right-16 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none">
-        </div>
-        <div class="absolute -bottom-16 -left-16 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none">
-        </div>
-
-        <!-- ENCABEZADO -->
-        <div class="text-center mb-8 relative">
-            <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 p-3 bg-white/4 shadow-inner transition-transform hover:scale-105">
-                <svg class="w-10 h-14 animate-svg-rainbow" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- LOGO ESTILO BOTÓN (Sólido) -->
+        <div class="relative z-10 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-[0_4px_15px_-4px_rgba(16,185,129,0.6)]">
+                <svg class="w-5 h-7 text-[#09090b]" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <g>
                         <rect x="0" y="0" width="18" height="130" rx="4" />
                         <rect x="26" y="0" width="18" height="70" rx="4" />
@@ -59,60 +58,120 @@
                     </g>
                 </svg>
             </div>
-
-            <h1 class="text-2xl font-black text-white tracking-tight">Bienvenido</h1>
-            <p class="text-xs font-medium text-slate-400 mt-1">Sistema de gestion de agencias GESAG V3.2.1</p>
+            <span class="text-xl font-black tracking-tight">Gesag<span class="text-emerald-400">PRO</span></span>
         </div>
 
-        <!-- FORMULARIO -->
-        <form id="loginForm" class="space-y-4 relative" novalidate>
-            <div>
-                <label for="email" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                    Correo Electrónico
-                </label>
-                <div class="relative">
-                    <i class="fa fa-envelope absolute left-3.5 top-3.5 text-slate-500 text-xs pointer-events-none"></i>
-                    <input type="email" id="email" name="email" required autocomplete="email" spellcheck="false"
-                        placeholder="usuario@app.com"
-                        class="w-full bg-slate-800/60 border border-slate-700/70 text-white pl-9 pr-4 py-3 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-600">
+        <div class="relative z-10 max-w-lg">
+            <h2 class="text-4xl font-extrabold text-white leading-tight mb-6">
+                Control total de tus <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">agencias y rutas</span>.
+            </h2>
+            <p class="text-slate-400 text-sm leading-relaxed mb-8">
+                Optimiza la gestión de zonas, supervisa el personal y toma decisiones basadas en datos en tiempo real con nuestra plataforma de alto rendimiento.
+            </p>
+            
+            <div class="space-y-4 text-sm font-medium text-slate-300">
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-check text-emerald-400 text-xs"></i>
+                    </div>
+                    <span>Sincronización en tiempo real</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-check text-emerald-400 text-xs"></i>
+                    </div>
+                    <span>Gestión de rutas inteligente (OSRM)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-check text-emerald-400 text-xs"></i>
+                    </div>
+                    <span>Seguridad y auditoría de datos</span>
                 </div>
             </div>
+        </div>
 
-            <div>
-                <label for="password" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                    Contraseña
-                </label>
-                <div class="relative">
-                    <i class="fa fa-key absolute left-3.5 top-3.5 text-slate-500 text-xs pointer-events-none"></i>
-                    <input type="password" id="password" name="password" required autocomplete="current-password"
-                        placeholder="••••••••"
-                        class="w-full bg-slate-800/60 border border-slate-700/70 text-white pl-9 pr-10 py-3 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-600">
-                    <button type="button" id="togglePassword" aria-label="Mostrar u ocultar contraseña"
-                        class="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300 transition-colors focus:outline-none focus:text-indigo-400">
-                        <i class="fa fa-eye text-xs" aria-hidden="true"></i>
-                    </button>
+        <div class="relative z-10 text-[11px] text-slate-500 font-medium">
+            &copy; 2026 Pedro Garcia. Todos los derechos reservados.
+        </div>
+    </div>
+
+    <!-- MITAD DERECHA: FORMULARIO DE LOGIN -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative z-10">
+        
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-emerald-600/10 rounded-full blur-[100px] pointer-events-none lg:hidden"></div>
+
+        <div class="w-full max-w-md">
+            
+            <div class="text-center mb-10 lg:text-left">
+                <!-- LOGO ESTILO BOTÓN (Sólido) - Vista Móvil -->
+                <div class="lg:hidden w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 bg-emerald-500 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.6)]">
+                    <svg class="w-8 h-11 text-[#09090b]" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <g>
+                            <rect x="0" y="0" width="18" height="130" rx="4" />
+                            <rect x="26" y="0" width="18" height="70" rx="4" />
+                            <rect x="52" y="0" width="18" height="130" rx="4" />
+                            <rect x="78" y="0" width="18" height="38" rx="4" />
+                            <rect x="78" y="68" width="18" height="62" rx="4" />
+                        </g>
+                    </svg>
                 </div>
+                <h1 class="text-3xl font-black text-white tracking-tight">Bienvenido de nuevo</h1>
+                <p class="text-sm text-slate-400 mt-2">Ingresa tus credenciales para acceder al panel.</p>
             </div>
 
-            <!-- LINK OLVIDÉ CONTRASEÑA -->
-            <div class="flex justify-end">
-                <button type="button" id="btnForgotPassword"
-                    class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 transition-colors">
-                    ¿Olvidaste tu contraseña?
+            <!-- FORMULARIO -->
+            <form id="loginForm" class="space-y-6" novalidate>
+                <div>
+                    <label for="email" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                        Correo Electrónico
+                    </label>
+                    <div class="relative group">
+                        <i class="fa fa-envelope absolute left-4 top-4 text-slate-500 text-sm transition-colors group-focus-within:text-emerald-400 pointer-events-none"></i>
+                        <input type="email" id="email" name="email" required autocomplete="email" spellcheck="false"
+                            placeholder="usuario@app.com"
+                            class="w-full bg-[#111113] border border-slate-800 text-white pl-11 pr-4 py-3.5 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600 hover:border-slate-700">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="password" class="block text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Contraseña
+                        </label>
+                        <button type="button" id="btnForgotPassword"
+                            class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
+                            ¿Olvidaste tu contraseña?
+                        </button>
+                    </div>
+                    <div class="relative group">
+                        <i class="fa fa-lock absolute left-4 top-4 text-slate-500 text-sm transition-colors group-focus-within:text-emerald-400 pointer-events-none"></i>
+                        <input type="password" id="password" name="password" required autocomplete="current-password"
+                            placeholder="••••••••"
+                            class="w-full bg-[#111113] border border-slate-800 text-white pl-11 pr-11 py-3.5 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600 hover:border-slate-700">
+                        <button type="button" id="togglePassword" aria-label="Mostrar u ocultar contraseña"
+                            class="absolute right-4 top-4 text-slate-500 hover:text-slate-300 transition-colors focus:outline-none focus:text-emerald-400">
+                            <i class="fa fa-eye text-sm" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="errorMsg" role="alert" aria-live="polite"
+                    class="hidden p-3 rounded-xl text-xs font-bold text-center border transition-all"></div>
+
+                <button type="submit" id="btnLogin"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-[#09090b] font-black py-4 rounded-xl text-sm transition-all shadow-[0_4px_20px_-4px_rgba(16,185,129,0.4)] hover:shadow-[0_4px_25px_-4px_rgba(16,185,129,0.6)] active:scale-[0.98] flex items-center justify-center gap-2 mt-4">
+                    <span id="btnText">Iniciar Sesión</span>
+                    <i id="btnIcon" class="fa fa-arrow-right text-xs" aria-hidden="true"></i>
                 </button>
+            </form>
+
+            <div class="mt-12 text-center lg:hidden text-[10px] text-slate-600">
+                <p>GESAG V3.2.1</p>
+                <p>&copy; 2026 Pedro Garcia.</p>
             </div>
 
-            <!-- MENSAJE DE ERROR O ALERTA -->
-            <div id="errorMsg" role="alert" aria-live="polite"
-                class="hidden p-3 rounded-xl text-xs font-bold text-center border transition-all"></div>
-
-            <!-- BOTÓN DE SUBMIT -->
-            <button type="submit" id="btnLogin"
-                class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 disabled:from-slate-700 disabled:to-slate-700 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/25 active:scale-95 flex items-center justify-center gap-2">
-                <span id="btnText">Iniciar Sesión</span>
-                <i id="btnIcon" class="fa fa-arrow-right text-xs" aria-hidden="true"></i>
-            </button>
-        </form>
+        </div>
     </div>
 
     <!-- SCRIPT DE AUTENTICACIÓN FIREBASE -->
@@ -136,31 +195,20 @@
         const btnIcon = document.getElementById("btnIcon");
         const btnForgotPassword = document.getElementById("btnForgotPassword");
 
-        // Bandera para evitar que onAuthStateChanged redirija mientras estamos iniciando sesión
         let isLoggingIn = false;
 
-        // ────────────────────────────────────────────────
-        // REDIRECCIÓN AUTOMÁTICA SI YA HAY SESIÓN ACTIVA
-        // ────────────────────────────────────────────────
         onAuthStateChanged(auth, (user) => {
             if (user && !isLoggingIn) {
                 window.location.replace("index.html");
             }
         });
 
-        // ────────────────────────────────────────────────
-        // TOGGLE DE VISIBILIDAD DE CONTRASEÑA
-        // ────────────────────────────────────────────────
         togglePassword.addEventListener("click", () => {
             const isPassword = passwordInput.type === "password";
             passwordInput.type = isPassword ? "text" : "password";
-            togglePassword.innerHTML = `<i class="fa fa-${isPassword ? "eye-slash" : "eye"} text-xs" aria-hidden="true"></i>`;
+            togglePassword.innerHTML = `<i class="fa fa-${isPassword ? "eye-slash" : "eye"} text-sm" aria-hidden="true"></i>`;
             passwordInput.focus();
         });
-
-        // ────────────────────────────────────────────────
-        // OLVIDÉ MI CONTRASEÑA
-        // ────────────────────────────────────────────────
 
         btnForgotPassword.addEventListener("click", async () => {
             await Swal.fire({
@@ -168,16 +216,15 @@
                 title: "¿Olvidaste tu contraseña?",
                 text: "Por favor, comunícate con el administrador del sistema para recuperar tu acceso.",
                 confirmButtonText: "Entendido",
-                confirmButtonColor: "#2563eb"
+                confirmButtonColor: "#10b981",
+                background: "#111113",
+                color: "#f8fafc"
             });
         });
 
-        // ────────────────────────────────────────────────
-        // MANEJO DEL LOGIN
-        // ────────────────────────────────────────────────
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (btnLogin.disabled) return; // protección anti doble-submit
+            if (btnLogin.disabled) return;
 
             showError("", false);
             setLoading(true);
@@ -187,11 +234,9 @@
             const password = passwordInput.value;
 
             try {
-                // 1. Autenticar
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
                 const uid = userCredential.user.uid;
 
-                // 2. Verificar doc en Firestore (OBLIGATORIO)
                 const userDocRef = doc(db, "users", uid);
                 const userDocSnap = await getDoc(userDocRef);
 
@@ -199,28 +244,20 @@
                     await signOut(auth);
                     isLoggingIn = false;
                     setLoading(false);
-                    showError(
-                        "Tu cuenta no está registrada en el sistema. Contacta al administrador.",
-                        true, "error"
-                    );
+                    showError("Tu cuenta no está registrada en el sistema. Contacta al administrador.", true, "error");
                     return;
                 }
 
                 const userData = userDocSnap.data();
 
-                // 3. Verificar estado habilitado
                 if (userData.enabled === false) {
                     await signOut(auth);
                     isLoggingIn = false;
                     setLoading(false);
-                    showError(
-                        "Tu usuario ha sido inhabilitado. Contacta al administrador.",
-                        true, "warning"
-                    );
+                    showError("Tu usuario ha sido inhabilitado. Contacta al administrador.", true, "warning");
                     return;
                 }
 
-                // 4. Todo OK → redirigir
                 window.location.replace("index.html");
 
             } catch (error) {
@@ -231,39 +268,19 @@
             }
         });
 
-        // ────────────────────────────────────────────────
-        // UTILIDADES
-        // ────────────────────────────────────────────────
-
-        /**
-         * Traduce los códigos de Firebase Auth a mensajes claros en español.
-         */
         function getFriendlyError(error) {
             switch (error.code) {
-                case "auth/invalid-email":
-                    return "El formato del correo no es válido.";
-                case "auth/user-not-found":
-                    return "No existe una cuenta con ese correo.";
+                case "auth/invalid-email": return "El formato del correo no es válido.";
+                case "auth/user-not-found": return "No existe una cuenta con ese correo.";
                 case "auth/wrong-password":
-                case "auth/invalid-credential":
-                    return "Correo o contraseña incorrectos.";
-                case "auth/too-many-requests":
-                    return "Demasiados intentos fallidos. Espera unos minutos e intenta de nuevo.";
-                case "auth/network-request-failed":
-                    return "Sin conexión. Verifica tu red e intenta de nuevo.";
-                case "auth/user-disabled":
-                    return "Esta cuenta ha sido deshabilitada por un administrador.";
-                default:
-                    return "No se pudo iniciar sesión. Verifica tus datos e intenta de nuevo.";
+                case "auth/invalid-credential": return "Correo o contraseña incorrectos.";
+                case "auth/too-many-requests": return "Demasiados intentos. Espera unos minutos.";
+                case "auth/network-request-failed": return "Sin conexión. Verifica tu red.";
+                case "auth/user-disabled": return "Esta cuenta ha sido deshabilitada.";
+                default: return "No se pudo iniciar sesión. Verifica tus datos.";
             }
         }
 
-        /**
-         * Muestra u oculta el mensaje de alerta.
-         * @param {string} msg - Texto a mostrar
-         * @param {boolean} visible - Si se muestra o no
-         * @param {"error"|"warning"|"success"} type - Estilo visual
-         */
         function showError(msg, visible, type = "error") {
             const styles = {
                 error: "bg-rose-500/10 text-rose-400 border-rose-500/20",
@@ -275,17 +292,11 @@
             errorMsg.classList.toggle("hidden", !visible);
         }
 
-        /**
-         * Activa/desactiva el estado de carga del botón.
-         */
         function setLoading(isLoading) {
             btnLogin.disabled = isLoading;
             btnText.innerText = isLoading ? "Verificando..." : "Iniciar Sesión";
-            btnIcon.className = isLoading
-                ? "fa fa-circle-notch animate-spin text-xs"
-                : "fa fa-arrow-right text-xs";
+            btnIcon.className = isLoading ? "fa fa-circle-notch animate-spin text-xs" : "fa fa-arrow-right text-xs";
         }
     </script>
 </body>
-
 </html>
