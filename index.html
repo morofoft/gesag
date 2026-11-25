@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dev Pedro Garcia V2.1 | Dashboard</title>
-<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -26,21 +26,39 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
     </style>
 </head>
 
 <body class="h-full bg-slate-950 text-slate-100 flex overflow-hidden antialiased">
 
     <!-- OVERLAY DE VERIFICACIÓN INICIAL -->
-    <div id="bootOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
+    <div id="bootOverlay"
+        class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
         <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Cargando Panel...</p>
     </div>
@@ -52,9 +70,11 @@
     <!-- ÁREA PRINCIPAL -->
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
 
-        <header class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
+        <header
+            class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
             <div class="flex items-center gap-4">
-                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base" aria-label="Abrir menú">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base"
+                    aria-label="Abrir menú">
                     <i class="fa fa-bars"></i>
                 </button>
                 <div class="hidden sm:block">
@@ -65,11 +85,11 @@
 
             <div class="flex-1 max-w-md">
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs">
+                    <span
+                        class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs">
                         <i class="fa fa-magnifying-glass"></i>
                     </span>
-                    <input id="searchInput" type="text"
-                        placeholder="Buscar por código, zona o dirección..."
+                    <input id="searchInput" type="text" placeholder="Buscar por código, zona o dirección..."
                         autocomplete="off" spellcheck="false"
                         class="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all shadow-inner" />
                 </div>
@@ -81,32 +101,38 @@
             <!-- KPIs -->
             <!-- KPIs (Hacemos que las tarjetas de Activas e Inactivas funcionen como botones de filtro) -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                <div id="filterCardTotal" class="bg-slate-900/60 border border-brand-500/40 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-slate-900">
+                <div id="filterCardTotal"
+                    class="bg-slate-900/60 border border-brand-500/40 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-slate-900">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Agencias</p>
                         <h3 class="text-2xl font-black text-slate-100 mt-0.5" id="totalBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-400 border border-brand-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-400 border border-brand-500/20 flex items-center justify-center">
                         <i class="fa fa-store text-base"></i>
                     </div>
                 </div>
 
-                <div id="filterCardActive" class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-emerald-500/40">
+                <div id="filterCardActive"
+                    class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-emerald-500/40">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Activas</p>
                         <h3 class="text-2xl font-black text-emerald-400 mt-0.5" id="activeBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                         <i class="fa fa-circle-check text-base"></i>
                     </div>
                 </div>
 
-                <div id="filterCardInactive" class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-rose-500/40">
+                <div id="filterCardInactive"
+                    class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-rose-500/40">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Inactivas</p>
                         <h3 class="text-2xl font-black text-rose-400 mt-0.5" id="inactiveBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
                         <i class="fa fa-circle-xmark text-base"></i>
                     </div>
                 </div>
@@ -125,17 +151,20 @@
             <!-- LOADING -->
             <div id="loading" class="text-center py-16">
                 <i class="fa fa-circle-notch animate-spin text-3xl text-brand-500 mb-3"></i>
-                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos Firestore...</p>
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos
+                    Firestore...</p>
             </div>
 
             <!-- GRID -->
-            <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12"></div>
+            <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12">
+            </div>
 
         </main>
     </div>
 
     <!-- MODAL EDITAR AGENCIA -->
-    <div id="editModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
+    <div id="editModal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
@@ -199,57 +228,43 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script type="module">
-    import { initSidebar } from "./js/sidebar.js";
-    initSidebar("sidebar-container");
-
+        import { initSidebar } from "./js/sidebar.js";
+        initSidebar("sidebar-container");
         import { db, auth } from "./js/firebase/firebase.init.js";
-
-        import {
-            collection,
-            doc,
-            getDoc,
-            getDocs,
-            updateDoc,
-            deleteDoc,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-        import {
-            onAuthStateChanged,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {collection, doc, getDoc, getDocs, updateDoc, deleteDoc, serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         // ────────────────────────────────────────────────
         // DOM
         // ────────────────────────────────────────────────
-        const bootOverlay     = document.getElementById("bootOverlay");
-        const agenciesList    = document.getElementById("agenciesList");
-        const searchInput     = document.getElementById("searchInput");
-        const totalBadge      = document.getElementById("totalBadge");
-        const activeBadge     = document.getElementById("activeBadge");
-        const inactiveBadge   = document.getElementById("inactiveBadge");
-        const loading         = document.getElementById("loading");
-      
+        const bootOverlay = document.getElementById("bootOverlay");
+        const agenciesList = document.getElementById("agenciesList");
+        const searchInput = document.getElementById("searchInput");
+        const totalBadge = document.getElementById("totalBadge");
+        const activeBadge = document.getElementById("activeBadge");
+        const inactiveBadge = document.getElementById("inactiveBadge");
+        const loading = document.getElementById("loading");
+
         // Modal editar
-        const editModal       = document.getElementById("editModal");
-        const editForm        = document.getElementById("editForm");
-        const editDocId       = document.getElementById("editDocId");
-        const editIdReal      = document.getElementById("editIdReal");
-        const editZona        = document.getElementById("editZona");
-        const editDireccion   = document.getElementById("editDireccion");
-        const editLat         = document.getElementById("editLat");
-        const editLng         = document.getElementById("editLng");
-        const zonesDatalist   = document.getElementById("zonesDatalist");
-        const btnSaveEdit     = document.getElementById("btnSaveEdit");
+        const editModal = document.getElementById("editModal");
+        const editForm = document.getElementById("editForm");
+        const editDocId = document.getElementById("editDocId");
+        const editIdReal = document.getElementById("editIdReal");
+        const editZona = document.getElementById("editZona");
+        const editDireccion = document.getElementById("editDireccion");
+        const editLat = document.getElementById("editLat");
+        const editLng = document.getElementById("editLng");
+        const zonesDatalist = document.getElementById("zonesDatalist");
+        const btnSaveEdit = document.getElementById("btnSaveEdit");
         const btnSaveEditText = document.getElementById("btnSaveEditText");
         const btnSaveEditIcon = document.getElementById("btnSaveEditIcon");
 
         // ────────────────────────────────────────────────
         // ESTADO
         // ────────────────────────────────────────────────
-        let allAgencies   = [];
-        let isAdmin       = false;
-        let currentUser   = null;
+        let allAgencies = [];
+        let isAdmin = false;
+        let currentUser = null;
         let currentStatusFilter = "ALL";
 
         // Referencias a las tarjetas de filtro KPI
@@ -323,8 +338,15 @@
                     return;
                 }
 
+                        const { promptSuggestionsIfDue } = await import("./js/sugerencias-modal.js");
+        await promptSuggestionsIfDue({
+            uid: user.uid,
+            isAdmin: userData.role === "admin",
+            modulos: Array.isArray(userData.modulos) ? userData.modulos : []
+        });
+
                 isAdmin = userData.role === "admin";
-              
+
                 // Ocultar elementos solo-admin para viewers
                 if (!isAdmin) {
                     document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
@@ -338,15 +360,15 @@
 
             } catch (err) {
                 Swal.fire({
-                        icon: 'error',
-                        title: '¡Error!',
-                        text: 'Error al verificar tus credenciales.',
-                        confirmButtonText: 'Aceptar'
-                    });
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: 'Error al verificar tus credenciales.',
+                    confirmButtonText: 'Aceptar'
+                });
                 window.location.replace("login.html");
             }
         });
-    
+
         // ────────────────────────────────────────────────
         // CARGA DE AGENCIAS
         // ────────────────────────────────────────────────
@@ -425,24 +447,22 @@
             const lng = agency.lng;
             const address = agency.direccion || "";
 
-            
+
 
             const card = document.createElement("div");
-            card.className = `group relative p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-3 ${
-                !isEnabled
-                    ? "bg-slate-900/30 border-slate-800/50 opacity-60"
-                    : "bg-slate-900/70 border-slate-800/80 hover:border-brand-500/40 hover:shadow-xl hover:shadow-brand-500/5 hover:-translate-y-1"
-            }`;
+            card.className = `group relative p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-3 ${!isEnabled
+                ? "bg-slate-900/30 border-slate-800/50 opacity-60"
+                : "bg-slate-900/70 border-slate-800/80 hover:border-brand-500/40 hover:shadow-xl hover:shadow-brand-500/5 hover:-translate-y-1"
+                }`;
 
             card.innerHTML = `
                 <div>
                     <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs tracking-wider shrink-0 ${
-                                isEnabled
-                                    ? "bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-500/20"
-                                    : "bg-slate-800 text-slate-500"
-                            }">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs tracking-wider shrink-0 ${isEnabled
+                    ? "bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-500/20"
+                    : "bg-slate-800 text-slate-500"
+                }">
                                 ${escapeHtml(initial)}
                             </div>
                             <div class="min-w-0">
@@ -455,11 +475,10 @@
                             </div>
                         </div>
 
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider shrink-0 ${
-                            isEnabled
-                                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
-                        }">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider shrink-0 ${isEnabled
+                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                    : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                }">
                             <span class="w-1.5 h-1.5 rounded-full ${isEnabled ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}"></span>
                             ${isEnabled ? "Activa" : "Inactiva"}
                         </span>
@@ -504,11 +523,10 @@
                                 <i class="fa fa-pen"></i>
                             </button>
                             <button data-action="toggle" data-id="${escapeHtml(agency.id)}"
-                                class="w-7 h-7 rounded-lg flex items-center justify-center transition-all text-xs ${
-                                    isEnabled
-                                        ? "bg-slate-800 text-amber-400 hover:bg-amber-500/20"
-                                        : "bg-slate-800 text-emerald-400 hover:bg-emerald-500/20"
-                                }"
+                                class="w-7 h-7 rounded-lg flex items-center justify-center transition-all text-xs ${isEnabled
+                        ? "bg-slate-800 text-amber-400 hover:bg-amber-500/20"
+                        : "bg-slate-800 text-emerald-400 hover:bg-emerald-500/20"
+                    }"
                                 title="${isEnabled ? "Inhabilitar" : "Habilitar"}">
                                 <i class="fa ${isEnabled ? "fa-ban" : "fa-check"}"></i>
                             </button>
@@ -533,13 +551,13 @@
             if (!btn) return;
 
             const action = btn.dataset.action;
-            const id     = btn.dataset.id;
+            const id = btn.dataset.id;
             const agency = allAgencies.find(a => a.id === id);
             if (!agency) return;
 
-            if (action === "edit")     openEditModal(agency);
-            if (action === "toggle")   toggleAgencyStatus(agency);
-            if (action === "delete")   deleteAgency(agency);
+            if (action === "edit") openEditModal(agency);
+            if (action === "toggle") toggleAgencyStatus(agency);
+            if (action === "delete") deleteAgency(agency);
             if (action === "navigate") openNavigation(agency);   // 🔧 NEW
         });
 
@@ -547,12 +565,12 @@
         // EDITAR
         // ────────────────────────────────────────────────
         function openEditModal(agency) {
-            editDocId.value     = agency.id;
-            editIdReal.value    = agency.idReal || "";
-            editZona.value      = agency.zona || "";
+            editDocId.value = agency.id;
+            editIdReal.value = agency.idReal || "";
+            editZona.value = agency.zona || "";
             editDireccion.value = agency.direccion || "";
-            editLat.value       = agency.lat ?? "";
-            editLng.value       = agency.lng ?? "";
+            editLat.value = agency.lat ?? "";
+            editLng.value = agency.lng ?? "";
             editModal.classList.remove("hidden");
             setTimeout(() => editIdReal.focus(), 50);
         }
@@ -580,21 +598,21 @@
             if (!id) return;
 
             const payload = {
-                idReal:    editIdReal.value.trim(),
-                zona:      editZona.value.trim().toUpperCase(),
+                idReal: editIdReal.value.trim(),
+                zona: editZona.value.trim().toUpperCase(),
                 direccion: editDireccion.value.trim(),
-                lat:       parseFloat(editLat.value) || 0,
-                lng:       parseFloat(editLng.value) || 0,
+                lat: parseFloat(editLat.value) || 0,
+                lng: parseFloat(editLng.value) || 0,
                 updatedAt: serverTimestamp()
             };
 
             if (!payload.idReal || !payload.zona) {
                 Swal.fire({
-                        icon: 'warning',
-                        title: 'warning!',
-                        text: 'ID Real y Zona son obligatorios.',
-                        confirmButtonText: 'Aceptar'
-                    });
+                    icon: 'warning',
+                    title: 'warning!',
+                    text: 'ID Real y Zona son obligatorios.',
+                    confirmButtonText: 'Aceptar'
+                });
                 return;
             }
 
@@ -615,11 +633,11 @@
                 applyFilters();
             } catch (err) {
                 Swal.fire({
-                        icon: 'error',
-                        title: '¡Error!',
-                        text: 'No se pudieron guardar los cambios.',
-                        confirmButtonText: 'Aceptar'
-                    });
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: 'No se pudieron guardar los cambios.',
+                    confirmButtonText: 'Aceptar'
+                });
             } finally {
                 btnSaveEdit.disabled = false;
                 btnSaveEditText.textContent = "Guardar Cambios";
@@ -632,136 +650,136 @@
         // ────────────────────────────────────────────────
 
         async function toggleAgencyStatus(agency) {
-    const isEnabled = agency.enabled !== false;
-    const action = isEnabled ? "inhabilitar" : "habilitar";
-    const label = agency.idReal || agency.id;
+            const isEnabled = agency.enabled !== false;
+            const action = isEnabled ? "inhabilitar" : "habilitar";
+            const label = agency.idReal || agency.id;
 
-    const result = await Swal.fire({
-        title: `¿${isEnabled ? "Inhabilitar" : "Habilitar"} agencia?`,
-        html: `¿Seguro que deseas ${action} la agencia <strong>"${label}"</strong>?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: isEnabled ? '#dc2626' : '#16a34a',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: isEnabled
-            ? 'Sí, inhabilitar'
-            : 'Sí, habilitar',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        focusCancel: true
-    });
+            const result = await Swal.fire({
+                title: `¿${isEnabled ? "Inhabilitar" : "Habilitar"} agencia?`,
+                html: `¿Seguro que deseas ${action} la agencia <strong>"${label}"</strong>?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: isEnabled ? '#dc2626' : '#16a34a',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: isEnabled
+                    ? 'Sí, inhabilitar'
+                    : 'Sí, habilitar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true,
+                focusCancel: true
+            });
 
-    if (!result.isConfirmed) return;
+            if (!result.isConfirmed) return;
 
-    try {
-        Swal.fire({
-            title: 'Actualizando estado...',
-            text: 'Por favor, espera.',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            didOpen: () => Swal.showLoading()
-        });
+            try {
+                Swal.fire({
+                    title: 'Actualizando estado...',
+                    text: 'Por favor, espera.',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => Swal.showLoading()
+                });
 
-        const newStatus = !isEnabled;
+                const newStatus = !isEnabled;
 
-        await updateDoc(doc(db, "agencias", agency.id), {
-            enabled: newStatus,
-            updatedAt: serverTimestamp()
-        });
+                await updateDoc(doc(db, "agencias", agency.id), {
+                    enabled: newStatus,
+                    updatedAt: serverTimestamp()
+                });
 
-        const idx = allAgencies.findIndex(a => a.id === agency.id);
+                const idx = allAgencies.findIndex(a => a.id === agency.id);
 
-        if (idx !== -1) {
-            allAgencies[idx].enabled = newStatus;
+                if (idx !== -1) {
+                    allAgencies[idx].enabled = newStatus;
+                }
+
+                applyFilters();
+
+                await Swal.fire({
+                    icon: 'success',
+                    title: newStatus ? '¡Agencia habilitada!' : '¡Agencia inhabilitada!',
+                    text: newStatus
+                        ? `La agencia "${label}" está habilitada nuevamente.`
+                        : `La agencia "${label}" ha sido inhabilitada correctamente.`,
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#2563eb',
+                    timer: 2500,
+                    timerProgressBar: true
+                });
+
+            } catch (err) {
+                console.error('Error al cambiar el estado de la agencia:', err);
+
+                Swal.fire({
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: 'No se pudo cambiar el estado de la agencia. Inténtalo nuevamente.',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#2563eb'
+                });
+            }
         }
-
-        applyFilters();
-
-        await Swal.fire({
-            icon: 'success',
-            title: newStatus ? '¡Agencia habilitada!' : '¡Agencia inhabilitada!',
-            text: newStatus
-                ? `La agencia "${label}" está habilitada nuevamente.`
-                : `La agencia "${label}" ha sido inhabilitada correctamente.`,
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb',
-            timer: 2500,
-            timerProgressBar: true
-        });
-
-    } catch (err) {
-        console.error('Error al cambiar el estado de la agencia:', err);
-
-        Swal.fire({
-            icon: 'error',
-            title: '¡Error!',
-            text: 'No se pudo cambiar el estado de la agencia. Inténtalo nuevamente.',
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb'
-        });
-    }
-}
 
 
         // ────────────────────────────────────────────────
         // ELIMINAR
         // ────────────────────────────────────────────────
-       
-async function deleteAgency(agency) {
-    const label = agency.idReal || agency.id;
 
-    const result = await Swal.fire({
-        title: '¿Eliminar agencia?',
-        html: `¿Deseas eliminar definitivamente la agencia <strong>"${label}"</strong>?<br><br>
+        async function deleteAgency(agency) {
+            const label = agency.idReal || agency.id;
+
+            const result = await Swal.fire({
+                title: '¿Eliminar agencia?',
+                html: `¿Deseas eliminar definitivamente la agencia <strong>"${label}"</strong>?<br><br>
                <span style="color: #dc2626;">Esta acción no se puede deshacer.</span>`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc2626',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: '<i class="fa-solid fa-trash"></i> Sí, eliminar',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        focusCancel: true
-    });
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: '<i class="fa-solid fa-trash"></i> Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true,
+                focusCancel: true
+            });
 
-    if (!result.isConfirmed) return;
+            if (!result.isConfirmed) return;
 
-    try {
-        Swal.fire({
-            title: 'Eliminando...',
-            text: 'Por favor, espera.',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            didOpen: () => Swal.showLoading()
-        });
+            try {
+                Swal.fire({
+                    title: 'Eliminando...',
+                    text: 'Por favor, espera.',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => Swal.showLoading()
+                });
 
-        await deleteDoc(doc(db, "agencias", agency.id));
+                await deleteDoc(doc(db, "agencias", agency.id));
 
-        allAgencies = allAgencies.filter(a => a.id !== agency.id);
-        applyFilters();
+                allAgencies = allAgencies.filter(a => a.id !== agency.id);
+                applyFilters();
 
-        await Swal.fire({
-            icon: 'success',
-            title: '¡Agencia eliminada!',
-            text: `La agencia "${label}" se eliminó correctamente.`,
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb',
-            timer: 2500,
-            timerProgressBar: true
-        });
+                await Swal.fire({
+                    icon: 'success',
+                    title: '¡Agencia eliminada!',
+                    text: `La agencia "${label}" se eliminó correctamente.`,
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#2563eb',
+                    timer: 2500,
+                    timerProgressBar: true
+                });
 
-    } catch (err) {
-        console.error("Error al eliminar la agencia:", err);
+            } catch (err) {
+                console.error("Error al eliminar la agencia:", err);
 
-        Swal.fire({
-            icon: 'error',
-            title: '¡Error!',
-            text: 'No se pudo eliminar la agencia. Inténtalo nuevamente.',
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb'
-        });
-    }
-}
+                Swal.fire({
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: 'No se pudo eliminar la agencia. Inténtalo nuevamente.',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#2563eb'
+                });
+            }
+        }
 
 
         // ────────────────────────────────────────────────
@@ -786,9 +804,9 @@ async function deleteAgency(agency) {
                 // 2. Filtro por texto de búsqueda
                 if (!query) return true;
 
-                const code    = String(agency.idReal ?? agency.id ?? "").toLowerCase();
+                const code = String(agency.idReal ?? agency.id ?? "").toLowerCase();
                 const address = String(agency.direccion ?? "").toLowerCase();
-                const zone    = String(agency.zona ?? "").toLowerCase();
+                const zone = String(agency.zona ?? "").toLowerCase();
 
                 return code.includes(query) || address.includes(query) || zone.includes(query);
             });
@@ -813,14 +831,14 @@ async function deleteAgency(agency) {
             });
         }
 
-                // ════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════
         // NAVEGACIÓN — Picker Google Maps / Waze
         // ════════════════════════════════════════════════════════
         function openNavigation(agency) {
             const lat = Number(agency.lat);
             const lng = Number(agency.lng);
             const hasCoords = Number.isFinite(lat) && Number.isFinite(lng)
-                           && lat !== 0 && lng !== 0;
+                && lat !== 0 && lng !== 0;
 
             // Sin coordenadas: fallback a búsqueda por dirección en Google Maps
             if (!hasCoords) {
@@ -885,4 +903,5 @@ async function deleteAgency(agency) {
         }
     </script>
 </body>
+
 </html>

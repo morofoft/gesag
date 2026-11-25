@@ -14,7 +14,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg"><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -172,7 +173,8 @@
                             <option value="upsert">Actualizar / Sobrescribir existentes</option>
                         </select>
                         <p class="text-[10px] text-slate-500 mt-1">Un "duplicado" se detecta por el campo
-                            <code>idReal</code>.</p>
+                            <code>idReal</code>.
+                        </p>
                     </div>
                 </div>
 
@@ -288,6 +290,16 @@
                         <input type="number" step="any" id="singleLng" placeholder="-69.9312"
                             class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-brand-500 font-mono">
                     </div>
+                    <!-- BOTÓN Y ESTADO GPS -->
+                    <div class="space-y-2 pt-1">
+                        <button type="button" id="btnCaptureLocation"
+                            class="w-full px-4 py-2.5 bg-brand-600/20 hover:bg-brand-600/30 border border-brand-500/40 text-brand-400 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span id="btnCaptureText">Capturar ubicación GPS (≤5m)</span>
+                        </button>
+                        <div id="locationStatus"
+                            class="hidden text-[11px] text-center font-semibold p-2.5 rounded-lg border"></div>
+                    </div>
                 </div>
 
                 <div class="pt-4 flex justify-end gap-2 border-t border-slate-800">
@@ -307,8 +319,7 @@
 
     <!-- Librerías -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+   
     <!-- Lógica Principal -->
     <script type="module">
         import { initSidebar } from "./js/sidebar.js";
@@ -333,6 +344,11 @@
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         // DOM
+        const btnCaptureLocation = document.getElementById("btnCaptureLocation");
+        const btnCaptureText = document.getElementById("btnCaptureText");
+        const locationStatus = document.getElementById("locationStatus");
+        const singleLatInput = document.getElementById("singleLat");
+        const singleLngInput = document.getElementById("singleLng");
         const bootOverlay = document.getElementById("bootOverlay");
         const mainContent = document.getElementById("mainContent");
         const dropZone = document.getElementById("dropZone");
@@ -364,13 +380,10 @@
         const btnSaveSingleIcon = document.getElementById("btnSaveSingleIcon");
         const btnSaveSingleText = document.getElementById("btnSaveSingleText");
 
-        const userRoleSpan = document.getElementById("userRole");
-
         let parsedAgencies = [];
         let selectedFile = null;
         let activeTab = "excel";
         let existingZones = [];
-        let isAdmin = false;
 
         const TAB_ACTIVE = "tab-btn flex items-center gap-2 py-3 px-5 text-xs font-bold border-b-2 border-brand-500 text-brand-400 transition-all";
         const TAB_INACTIVE = "tab-btn flex items-center gap-2 py-3 px-5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all";
@@ -396,6 +409,101 @@
         tabExcelBtn.addEventListener("click", () => setActiveTab("excel"));
         tabTextareaBtn.addEventListener("click", () => setActiveTab("textarea"));
 
+        // ════════════════════════════════════════════════════════════
+        // CAPTURA DE UBICACIÓN GPS — precisión < 5m, actualización continua
+        // ════════════════════════════════════════════════════════════
+        let _gpsWatchId = null;
+        let _gpsBestAccuracy = Infinity;
+        let _gpsHasFix = false;
+
+        btnCaptureLocation?.addEventListener("click", () => {
+            if (_gpsWatchId !== null) {
+                stopLocationCapture(true);
+            } else {
+                startLocationCapture();
+            }
+        });
+
+        function startLocationCapture() {
+            if (!navigator.geolocation) {
+                Swal.fire("GPS no disponible", "Tu dispositivo no soporta geolocalización.", "error");
+                return;
+            }
+
+            _gpsBestAccuracy = Infinity;
+            _gpsHasFix = false;
+
+            btnCaptureText.textContent = "Detener captura";
+            btnCaptureLocation.classList.remove("bg-brand-600/20", "border-brand-500/40", "text-brand-400");
+            btnCaptureLocation.classList.add("bg-rose-600/20", "border-rose-500/40", "text-rose-400");
+            setLocationStatus("waiting", "Buscando señal GPS (objetivo ≤ 5m)...");
+
+            _gpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const acc = pos.coords.accuracy;
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    if (acc < _gpsBestAccuracy) _gpsBestAccuracy = acc;
+
+                    if (acc <= 5) {
+                        // ✅ Precisión aceptable — se actualiza el campo con cada lectura buena
+                        singleLatInput.value = lat.toFixed(7);
+                        singleLngInput.value = lng.toFixed(7);
+                        _gpsHasFix = true;
+                        setLocationStatus("success",
+                            `✓ Ubicación capturada · precisión ${acc.toFixed(1)}m · actualizando…`);
+                    } else {
+                        setLocationStatus("waiting",
+                            `Precisión: ${acc.toFixed(1)}m · mejor: ${_gpsBestAccuracy.toFixed(1)}m · esperando ≤5m`);
+                    }
+                },
+                (err) => {
+                    let msg = "Error GPS";
+                    if (err.code === 1) msg = "Permiso de ubicación denegado";
+                    else if (err.code === 2) msg = "Señal GPS no disponible";
+                    else if (err.code === 3) msg = "Tiempo agotado";
+                    setLocationStatus("error", msg);
+                    stopLocationCapture(false);
+                },
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 }
+            );
+        }
+
+        function stopLocationCapture(resetButton = true) {
+            if (_gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(_gpsWatchId);
+                _gpsWatchId = null;
+            }
+            if (resetButton) {
+                btnCaptureText.textContent = "Capturar ubicación GPS (≤5m)";
+                btnCaptureLocation.classList.remove("bg-rose-600/20", "border-rose-500/40", "text-rose-400");
+                btnCaptureLocation.classList.add("bg-brand-600/20", "border-brand-500/40", "text-brand-400");
+            }
+        }
+
+        function resetLocationCaptureUI() {
+            stopLocationCapture(true);
+            _gpsBestAccuracy = Infinity;
+            _gpsHasFix = false;
+            locationStatus.classList.add("hidden");
+            locationStatus.textContent = "";
+        }
+
+        function setLocationStatus(type, msg) {
+            locationStatus.classList.remove("hidden",
+                "text-emerald-400", "text-amber-400", "text-rose-400",
+                "bg-emerald-500/10", "bg-amber-500/10", "bg-rose-500/10",
+                "border-emerald-500/30", "border-amber-500/30", "border-rose-500/30");
+
+            if (type === "success") {
+                locationStatus.classList.add("text-emerald-400", "bg-emerald-500/10", "border-emerald-500/30");
+            } else if (type === "waiting") {
+                locationStatus.classList.add("text-amber-400", "bg-amber-500/10", "border-amber-500/30");
+            } else {
+                locationStatus.classList.add("text-rose-400", "bg-rose-500/10", "border-rose-500/30");
+            }
+            locationStatus.textContent = msg;
+        }
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 window.location.replace("login.html");
@@ -488,11 +596,13 @@
 
         document.getElementById("btnOpenSingleModal").addEventListener("click", () => {
             singleAgencyForm.reset();
+            resetLocationCaptureUI();          // ← limpiar estado GPS
             singleAgencyModal.classList.remove("hidden");
             setTimeout(() => document.getElementById("singleIdReal").focus(), 50);
         });
 
         const closeModal = () => {
+            resetLocationCaptureUI();          // ← detener watch al cerrar
             singleAgencyModal.classList.add("hidden");
             singleAgencyForm.reset();
         };
@@ -512,6 +622,19 @@
             const lat = parseFloat(document.getElementById("singleLat").value) || 0;
             const lng = parseFloat(document.getElementById("singleLng").value) || 0;
 
+            // Si ambos son 0, advertir (probablemente no capturó ubicación)
+            if (lat === 0 && lng === 0) {
+                const resp = await Swal.fire({
+                    title: "Ubicación (0,0) detectada",
+                    text: "¿Deseas guardar la agencia sin coordenadas válidas?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, guardar igual",
+                    cancelButtonText: "Revisar ubicación"
+                });
+                if (!resp.isConfirmed) return;
+            }
+
             if (!idReal || !zona) {
                 Swal.fire("Atención", "Por favor completa el ID Real y la Zona.", "warning");
                 return;
@@ -520,7 +643,7 @@
             btnSaveSingle.disabled = true;
             btnSaveSingleIcon.className = "fa-solid fa-spinner fa-spin";
             btnSaveSingleText.textContent = "Guardando...";
-
+            stopLocationCapture(true);
             try {
                 const q = query(collection(db, "agencias"), where("idReal", "==", idReal));
                 const snap = await getDocs(q);
@@ -678,22 +801,60 @@
                 previewCard.classList.add("hidden");
                 return;
             }
+
+            // 1) Normalizar tipos (evita que reglas rechacen por idReal/zona/numérico)
+            parsedAgencies = parsedAgencies.map(a => ({
+                idReal: String(a.idReal ?? "").trim(),
+                zona: String(a.zona ?? "GENERAL").trim().toUpperCase() || "GENERAL",
+                direccion: String(a.direccion ?? "").trim(),
+                lat: Number(a.lat),
+                lng: Number(a.lng)
+            }));
+
+            // 2) Deduplicar por idReal
             const dedupMap = new Map();
-            parsedAgencies.forEach(a => dedupMap.set(a.idReal, a));
+            parsedAgencies.forEach(a => { if (a.idReal) dedupMap.set(a.idReal, a); });
             const beforeDedup = parsedAgencies.length;
             parsedAgencies = Array.from(dedupMap.values());
             const dupsRemoved = beforeDedup - parsedAgencies.length;
+
+            // 3) Separar válidas e inválidas (mismas reglas que Firestore)
+            const valid = [];
+            const invalid = [];
+            for (const a of parsedAgencies) {
+                const ok =
+                    a.idReal.length > 0 && a.idReal.length < 50 &&
+                    a.zona.length > 0 && a.zona.length <= 80 &&
+                    Number.isFinite(a.lat) && a.lat >= -90 && a.lat <= 90 &&
+                    Number.isFinite(a.lng) && a.lng >= -180 && a.lng <= 180 &&
+                    !(a.lat === 0 && a.lng === 0); // 0,0 = datos faltantes
+                (ok ? valid : invalid).push(a);
+            }
+
+            parsedAgencies = valid;
+
+            if (valid.length === 0) {
+                Swal.fire("Sin registros válidos",
+                    `Se descartaron ${invalid.length} filas por datos inválidos (idReal/zona/lat/lng).`,
+                    "error");
+                btnSaveAgencies.disabled = true;
+                previewCard.classList.add("hidden");
+                return;
+            }
 
             renderPreviewTable(parsedAgencies);
             btnSaveAgencies.disabled = false;
 
             Swal.fire({
                 title: "Previsualización Lista",
-                html: `Se cargaron <b>${parsedAgencies.length}</b> registros únicos.` +
-                    (dupsRemoved > 0 ? `<br><small class="text-amber-400">(${dupsRemoved} duplicados internos eliminados)</small>` : ""),
-                icon: "success",
-                timer: 2500,
-                showConfirmButton: false
+                html: `
+            <div class="text-left text-sm space-y-1">
+                <p>✅ <b>${valid.length}</b> registros válidos</p>
+                ${dupsRemoved > 0 ? `<p>🔁 <b>${dupsRemoved}</b> duplicados internos eliminados</p>` : ""}
+                ${invalid.length > 0 ? `<p class="text-amber-400">⚠️ <b>${invalid.length}</b> filas descartadas (idReal/zona/lat/lng inválidos o 0,0)</p>` : ""}
+            </div>`,
+                icon: valid.length > 0 ? "success" : "warning",
+                confirmButtonColor: "#6366f1"
             });
         }
 
@@ -746,7 +907,7 @@
 
             const confirmResult = await Swal.fire({
                 title: "¿Guardar Agencias?",
-                html: `Se procesarán <b>${parsedAgencies.length}</b> registros.`,
+                html: `Se procesarán <b>${parsedAgencies.length}</b> registros válidos.`,
                 icon: "question",
                 showCancelButton: true,
                 confirmButtonColor: "#6366f1",
@@ -754,7 +915,6 @@
                 confirmButtonText: "Sí, guardar ahora",
                 cancelButtonText: "Cancelar"
             });
-
             if (!confirmResult.isConfirmed) return;
 
             btnSaveAgencies.disabled = true;
@@ -766,64 +926,100 @@
             try {
                 const allIds = parsedAgencies.map(a => a.idReal);
                 const existingMap = await fetchExistingIdMap(allIds);
-
                 progressLabel.textContent = "Guardando en Firestore...";
                 updateProgress(15);
 
                 const agenciasRef = collection(db, "agencias");
                 let processed = 0, created = 0, updated = 0, skipped = 0;
-                let batch = writeBatch(db);
-                let opCount = 0;
+                const failures = []; // registra por fila si algo falla
 
-                const commitIfNeeded = async (force = false) => {
-                    if (opCount >= 450 || (force && opCount > 0)) {
-                        await batch.commit();
-                        batch = writeBatch(db);
-                        opCount = 0;
-                    }
-                };
+                // Procesar en lotes para no romper todo por una sola fila
+                const BATCH_SIZE = 400;
+                for (let start = 0; start < parsedAgencies.length; start += BATCH_SIZE) {
+                    const slice = parsedAgencies.slice(start, start + BATCH_SIZE);
+                    const batch = writeBatch(db);
+                    let opsInBatch = 0;
 
-                for (const agency of parsedAgencies) {
-                    const existingDocId = existingMap.get(agency.idReal);
-                    if (existingDocId) {
-                        if (strategy === "skip") {
-                            skipped++;
+                    for (const agency of slice) {
+                        const existingDocId = existingMap.get(agency.idReal);
+                        if (existingDocId) {
+                            if (strategy === "skip") { skipped++; }
+                            else {
+                                batch.update(doc(db, "agencias", existingDocId), {
+                                    idReal: agency.idReal,
+                                    zona: agency.zona,
+                                    direccion: agency.direccion,
+                                    lat: agency.lat,
+                                    lng: agency.lng,
+                                    updatedAt: serverTimestamp()
+                                });
+                                opsInBatch++; updated++;
+                            }
                         } else {
-                            const ref = doc(db, "agencias", existingDocId);
-                            batch.update(ref, {
-                                zona: agency.zona, direccion: agency.direccion,
-                                lat: agency.lat, lng: agency.lng, updatedAt: serverTimestamp()
+                            batch.set(doc(agenciasRef), {
+                                idReal: agency.idReal,
+                                zona: agency.zona,
+                                direccion: agency.direccion,
+                                lat: agency.lat,
+                                lng: agency.lng,
+                                enabled: true,
+                                createdAt: serverTimestamp(),
+                                updatedAt: serverTimestamp()
                             });
-                            opCount++;
-                            updated++;
+                            opsInBatch++; created++;
                         }
-                    } else {
-                        const newRef = doc(agenciasRef);
-                        batch.set(newRef, {
-                            idReal: agency.idReal, zona: agency.zona, direccion: agency.direccion,
-                            lat: agency.lat, lng: agency.lng, enabled: true,
-                            createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-                        });
-                        opCount++;
-                        created++;
+                        processed++;
+                        updateProgress(15 + Math.round((processed / parsedAgencies.length) * 80));
                     }
-                    processed++;
-                    updateProgress(15 + Math.round((processed / parsedAgencies.length) * 80));
-                    await commitIfNeeded();
+
+                    if (opsInBatch > 0) {
+                        try {
+                            await batch.commit();
+                        } catch (err) {
+                            console.error("Batch falló, probando uno a uno:", err);
+                            // Fallback: guardar fila por fila para rescatar el resto
+                            for (const agency of slice) {
+                                try {
+                                    const existingDocId = existingMap.get(agency.idReal);
+                                    if (existingDocId) {
+                                        if (strategy === "skip") continue;
+                                        await updateDoc(doc(db, "agencias", existingDocId), {
+                                            idReal: agency.idReal, zona: agency.zona,
+                                            direccion: agency.direccion, lat: agency.lat,
+                                            lng: agency.lng, updatedAt: serverTimestamp()
+                                        });
+                                    } else {
+                                        await setDoc(doc(agenciasRef), {
+                                            idReal: agency.idReal, zona: agency.zona,
+                                            direccion: agency.direccion, lat: agency.lat,
+                                            lng: agency.lng, enabled: true,
+                                            createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+                                        });
+                                    }
+                                } catch (rowErr) {
+                                    failures.push(`${agency.idReal}: ${rowErr.message}`);
+                                }
+                            }
+                        }
+                    }
                 }
 
-                await commitIfNeeded(true);
                 updateProgress(100);
 
                 await Swal.fire({
-                    title: "¡Proceso completado!",
+                    title: "Proceso completado",
                     html: `
-                        <div class="text-left text-sm space-y-1">
-                            <p>✅ <b>${created}</b> agencias creadas</p>
-                            <p>🔄 <b>${updated}</b> agencias actualizadas</p>
-                            <p>⏭️ <b>${skipped}</b> agencias omitidas</p>
-                        </div>
-                    `,
+                <div class="text-left text-sm space-y-1">
+                    <p>✅ <b>${created}</b> agencias creadas</p>
+                    <p>🔄 <b>${updated}</b> agencias actualizadas</p>
+                    <p>⏭️ <b>${skipped}</b> agencias omitidas</p>
+                    ${failures.length > 0
+                            ? `<p class="text-rose-400 mt-2">⚠️ <b>${failures.length}</b> fallaron:</p>
+                           <ul class="text-xs text-rose-300 max-h-32 overflow-y-auto text-left list-disc pl-5">
+                             ${failures.slice(0, 10).map(f => `<li>${escapeHtml(f)}</li>`).join("")}
+                           </ul>`
+                            : ""}
+                </div>`,
                     icon: "success",
                     confirmButtonColor: "#6366f1"
                 });
@@ -836,27 +1032,56 @@
                 await loadZones();
 
             } catch (error) {
+                console.error("Error en guardado masivo:", error);
                 Swal.fire("Error", error.message, "error");
             } finally {
                 btnSaveAgencies.disabled = false;
                 btnProcessData.disabled = false;
             }
         });
-
         async function fetchExistingIdMap(idRealArray) {
-            const unique = Array.from(new Set(idRealArray.filter(Boolean)));
-            const CHUNK = 30;
+            // Normalizar SIEMPRE a string (evita mismatch numérico vs string en docs viejos)
+            const unique = Array.from(new Set(
+                idRealArray
+                    .filter(v => v !== undefined && v !== null && String(v).trim() !== "")
+                    .map(v => String(v).trim())
+            ));
+            const CHUNK = 10; // ← reducido: máxima compatibilidad entre versiones del SDK
             const existingMap = new Map();
+
             const chunks = [];
-            for (let i = 0; i < unique.length; i += CHUNK) chunks.push(unique.slice(i, i + CHUNK));
+            for (let i = 0; i < unique.length; i += CHUNK) {
+                chunks.push(unique.slice(i, i + CHUNK));
+            }
 
             for (const chunk of chunks) {
-                const q = query(collection(db, "agencias"), where("idReal", "in", chunk));
-                const snap = await getDocs(q);
-                snap.forEach(d => {
-                    const idr = d.data().idReal;
-                    if (idr !== undefined && idr !== null) existingMap.set(String(idr), d.id);
-                });
+                try {
+                    const q = query(collection(db, "agencias"), where("idReal", "in", chunk));
+                    const snap = await getDocs(q);
+                    snap.forEach(d => {
+                        const idr = d.data().idReal;
+                        if (idr !== undefined && idr !== null) {
+                            existingMap.set(String(idr), d.id);
+                        }
+                    });
+                } catch (err) {
+                    console.warn("Fallo query 'in' – fallback individual:", err.message);
+                    // Fallback: consultar uno por uno para no romper el flujo
+                    for (const id of chunk) {
+                        try {
+                            const q = query(collection(db, "agencias"), where("idReal", "==", id));
+                            const snap = await getDocs(q);
+                            snap.forEach(d => {
+                                const idr = d.data().idReal;
+                                if (idr !== undefined && idr !== null) {
+                                    existingMap.set(String(idr), d.id);
+                                }
+                            });
+                        } catch (e2) {
+                            console.error("Fallo query individual idReal:", id, e2);
+                        }
+                    }
+                }
             }
             return existingMap;
         }

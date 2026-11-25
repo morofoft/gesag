@@ -170,36 +170,13 @@ ARCHIVO: acerca.html
     <!-- LÓGICA DE SESIÓN (para barra lateral) -->
     <script type="module">
         import { initSidebar } from "./js/sidebar.js";
+        import { requireAuth } from "./js/auth.guard.js";
 
-// Inicializar el sidebar dinámicamente al cargar la vista
-initSidebar("sidebar-container");
-        import { db, auth } from "./js/firebase/firebase.init.js";
-        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        // El guard valida sesión + doc /users + enabled, y redirige a login si aplica.
+        requireAuth();
 
-        const userEmailSpan = document.getElementById("userEmail");
-        const userRoleSpan  = document.getElementById("userRole");
-    
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                window.location.replace("login.html");
-                return;
-            }
-            userEmailSpan.innerText = user.email;
-            try {
-                const userSnap = await getDoc(doc(db, "users", user.uid));
-                if (userSnap.exists()) {
-                    const userData = userSnap.data();
-                    const isAdmin = userData.role === "admin";
-                    userRoleSpan.innerText = isAdmin ? "Administrador" : "Visualizador";
-                    if (!isAdmin) {
-                        document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
-                    }
-                }
-            } catch (err) {
-                console.error("Error sesión:", err);
-            }
-        });
+        // Inicializa el sidebar dinámicamente
+        initSidebar("sidebar-container");
     </script>
 </body>
 </html>
@@ -435,6 +412,21 @@ ARCHIVO: bitacora.html
                     window.location.replace("login.html"); return;
                 }
 
+                const userData = userSnap.data();
+                const isAdmin = userData.role === "admin";
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
+
+                if (!isAdmin && !modulos.includes("bitacora")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de bitácora.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    window.location.replace("index.html");
+                    return;
+                }
+
                 bootOverlay.classList.add("hidden");
                 mainContent.classList.remove("hidden");
 
@@ -447,7 +439,6 @@ ARCHIVO: bitacora.html
                 window.location.replace("index.html");
             }
         });
-
         // Cargar agencias para el buscador
         async function loadAgenciesForSearch() {
             try {
@@ -833,256 +824,240 @@ ARCHIVO: cercana.html
 <html lang="es">
 
 <head>
-  <meta charset="UTF-8">
-  <title>GesagPro | Agencias Cercanas</title>
-  <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#4f46e5">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
-    .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
-    .custom-scroll::-webkit-scrollbar { width: 5px; }
-    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-  </style>
+    <meta charset="UTF-8">
+    <title>GesagPro | Agencias Cercanas</title>
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
 </head>
 
 <body class="bg-slate-950 min-h-screen flex flex-col text-slate-100 antialiased">
-  <div id="sidebar-container" class="h-full flex shrink-0"></div>
-  <!-- OVERLAY DE CARGA -->
-  <div id="bootOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
-    <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-    <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Calculando agencias cercanas...</p>
-  </div>
+    <div id="sidebar-container" class="h-full flex shrink-0"></div>
+    <!-- OVERLAY DE CARGA -->
+    <div id="bootOverlay"
+        class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Calculando agencias cercanas...</p>
+    </div>
 
-  <header class="bg-gradient-to-r from-indigo-700 to-violet-800 text-white pt-8 pb-12 px-6 rounded-b-[2.5rem] shadow-2xl">
-    <div class="max-w-4xl mx-auto flex justify-between items-center mb-4">
-      <div class="space-y-1">
-        <div class="flex items-center gap-2">
-          <span class="flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <p id="estadoGPS" class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-80">Rastreo GPS Activo</p>
+    <header
+        class="bg-gradient-to-r from-indigo-700 to-violet-800 text-white pt-8 pb-12 px-6 rounded-b-[2.5rem] shadow-2xl">
+        <div class="max-w-4xl mx-auto flex justify-between items-center mb-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-2 w-2">
+                        <span
+                            class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <p id="estadoGPS" class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-80">Rastreo GPS
+                        Activo</p>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight">Agencias Cercanas</h1>
+            </div>
+            <div class="flex gap-2">
+                <a href="index.html"
+                    class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center text-white transition">
+                    <i class="fa fa-home"></i>
+                </a>
+                <a href="mapa.html"
+                    class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center text-white transition">
+                    <i class="fa fa-map-location-dot"></i>
+                </a>
+            </div>
         </div>
-        <h1 class="text-3xl font-extrabold tracking-tight">Agencias Cercanas</h1>
-      </div>
-      <div class="flex gap-2">
-        <a href="index.html" class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center text-white transition">
-          <i class="fa fa-home"></i>
-        </a>
-        <a href="mapa.html" class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center text-white transition">
-          <i class="fa fa-map-location-dot"></i>
-        </a>
-      </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="max-w-4xl w-full mx-auto flex-1 -mt-8 px-4 space-y-6 pb-12">
+    <main class="max-w-4xl w-full mx-auto flex-1 -mt-8 px-4 space-y-6 pb-12">
 
-    <!-- AGENCIA MÁS CERCANA (DESTACADA) -->
-    <div id="closestAgencyContainer">
-      <div class="bg-slate-900 border border-slate-800 rounded-[2rem] p-6 shadow-xl animate-pulse">
-        <div class="h-4 bg-slate-800 w-24 rounded mb-4"></div>
-        <div class="h-8 bg-slate-800 w-48 rounded mb-6"></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="h-12 bg-slate-800 rounded-2xl"></div>
-          <div class="h-12 bg-slate-800 rounded-2xl"></div>
+        <!-- AGENCIA MÁS CERCANA (DESTACADA) -->
+        <div id="closestAgencyContainer">
+            <div class="bg-slate-900 border border-slate-800 rounded-[2rem] p-6 shadow-xl animate-pulse">
+                <div class="h-4 bg-slate-800 w-24 rounded mb-4"></div>
+                <div class="h-8 bg-slate-800 w-48 rounded mb-6"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="h-12 bg-slate-800 rounded-2xl"></div>
+                    <div class="h-12 bg-slate-800 rounded-2xl"></div>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <!-- BUSCADOR -->
-    <div class="relative">
-      <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
-        <i class="fa fa-search"></i>
-      </span>
-      <input type="text" id="inputSearch" placeholder="Buscar por código, dirección o zona..."
-        class="w-full pl-11 pr-4 py-4 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition-all shadow-inner placeholder:text-slate-500 font-medium">
-    </div>
+        <!-- BUSCADOR -->
+        <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+                <i class="fa fa-search"></i>
+            </span>
+            <input type="text" id="inputSearch" placeholder="Buscar por código, dirección o zona..."
+                class="w-full pl-11 pr-4 py-4 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition-all shadow-inner placeholder:text-slate-500 font-medium">
+        </div>
 
-    <!-- LISTADO DE AGENCIAS ORDENADAS POR DISTANCIA -->
-    <div>
-      <h3 class="px-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">
-        Listado por Distancia
-      </h3>
-      <div id="agencyList" class="space-y-3">
-        <!-- Dinámico -->
-      </div>
-    </div>
+        <!-- LISTADO DE AGENCIAS ORDENADAS POR DISTANCIA -->
+        <div>
+            <h3 class="px-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">
+                Listado por Distancia
+            </h3>
+            <div id="agencyList" class="space-y-3">
+                <!-- Dinámico -->
+            </div>
+        </div>
 
-  </main>
+    </main>
+    <script type="module">
+        import { db } from "./js/firebase/firebase.init.js";
+        import { requireModule } from "./js/auth.guard.js";
+        import { initSidebar } from "./js/sidebar.js";
+        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <script type="module">
-    import { db, auth } from "./js/firebase/firebase.init.js";
-    import { requireAuth } from "./js/auth.guard.js";
-    import { initSidebar } from "./js/sidebar.js";              // 👈 AGREGAR
-initSidebar("sidebar-container");                            // 👈 AGREGAR
-    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        // Inicializa sidebar dinámico
+        initSidebar("sidebar-container");
 
-    const bootOverlay = document.getElementById("bootOverlay");
-    const closestAgencyContainer = document.getElementById("closestAgencyContainer");
-    const agencyList = document.getElementById("agencyList");
-    const inputSearch = document.getElementById("inputSearch");
-    const estadoGPS = document.getElementById("estadoGPS");
+        const bootOverlay = document.getElementById("bootOverlay");
+        const closestAgencyContainer = document.getElementById("closestAgencyContainer");
+        const agencyList = document.getElementById("agencyList");
+        const inputSearch = document.getElementById("inputSearch");
+        const estadoGPS = document.getElementById("estadoGPS");
 
-    let allAgencies = [];
-    let userCoords = null;
+        let allAgencies = [];
+        let userCoords = null;
 
-    // Verificar sesión con el guard
-    requireAuth().then(session => {
-        if (!session) return;
-        initGeolocatedProximity();
-    });
-
-
-    onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-            window.location.replace("login.html");
-            return;
-        }
-
-        try {
-            const userSnap = await getDoc(doc(db, "users", user.uid));
-            if (!userSnap.exists()) {
-                window.location.replace("login.html");
-                return;
-            }
-
-            const userData = userSnap.data();
-            if (userData.enabled === false) {
-                window.location.replace("login.html");
-                return;
-            }
-
-            const isAdmin = userData.role === "admin";
-            const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
-
-            // 🔒 Validación de acceso a Agencias Cercanas
-            if (!isAdmin && !modulos.includes("cercana")) {
-                await Swal.fire({
-                    icon: "error",
-                    title: "Acceso denegado",
-                    text: "No tienes permiso para acceder al módulo de agencias cercanas.",
-                    confirmButtonText: "Aceptar"
-                });
-                window.location.replace("index.html");
-                return;
-            }
-
+        // Guard: valida sesión + enabled + módulo "cercana".
+        // Si no hay permiso, muestra Swal y redirige a index.html automáticamente.
+        requireModule("cercana").then(session => {
+            if (!session) return; // ya redirigió
             initGeolocatedProximity();
-        } catch (err) {
-            console.error("Error de sesión:", err);
-            window.location.replace("index.html");
+        });
+
+
+        function initGeolocatedProximity() {
+            if (!navigator.geolocation) {
+                estadoGPS.textContent = "GPS no soportado";
+                loadAgenciesWithoutGPS();
+                return;
+            }
+
+            navigator.geolocation.watchPosition(
+                (position) => {
+                    userCoords = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    estadoGPS.textContent = `GPS Activo (±${Math.round(position.coords.accuracy)}m)`;
+                    if (allAgencies.length > 0) renderProximityData();
+                },
+                (error) => {
+                    console.warn("Error de geolocalización:", error.message);
+                    estadoGPS.textContent = "GPS Inactivo (Usando ubicación por defecto)";
+                    // Coordenadas por defecto (Ej: Centro del país o San Juan)
+                    userCoords = { lat: 18.7357, lng: -70.1627 };
+                    if (allAgencies.length > 0) renderProximityData();
+                },
+                { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+            );
+
+            loadAgencies();
         }
-    });
 
-    function initGeolocatedProximity() {
-        if (!navigator.geolocation) {
-            estadoGPS.textContent = "GPS no soportado";
-            loadAgenciesWithoutGPS();
-            return;
-        }
+        async function loadAgencies() {
+            try {
+                const snap = await getDocs(collection(db, "agencias"));
+                allAgencies = [];
 
-        navigator.geolocation.watchPosition(
-            (position) => {
-                userCoords = {
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                };
-                estadoGPS.textContent = `GPS Activo (±${Math.round(position.coords.accuracy)}m)`;
-                if (allAgencies.length > 0) renderProximityData();
-            },
-            (error) => {
-                console.warn("Error de geolocalización:", error.message);
-                estadoGPS.textContent = "GPS Inactivo (Usando ubicación por defecto)";
-                // Coordenadas por defecto (Ej: Centro del país o San Juan)
-                userCoords = { lat: 18.7357, lng: -70.1627 };
-                if (allAgencies.length > 0) renderProximityData();
-            },
-            { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
-        );
+                snap.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data.enabled === false) return;
+                    const lat = Number(data.lat ?? data.latitud ?? 0);
+                    const lng = Number(data.lng ?? data.longitud ?? 0);
+                    if (!lat || !lng) return;
 
-        loadAgencies();
-    }
-
-    async function loadAgencies() {
-        try {
-            const snap = await getDocs(collection(db, "agencias"));
-            allAgencies = [];
-
-            snap.forEach(docSnap => {
-                const data = docSnap.data();
-                if (data.enabled === false) return;
-                const lat = Number(data.lat ?? data.latitud ?? 0);
-                const lng = Number(data.lng ?? data.longitud ?? 0);
-                if (!lat || !lng) return;
-
-                allAgencies.push({
-                    id: docSnap.id,
-                    idReal: data.idReal || data.idreal || "S/N",
-                    zona: data.zona || "GENERAL",
-                    direccion: data.direccion || "Sin dirección",
-                    lat,
-                    lng
+                    allAgencies.push({
+                        id: docSnap.id,
+                        idReal: data.idReal || data.idreal || "S/N",
+                        zona: data.zona || "GENERAL",
+                        direccion: data.direccion || "Sin dirección",
+                        lat,
+                        lng
+                    });
                 });
+
+                bootOverlay.classList.add("hidden");
+                renderProximityData();
+
+            } catch (err) {
+                console.error("Error al cargar agencias:", err);
+                bootOverlay.classList.add("hidden");
+                agencyList.innerHTML = `<p class="text-center text-rose-400 py-8 text-xs">Error al cargar agencias desde Firestore.</p>`;
+            }
+        }
+
+        function renderProximityData() {
+            if (!userCoords || allAgencies.length === 0) return;
+
+            const queryText = inputSearch.value.toLowerCase().trim();
+
+            // Calcular distancias con Haversine
+            const evaluated = allAgencies.map(agency => {
+                const distKm = calculateDistance(userCoords.lat, userCoords.lng, agency.lat, agency.lng);
+                return { ...agency, distKm };
+            }).sort((a, b) => a.distKm - b.distKm);
+
+            const filtered = evaluated.filter(a => {
+                if (!queryText) return true;
+                return a.idReal.toLowerCase().includes(queryText) ||
+                    a.direccion.toLowerCase().includes(queryText) ||
+                    a.zona.toLowerCase().includes(queryText);
             });
 
-            bootOverlay.classList.add("hidden");
-            renderProximityData();
+            if (filtered.length === 0) {
+                closestAgencyContainer.innerHTML = "";
+                agencyList.innerHTML = `<p class="text-center text-slate-500 py-8 text-xs">No se encontraron agencias.</p>`;
+                return;
+            }
 
-        } catch (err) {
-            console.error("Error al cargar agencias:", err);
-            bootOverlay.classList.add("hidden");
-            agencyList.innerHTML = `<p class="text-center text-rose-400 py-8 text-xs">Error al cargar agencias desde Firestore.</p>`;
-        }
-    }
+            // La más cercana es la primera del array ordenado global
+            const closest = evaluated[0];
+            renderClosestCard(closest);
 
-    function renderProximityData() {
-        if (!userCoords || allAgencies.length === 0) return;
-
-        const queryText = inputSearch.value.toLowerCase().trim();
-
-        // Calcular distancias con Haversine
-        const evaluated = allAgencies.map(agency => {
-            const distKm = calculateDistance(userCoords.lat, userCoords.lng, agency.lat, agency.lng);
-            return { ...agency, distKm };
-        }).sort((a, b) => a.distKm - b.distKm);
-
-        const filtered = evaluated.filter(a => {
-            if (!queryText) return true;
-            return a.idReal.toLowerCase().includes(queryText) ||
-                   a.direccion.toLowerCase().includes(queryText) ||
-                   a.zona.toLowerCase().includes(queryText);
-        });
-
-        if (filtered.length === 0) {
-            closestAgencyContainer.innerHTML = "";
-            agencyList.innerHTML = `<p class="text-center text-slate-500 py-8 text-xs">No se encontraron agencias.</p>`;
-            return;
+            // Listado general filtrado
+            agencyList.innerHTML = "";
+            filtered.forEach(agency => {
+                agencyList.appendChild(buildAgencyCard(agency));
+            });
         }
 
-        // La más cercana es la primera del array ordenado global
-        const closest = evaluated[0];
-        renderClosestCard(closest);
-
-        // Listado general filtrado
-        agencyList.innerHTML = "";
-        filtered.forEach(agency => {
-            agencyList.appendChild(buildAgencyCard(agency));
-        });
-    }
-
-    function renderClosestCard(agency) {
-        const mapsUrl = `https://www.google.com/maps?q=${agency.lat},${agency.lng}`;
-        closestAgencyContainer.innerHTML = `
+        function renderClosestCard(agency) {
+            
+            closestAgencyContainer.innerHTML = `
             <div class="bg-gradient-to-br from-indigo-900/90 to-slate-900 border border-indigo-500/30 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden">
                 <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
                 <div class="flex justify-between items-start mb-3">
@@ -1097,26 +1072,28 @@ initSidebar("sidebar-container");                            // 👈 AGREGAR
                 <p class="text-xs text-slate-400 mb-6 flex items-center gap-2">
                     <i class="fa fa-location-dot text-indigo-400"></i> ${escapeHtml(agency.direccion)}
                 </p>
-                <div class="grid grid-cols-2 gap-3">
-                    <a href="${mapsUrl}" target="_blank" rel="noopener"
-                       class="py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl text-center transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2">
+
+                                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" data-nav-lat="${agency.lat}" data-nav-lng="${agency.lng}"
+                       class="py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 active:scale-95">
                         <i class="fa fa-diamond-turn-right"></i> Navegar
-                    </a>
-                    <a href="#" disabled
-                       class="py-3 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl text-center transition flex items-center justify-center gap-2">
-                        <i class="fa fa-route"></i> proximamente
-                    </a>
+                    </button>
+                    <button type="button" disabled
+                       class="py-3 px-4 bg-slate-800 text-slate-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
+                        <i class="fa fa-route"></i> Próximamente
+                    </button>
                 </div>
+
             </div>
         `;
-    }
+        }
 
-    function buildAgencyCard(agency) {
-        const mapsUrl = `https://www.google.com/maps?q=${agency.lat},${agency.lng}`;
-        const card = document.createElement("div");
-        card.className = "bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-4 transition";
+        function buildAgencyCard(agency) {
+            
+            const card = document.createElement("div");
+            card.className = "bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-4 transition";
 
-        card.innerHTML = `
+            card.innerHTML = `
             <div class="flex items-center gap-3.5 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-indigo-400 font-black text-xs shrink-0">
                     <i class="fa fa-store"></i>
@@ -1129,46 +1106,99 @@ initSidebar("sidebar-container");                            // 👈 AGREGAR
                     <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(agency.direccion)}</p>
                 </div>
             </div>
-            <div class="flex items-center gap-3 shrink-0">
+
+                        <div class="flex items-center gap-3 shrink-0">
                 <div class="text-right">
                     <span class="block text-xs font-black text-emerald-400 font-mono">${formatDistance(agency.distKm)}</span>
                 </div>
-                <a href="${mapsUrl}" target="_blank" rel="noopener"
+                <button type="button" data-nav-lat="${agency.lat}" data-nav-lng="${agency.lng}"
                    class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white flex items-center justify-center transition text-xs"
-                   title="Abrir en Mapa">
+                   title="Navegar (Google Maps / Waze)">
                     <i class="fa fa-location-arrow"></i>
-                </a>
+                </button>
             </div>
         `;
-        return card;
+            return card;
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Radio de la tierra en km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        function formatDistance(km) {
+            if (km < 1) return `${Math.round(km * 1000)} m`;
+            return `${km.toFixed(1)} km`;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        inputSearch.addEventListener("input", () => renderProximityData());
+    
+    // ════════════════════════════════════════════════════════
+    // Delegación de eventos para botones "Navegar"
+    // (una sola vez — sobrevive a cambios de innerHTML)
+    // ════════════════════════════════════════════════════════
+    closestAgencyContainer.addEventListener("click", handleNavClick);
+    agencyList.addEventListener("click", handleNavClick);
+
+    function handleNavClick(e) {
+        const btn = e.target.closest("[data-nav-lat]");
+        if (!btn) return;
+        e.preventDefault();
+        const lat = parseFloat(btn.dataset.navLat);
+        const lng = parseFloat(btn.dataset.navLng);
+        openNavigation(lat, lng);
     }
 
-    function calculateDistance(lat1, lon1, lat2, lon2) {
-        const R = 6371; // Radio de la tierra en km
-        const dLat = (lat2 - lat1) * Math.PI / 180;
-        const dLon = (lon2 - lon1) * Math.PI / 180;
-        const a =
-            Math.sin(dLat/2) * Math.sin(dLat/2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon/2) * Math.sin(dLon/2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-        return R * c;
-    }
+        // ════════════════════════════════════════════════════════
+    // NAVEGACIÓN — Picker Google Maps / Waze
+    // ════════════════════════════════════════════════════════
+    function openNavigation(lat, lng) {
+        if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return;
 
-    function formatDistance(km) {
-        if (km < 1) return `${Math.round(km * 1000)} m`;
-        return `${km.toFixed(1)} km`;
+        Swal.fire({
+            title: "¿Cómo deseas navegar?",
+            text: "Selecciona tu aplicación de mapas preferida",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: '<i class="fa fa-map mr-1"></i> Google Maps',
+            cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
+            confirmButtonColor: "#2563eb",
+            cancelButtonColor: "#00d7ff",
+            background: "#0f172a",
+            color: "#f8fafc",
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.open(
+                    `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            } else if (result.dismiss === Swal.DismissReason.cancel) {
+                window.open(
+                    `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            }
+        });
     }
-
-    function escapeHtml(str) {
-        return String(str ?? "").replace(/[&<>"']/g, (c) => ({
-            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[c]));
-    }
-
-    inputSearch.addEventListener("input", () => renderProximityData());
-  </script>
+    </script>
 </body>
+
 </html>
 
 
@@ -1192,7 +1222,8 @@ ARCHIVO: configuracion.html
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg"><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -1350,7 +1381,8 @@ ARCHIVO: configuracion.html
                             <option value="upsert">Actualizar / Sobrescribir existentes</option>
                         </select>
                         <p class="text-[10px] text-slate-500 mt-1">Un "duplicado" se detecta por el campo
-                            <code>idReal</code>.</p>
+                            <code>idReal</code>.
+                        </p>
                     </div>
                 </div>
 
@@ -1466,6 +1498,16 @@ ARCHIVO: configuracion.html
                         <input type="number" step="any" id="singleLng" placeholder="-69.9312"
                             class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-brand-500 font-mono">
                     </div>
+                    <!-- BOTÓN Y ESTADO GPS -->
+                    <div class="space-y-2 pt-1">
+                        <button type="button" id="btnCaptureLocation"
+                            class="w-full px-4 py-2.5 bg-brand-600/20 hover:bg-brand-600/30 border border-brand-500/40 text-brand-400 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span id="btnCaptureText">Capturar ubicación GPS (≤5m)</span>
+                        </button>
+                        <div id="locationStatus"
+                            class="hidden text-[11px] text-center font-semibold p-2.5 rounded-lg border"></div>
+                    </div>
                 </div>
 
                 <div class="pt-4 flex justify-end gap-2 border-t border-slate-800">
@@ -1511,6 +1553,11 @@ ARCHIVO: configuracion.html
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         // DOM
+        const btnCaptureLocation = document.getElementById("btnCaptureLocation");
+        const btnCaptureText = document.getElementById("btnCaptureText");
+        const locationStatus = document.getElementById("locationStatus");
+        const singleLatInput = document.getElementById("singleLat");
+        const singleLngInput = document.getElementById("singleLng");
         const bootOverlay = document.getElementById("bootOverlay");
         const mainContent = document.getElementById("mainContent");
         const dropZone = document.getElementById("dropZone");
@@ -1574,6 +1621,101 @@ ARCHIVO: configuracion.html
         tabExcelBtn.addEventListener("click", () => setActiveTab("excel"));
         tabTextareaBtn.addEventListener("click", () => setActiveTab("textarea"));
 
+        // ════════════════════════════════════════════════════════════
+        // CAPTURA DE UBICACIÓN GPS — precisión < 5m, actualización continua
+        // ════════════════════════════════════════════════════════════
+        let _gpsWatchId = null;
+        let _gpsBestAccuracy = Infinity;
+        let _gpsHasFix = false;
+
+        btnCaptureLocation?.addEventListener("click", () => {
+            if (_gpsWatchId !== null) {
+                stopLocationCapture(true);
+            } else {
+                startLocationCapture();
+            }
+        });
+
+        function startLocationCapture() {
+            if (!navigator.geolocation) {
+                Swal.fire("GPS no disponible", "Tu dispositivo no soporta geolocalización.", "error");
+                return;
+            }
+
+            _gpsBestAccuracy = Infinity;
+            _gpsHasFix = false;
+
+            btnCaptureText.textContent = "Detener captura";
+            btnCaptureLocation.classList.remove("bg-brand-600/20", "border-brand-500/40", "text-brand-400");
+            btnCaptureLocation.classList.add("bg-rose-600/20", "border-rose-500/40", "text-rose-400");
+            setLocationStatus("waiting", "Buscando señal GPS (objetivo ≤ 5m)...");
+
+            _gpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const acc = pos.coords.accuracy;
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    if (acc < _gpsBestAccuracy) _gpsBestAccuracy = acc;
+
+                    if (acc <= 5) {
+                        // ✅ Precisión aceptable — se actualiza el campo con cada lectura buena
+                        singleLatInput.value = lat.toFixed(7);
+                        singleLngInput.value = lng.toFixed(7);
+                        _gpsHasFix = true;
+                        setLocationStatus("success",
+                            `✓ Ubicación capturada · precisión ${acc.toFixed(1)}m · actualizando…`);
+                    } else {
+                        setLocationStatus("waiting",
+                            `Precisión: ${acc.toFixed(1)}m · mejor: ${_gpsBestAccuracy.toFixed(1)}m · esperando ≤5m`);
+                    }
+                },
+                (err) => {
+                    let msg = "Error GPS";
+                    if (err.code === 1) msg = "Permiso de ubicación denegado";
+                    else if (err.code === 2) msg = "Señal GPS no disponible";
+                    else if (err.code === 3) msg = "Tiempo agotado";
+                    setLocationStatus("error", msg);
+                    stopLocationCapture(false);
+                },
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 }
+            );
+        }
+
+        function stopLocationCapture(resetButton = true) {
+            if (_gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(_gpsWatchId);
+                _gpsWatchId = null;
+            }
+            if (resetButton) {
+                btnCaptureText.textContent = "Capturar ubicación GPS (≤5m)";
+                btnCaptureLocation.classList.remove("bg-rose-600/20", "border-rose-500/40", "text-rose-400");
+                btnCaptureLocation.classList.add("bg-brand-600/20", "border-brand-500/40", "text-brand-400");
+            }
+        }
+
+        function resetLocationCaptureUI() {
+            stopLocationCapture(true);
+            _gpsBestAccuracy = Infinity;
+            _gpsHasFix = false;
+            locationStatus.classList.add("hidden");
+            locationStatus.textContent = "";
+        }
+
+        function setLocationStatus(type, msg) {
+            locationStatus.classList.remove("hidden",
+                "text-emerald-400", "text-amber-400", "text-rose-400",
+                "bg-emerald-500/10", "bg-amber-500/10", "bg-rose-500/10",
+                "border-emerald-500/30", "border-amber-500/30", "border-rose-500/30");
+
+            if (type === "success") {
+                locationStatus.classList.add("text-emerald-400", "bg-emerald-500/10", "border-emerald-500/30");
+            } else if (type === "waiting") {
+                locationStatus.classList.add("text-amber-400", "bg-amber-500/10", "border-amber-500/30");
+            } else {
+                locationStatus.classList.add("text-rose-400", "bg-rose-500/10", "border-rose-500/30");
+            }
+            locationStatus.textContent = msg;
+        }
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 window.location.replace("login.html");
@@ -1666,11 +1808,13 @@ ARCHIVO: configuracion.html
 
         document.getElementById("btnOpenSingleModal").addEventListener("click", () => {
             singleAgencyForm.reset();
+            resetLocationCaptureUI();          // ← limpiar estado GPS
             singleAgencyModal.classList.remove("hidden");
             setTimeout(() => document.getElementById("singleIdReal").focus(), 50);
         });
 
         const closeModal = () => {
+            resetLocationCaptureUI();          // ← detener watch al cerrar
             singleAgencyModal.classList.add("hidden");
             singleAgencyForm.reset();
         };
@@ -1690,6 +1834,19 @@ ARCHIVO: configuracion.html
             const lat = parseFloat(document.getElementById("singleLat").value) || 0;
             const lng = parseFloat(document.getElementById("singleLng").value) || 0;
 
+            // Si ambos son 0, advertir (probablemente no capturó ubicación)
+            if (lat === 0 && lng === 0) {
+                const resp = await Swal.fire({
+                    title: "Ubicación (0,0) detectada",
+                    text: "¿Deseas guardar la agencia sin coordenadas válidas?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, guardar igual",
+                    cancelButtonText: "Revisar ubicación"
+                });
+                if (!resp.isConfirmed) return;
+            }
+
             if (!idReal || !zona) {
                 Swal.fire("Atención", "Por favor completa el ID Real y la Zona.", "warning");
                 return;
@@ -1698,7 +1855,7 @@ ARCHIVO: configuracion.html
             btnSaveSingle.disabled = true;
             btnSaveSingleIcon.className = "fa-solid fa-spinner fa-spin";
             btnSaveSingleText.textContent = "Guardando...";
-
+            stopLocationCapture(true);
             try {
                 const q = query(collection(db, "agencias"), where("idReal", "==", idReal));
                 const snap = await getDocs(q);
@@ -1856,22 +2013,60 @@ ARCHIVO: configuracion.html
                 previewCard.classList.add("hidden");
                 return;
             }
+
+            // 1) Normalizar tipos (evita que reglas rechacen por idReal/zona/numérico)
+            parsedAgencies = parsedAgencies.map(a => ({
+                idReal: String(a.idReal ?? "").trim(),
+                zona: String(a.zona ?? "GENERAL").trim().toUpperCase() || "GENERAL",
+                direccion: String(a.direccion ?? "").trim(),
+                lat: Number(a.lat),
+                lng: Number(a.lng)
+            }));
+
+            // 2) Deduplicar por idReal
             const dedupMap = new Map();
-            parsedAgencies.forEach(a => dedupMap.set(a.idReal, a));
+            parsedAgencies.forEach(a => { if (a.idReal) dedupMap.set(a.idReal, a); });
             const beforeDedup = parsedAgencies.length;
             parsedAgencies = Array.from(dedupMap.values());
             const dupsRemoved = beforeDedup - parsedAgencies.length;
+
+            // 3) Separar válidas e inválidas (mismas reglas que Firestore)
+            const valid = [];
+            const invalid = [];
+            for (const a of parsedAgencies) {
+                const ok =
+                    a.idReal.length > 0 && a.idReal.length < 50 &&
+                    a.zona.length > 0 && a.zona.length <= 80 &&
+                    Number.isFinite(a.lat) && a.lat >= -90 && a.lat <= 90 &&
+                    Number.isFinite(a.lng) && a.lng >= -180 && a.lng <= 180 &&
+                    !(a.lat === 0 && a.lng === 0); // 0,0 = datos faltantes
+                (ok ? valid : invalid).push(a);
+            }
+
+            parsedAgencies = valid;
+
+            if (valid.length === 0) {
+                Swal.fire("Sin registros válidos",
+                    `Se descartaron ${invalid.length} filas por datos inválidos (idReal/zona/lat/lng).`,
+                    "error");
+                btnSaveAgencies.disabled = true;
+                previewCard.classList.add("hidden");
+                return;
+            }
 
             renderPreviewTable(parsedAgencies);
             btnSaveAgencies.disabled = false;
 
             Swal.fire({
                 title: "Previsualización Lista",
-                html: `Se cargaron <b>${parsedAgencies.length}</b> registros únicos.` +
-                    (dupsRemoved > 0 ? `<br><small class="text-amber-400">(${dupsRemoved} duplicados internos eliminados)</small>` : ""),
-                icon: "success",
-                timer: 2500,
-                showConfirmButton: false
+                html: `
+            <div class="text-left text-sm space-y-1">
+                <p>✅ <b>${valid.length}</b> registros válidos</p>
+                ${dupsRemoved > 0 ? `<p>🔁 <b>${dupsRemoved}</b> duplicados internos eliminados</p>` : ""}
+                ${invalid.length > 0 ? `<p class="text-amber-400">⚠️ <b>${invalid.length}</b> filas descartadas (idReal/zona/lat/lng inválidos o 0,0)</p>` : ""}
+            </div>`,
+                icon: valid.length > 0 ? "success" : "warning",
+                confirmButtonColor: "#6366f1"
             });
         }
 
@@ -1924,7 +2119,7 @@ ARCHIVO: configuracion.html
 
             const confirmResult = await Swal.fire({
                 title: "¿Guardar Agencias?",
-                html: `Se procesarán <b>${parsedAgencies.length}</b> registros.`,
+                html: `Se procesarán <b>${parsedAgencies.length}</b> registros válidos.`,
                 icon: "question",
                 showCancelButton: true,
                 confirmButtonColor: "#6366f1",
@@ -1932,7 +2127,6 @@ ARCHIVO: configuracion.html
                 confirmButtonText: "Sí, guardar ahora",
                 cancelButtonText: "Cancelar"
             });
-
             if (!confirmResult.isConfirmed) return;
 
             btnSaveAgencies.disabled = true;
@@ -1944,64 +2138,100 @@ ARCHIVO: configuracion.html
             try {
                 const allIds = parsedAgencies.map(a => a.idReal);
                 const existingMap = await fetchExistingIdMap(allIds);
-
                 progressLabel.textContent = "Guardando en Firestore...";
                 updateProgress(15);
 
                 const agenciasRef = collection(db, "agencias");
                 let processed = 0, created = 0, updated = 0, skipped = 0;
-                let batch = writeBatch(db);
-                let opCount = 0;
+                const failures = []; // registra por fila si algo falla
 
-                const commitIfNeeded = async (force = false) => {
-                    if (opCount >= 450 || (force && opCount > 0)) {
-                        await batch.commit();
-                        batch = writeBatch(db);
-                        opCount = 0;
-                    }
-                };
+                // Procesar en lotes para no romper todo por una sola fila
+                const BATCH_SIZE = 400;
+                for (let start = 0; start < parsedAgencies.length; start += BATCH_SIZE) {
+                    const slice = parsedAgencies.slice(start, start + BATCH_SIZE);
+                    const batch = writeBatch(db);
+                    let opsInBatch = 0;
 
-                for (const agency of parsedAgencies) {
-                    const existingDocId = existingMap.get(agency.idReal);
-                    if (existingDocId) {
-                        if (strategy === "skip") {
-                            skipped++;
+                    for (const agency of slice) {
+                        const existingDocId = existingMap.get(agency.idReal);
+                        if (existingDocId) {
+                            if (strategy === "skip") { skipped++; }
+                            else {
+                                batch.update(doc(db, "agencias", existingDocId), {
+                                    idReal: agency.idReal,
+                                    zona: agency.zona,
+                                    direccion: agency.direccion,
+                                    lat: agency.lat,
+                                    lng: agency.lng,
+                                    updatedAt: serverTimestamp()
+                                });
+                                opsInBatch++; updated++;
+                            }
                         } else {
-                            const ref = doc(db, "agencias", existingDocId);
-                            batch.update(ref, {
-                                zona: agency.zona, direccion: agency.direccion,
-                                lat: agency.lat, lng: agency.lng, updatedAt: serverTimestamp()
+                            batch.set(doc(agenciasRef), {
+                                idReal: agency.idReal,
+                                zona: agency.zona,
+                                direccion: agency.direccion,
+                                lat: agency.lat,
+                                lng: agency.lng,
+                                enabled: true,
+                                createdAt: serverTimestamp(),
+                                updatedAt: serverTimestamp()
                             });
-                            opCount++;
-                            updated++;
+                            opsInBatch++; created++;
                         }
-                    } else {
-                        const newRef = doc(agenciasRef);
-                        batch.set(newRef, {
-                            idReal: agency.idReal, zona: agency.zona, direccion: agency.direccion,
-                            lat: agency.lat, lng: agency.lng, enabled: true,
-                            createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-                        });
-                        opCount++;
-                        created++;
+                        processed++;
+                        updateProgress(15 + Math.round((processed / parsedAgencies.length) * 80));
                     }
-                    processed++;
-                    updateProgress(15 + Math.round((processed / parsedAgencies.length) * 80));
-                    await commitIfNeeded();
+
+                    if (opsInBatch > 0) {
+                        try {
+                            await batch.commit();
+                        } catch (err) {
+                            console.error("Batch falló, probando uno a uno:", err);
+                            // Fallback: guardar fila por fila para rescatar el resto
+                            for (const agency of slice) {
+                                try {
+                                    const existingDocId = existingMap.get(agency.idReal);
+                                    if (existingDocId) {
+                                        if (strategy === "skip") continue;
+                                        await updateDoc(doc(db, "agencias", existingDocId), {
+                                            idReal: agency.idReal, zona: agency.zona,
+                                            direccion: agency.direccion, lat: agency.lat,
+                                            lng: agency.lng, updatedAt: serverTimestamp()
+                                        });
+                                    } else {
+                                        await setDoc(doc(agenciasRef), {
+                                            idReal: agency.idReal, zona: agency.zona,
+                                            direccion: agency.direccion, lat: agency.lat,
+                                            lng: agency.lng, enabled: true,
+                                            createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+                                        });
+                                    }
+                                } catch (rowErr) {
+                                    failures.push(`${agency.idReal}: ${rowErr.message}`);
+                                }
+                            }
+                        }
+                    }
                 }
 
-                await commitIfNeeded(true);
                 updateProgress(100);
 
                 await Swal.fire({
-                    title: "¡Proceso completado!",
+                    title: "Proceso completado",
                     html: `
-                        <div class="text-left text-sm space-y-1">
-                            <p>✅ <b>${created}</b> agencias creadas</p>
-                            <p>🔄 <b>${updated}</b> agencias actualizadas</p>
-                            <p>⏭️ <b>${skipped}</b> agencias omitidas</p>
-                        </div>
-                    `,
+                <div class="text-left text-sm space-y-1">
+                    <p>✅ <b>${created}</b> agencias creadas</p>
+                    <p>🔄 <b>${updated}</b> agencias actualizadas</p>
+                    <p>⏭️ <b>${skipped}</b> agencias omitidas</p>
+                    ${failures.length > 0
+                            ? `<p class="text-rose-400 mt-2">⚠️ <b>${failures.length}</b> fallaron:</p>
+                           <ul class="text-xs text-rose-300 max-h-32 overflow-y-auto text-left list-disc pl-5">
+                             ${failures.slice(0, 10).map(f => `<li>${escapeHtml(f)}</li>`).join("")}
+                           </ul>`
+                            : ""}
+                </div>`,
                     icon: "success",
                     confirmButtonColor: "#6366f1"
                 });
@@ -2014,27 +2244,56 @@ ARCHIVO: configuracion.html
                 await loadZones();
 
             } catch (error) {
+                console.error("Error en guardado masivo:", error);
                 Swal.fire("Error", error.message, "error");
             } finally {
                 btnSaveAgencies.disabled = false;
                 btnProcessData.disabled = false;
             }
         });
-
         async function fetchExistingIdMap(idRealArray) {
-            const unique = Array.from(new Set(idRealArray.filter(Boolean)));
-            const CHUNK = 30;
+            // Normalizar SIEMPRE a string (evita mismatch numérico vs string en docs viejos)
+            const unique = Array.from(new Set(
+                idRealArray
+                    .filter(v => v !== undefined && v !== null && String(v).trim() !== "")
+                    .map(v => String(v).trim())
+            ));
+            const CHUNK = 10; // ← reducido: máxima compatibilidad entre versiones del SDK
             const existingMap = new Map();
+
             const chunks = [];
-            for (let i = 0; i < unique.length; i += CHUNK) chunks.push(unique.slice(i, i + CHUNK));
+            for (let i = 0; i < unique.length; i += CHUNK) {
+                chunks.push(unique.slice(i, i + CHUNK));
+            }
 
             for (const chunk of chunks) {
-                const q = query(collection(db, "agencias"), where("idReal", "in", chunk));
-                const snap = await getDocs(q);
-                snap.forEach(d => {
-                    const idr = d.data().idReal;
-                    if (idr !== undefined && idr !== null) existingMap.set(String(idr), d.id);
-                });
+                try {
+                    const q = query(collection(db, "agencias"), where("idReal", "in", chunk));
+                    const snap = await getDocs(q);
+                    snap.forEach(d => {
+                        const idr = d.data().idReal;
+                        if (idr !== undefined && idr !== null) {
+                            existingMap.set(String(idr), d.id);
+                        }
+                    });
+                } catch (err) {
+                    console.warn("Fallo query 'in' – fallback individual:", err.message);
+                    // Fallback: consultar uno por uno para no romper el flujo
+                    for (const id of chunk) {
+                        try {
+                            const q = query(collection(db, "agencias"), where("idReal", "==", id));
+                            const snap = await getDocs(q);
+                            snap.forEach(d => {
+                                const idr = d.data().idReal;
+                                if (idr !== undefined && idr !== null) {
+                                    existingMap.set(String(idr), d.id);
+                                }
+                            });
+                        } catch (e2) {
+                            console.error("Fallo query individual idReal:", id, e2);
+                        }
+                    }
+                }
             }
             return existingMap;
         }
@@ -3734,12 +3993,7 @@ ARCHIVO: index.html
             const lng = agency.lng;
             const address = agency.direccion || "";
 
-            let mapUrl = null;
-            if (lat && lng) {
-                mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-            } else if (address) {
-                mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address + " " + name)}`;
-            }
+            
 
             const card = document.createElement("div");
             card.className = `group relative p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-3 ${
@@ -3803,13 +4057,14 @@ ARCHIVO: index.html
                     </span>
 
                     <div class="flex items-center gap-1 shrink-0">
-                        ${mapUrl ? `
-                            <a href="${mapUrl}" target="_blank" rel="noopener"
+                                               ${(lat && lng) || address ? `
+                            <button type="button" data-action="navigate" data-id="${escapeHtml(agency.id)}"
                                class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:bg-brand-600 hover:text-white flex items-center justify-center transition-all text-xs"
-                               title="Ver en Mapa">
+                               title="Navegar (Google Maps / Waze)">
                                 <i class="fa fa-map-location-dot"></i>
-                            </a>
+                            </button>
                         ` : ""}
+
                         ${isAdmin ? `
                             <button data-action="edit" data-id="${escapeHtml(agency.id)}"
                                 class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center transition-all text-xs"
@@ -3850,9 +4105,10 @@ ARCHIVO: index.html
             const agency = allAgencies.find(a => a.id === id);
             if (!agency) return;
 
-            if (action === "edit")   openEditModal(agency);
-            if (action === "toggle") toggleAgencyStatus(agency);
-            if (action === "delete") deleteAgency(agency);
+            if (action === "edit")     openEditModal(agency);
+            if (action === "toggle")   toggleAgencyStatus(agency);
+            if (action === "delete")   deleteAgency(agency);
+            if (action === "navigate") openNavigation(agency);   // 🔧 NEW
         });
 
         // ────────────────────────────────────────────────
@@ -4122,6 +4378,64 @@ async function deleteAgency(agency) {
                 const opt = document.createElement("option");
                 opt.value = z;
                 zonesDatalist.appendChild(opt);
+            });
+        }
+
+                // ════════════════════════════════════════════════════════
+        // NAVEGACIÓN — Picker Google Maps / Waze
+        // ════════════════════════════════════════════════════════
+        function openNavigation(agency) {
+            const lat = Number(agency.lat);
+            const lng = Number(agency.lng);
+            const hasCoords = Number.isFinite(lat) && Number.isFinite(lng)
+                           && lat !== 0 && lng !== 0;
+
+            // Sin coordenadas: fallback a búsqueda por dirección en Google Maps
+            if (!hasCoords) {
+                const query = [agency.direccion, agency.idReal].filter(Boolean).join(" ").trim();
+                if (!query) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Sin ubicación",
+                        text: "Esta agencia no tiene coordenadas ni dirección registrada.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    return;
+                }
+                window.open(
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+                return;
+            }
+
+            Swal.fire({
+                title: "¿Cómo deseas navegar?",
+                text: "Selecciona tu aplicación de mapas preferida",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: '<i class="fa fa-map mr-1"></i> Google Maps',
+                cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
+                confirmButtonColor: "#2563eb",
+                cancelButtonColor: "#00d7ff",
+                background: "#0f172a",
+                color: "#f8fafc",
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.open(
+                        `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                    window.open(
+                        `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+                }
             });
         }
 
@@ -4451,7 +4765,6 @@ ARCHIVO: mapa.html
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GesagPro | Mapa Interactivo</title>
 <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
-<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -4561,6 +4874,23 @@ ARCHIVO: mapa.html
                 box-shadow: 8px 0 30px rgba(0, 0, 0, 0.5);
             }
         }
+
+                /* ── Marcador GPS del usuario (punto pulsante) ── */
+                .gps-user-marker {
+            width: 20px;
+            height: 20px;
+            background: #3b82f6;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+            animation: gpsPulse 2s infinite;
+        }
+
+        @keyframes gpsPulse {
+            0%   { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70%  { box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
     </style>
 </head>
 
@@ -4633,14 +4963,30 @@ ARCHIVO: mapa.html
             </div>
 
             <!-- MAPA -->
-            <div class="flex-1 relative">
+                        <!-- MAPA -->
+            <!-- 🔧 z-0: crea stacking context para que Leaflet (z-800) -->
+            <!-- no escape por encima del sidebar (z-50) ni del panel (z-30). -->
+            <div class="flex-1 relative z-0">
                 <div id="map" class="absolute inset-0 bg-slate-950"></div>
 
-                <!-- BOTÓN RECENTRAR -->
-                <button id="btnRecenter" title="Ajustar vista a todas las agencias"
-                    class="absolute bottom-4 right-4 z-[500] w-11 h-11 rounded-xl bg-slate-900/95 border border-slate-800 text-brand-400 hover:text-brand-300 hover:bg-slate-900 flex items-center justify-center shadow-2xl backdrop-blur-md transition-all active:scale-95">
-                    <i class="fa fa-crosshairs text-base"></i>
-                </button>
+                <!-- BOTONES FLOTANTES DEL MAPA (GPS + recentrar) -->
+                <div class="absolute bottom-4 right-4 z-[900] flex flex-col gap-2">
+                    <button id="btnGpsToggle" title="Mostrar mi ubicación" aria-label="Alternar GPS"
+                        class="w-11 h-11 rounded-xl bg-slate-900/95 border border-slate-800 text-slate-400 hover:text-emerald-400 hover:border-emerald-500/40 hover:bg-slate-900 flex items-center justify-center shadow-2xl backdrop-blur-md transition-all active:scale-95">
+                        <i class="fa fa-location-crosshairs text-base"></i>
+                    </button>
+                    <button id="btnRecenter" title="Ajustar vista a todas las agencias" aria-label="Recentrar"
+                        class="w-11 h-11 rounded-xl bg-slate-900/95 border border-slate-800 text-brand-400 hover:text-brand-300 hover:bg-slate-900 flex items-center justify-center shadow-2xl backdrop-blur-md transition-all active:scale-95">
+                        <i class="fa fa-crosshairs text-base"></i>
+                    </button>
+                </div>
+
+                <!-- BADGE DE PRECISIÓN GPS -->
+                <div id="gpsAccuracyBadge"
+                    class="hidden absolute top-3 left-3 z-[900] px-2.5 py-1.5 rounded-lg bg-slate-900/95 backdrop-blur-md border border-slate-800 text-slate-200 text-[11px] font-bold shadow-xl flex items-center gap-1.5">
+                    <i class="fa fa-satellite-dish text-emerald-400 text-xs"></i>
+                    <span id="gpsAccuracyText">±— m</span>
+                </div>
             </div>
         </div>
     </div>
@@ -4759,6 +5105,10 @@ initSidebar("sidebar-container");
         const closeListBtn = document.getElementById("closeListBtn");
         const btnRecenter = document.getElementById("btnRecenter");
 
+        const btnGpsToggle = document.getElementById("btnGpsToggle");
+        const gpsAccuracyBadge = document.getElementById("gpsAccuracyBadge");
+        const gpsAccuracyText = document.getElementById("gpsAccuracyText");
+
         // Modal
         const editAgencyModal = document.getElementById("editAgencyModal");
         const editAgencyForm = document.getElementById("editAgencyForm");
@@ -4784,6 +5134,16 @@ initSidebar("sidebar-container");
         let zoneColorMap = {};
         let isAdmin = false;
         let mapInitialized = false;
+
+        // Centro por defecto: San Juan de la Maguana
+        const SAN_JUAN_CENTER = [18.8056, -71.2303];
+        const SAN_JUAN_ZOOM = 12;
+
+        // Estado del GPS
+        let gpsWatchId = null;
+        let userLocationMarker = null;
+        let userAccuracyCircle = null;
+        let gpsActive = false;
 
         const ZONE_COLORS = [
             '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6',
@@ -4886,7 +5246,7 @@ initSidebar("sidebar-container");
             map = L.map('map', {
                 zoomControl: true,
                 attributionControl: false
-            }).setView([18.7357, -70.1627], 8);
+            }).setView(SAN_JUAN_CENTER, SAN_JUAN_ZOOM);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19
@@ -4898,12 +5258,19 @@ initSidebar("sidebar-container");
 
             markersGroup = L.layerGroup().addTo(map);
 
+            // Botón recentrar: mostrar todas las agencias activas
             btnRecenter.addEventListener("click", () => {
                 const valid = allAgencies.filter(a => isValidCoord(a.lat, a.lng));
-                if (valid.length === 0) return;
+                if (valid.length === 0) {
+                    map.setView(SAN_JUAN_CENTER, SAN_JUAN_ZOOM);
+                    return;
+                }
                 const bounds = valid.map(a => [Number(a.lat), Number(a.lng)]);
-                map.fitBounds(bounds, { padding: [50, 50] });
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
             });
+
+            // Botón GPS
+            btnGpsToggle.addEventListener("click", toggleGpsTracking);
         }
 
         // ────────────────────────────────────────────────
@@ -4989,20 +5356,24 @@ initSidebar("sidebar-container");
             markersGroup.clearLayers();
             agencyListContainer.innerHTML = "";
 
-            const validAgencies = agencies.filter(a => isValidCoord(a.lat, a.lng));
-            agencyCount.innerText = validAgencies.length;
-
-            if (validAgencies.length === 0) {
+            // Sin resultados
+            if (agencies.length === 0) {
+                agencyCount.innerText = "0";
                 agencyListContainer.innerHTML = `
                     <div class="text-center py-8 text-slate-500 text-xs">
                         <i class="fa fa-map-pin-slash text-2xl mb-2 block text-slate-700"></i>
-                        No hay agencias con coordenadas válidas.
+                        No hay agencias que coincidan.
                     </div>`;
+                map.setView(SAN_JUAN_CENTER, SAN_JUAN_ZOOM);
                 return;
             }
 
+            agencyCount.innerText = agencies.length;
+
+            const validAgencies = agencies.filter(a => isValidCoord(a.lat, a.lng));
             const bounds = [];
 
+            // ── MARCADORES (solo agencias con coordenadas válidas) ──
             validAgencies.forEach(agency => {
                 const lat = Number(agency.lat);
                 const lng = Number(agency.lng);
@@ -5010,7 +5381,6 @@ initSidebar("sidebar-container");
 
                 const color = zoneColorMap[agency.zona] || '#6366f1';
 
-                // ── Marcador ──
                 const marker = L.circleMarker([lat, lng], {
                     radius: 8,
                     fillColor: color,
@@ -5020,7 +5390,7 @@ initSidebar("sidebar-container");
                     fillOpacity: 0.95
                 });
 
-                // ── Popup construido con DOM (safe por defecto) ──
+                // ── Popup ──
                 const popup = document.createElement("div");
                 popup.className = "space-y-2 text-xs min-w-[200px]";
 
@@ -5065,16 +5435,12 @@ initSidebar("sidebar-container");
 
                 popup.appendChild(badges);
 
-                // Botón de navegación Waze / Maps
-const btnNavegar = document.createElement("button");
-btnNavegar.className = "w-full mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-2 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors";
-btnNavegar.innerHTML = `<i class="fa fa-location-arrow"></i> Navegar a Agencia`;
-btnNavegar.addEventListener("click", () => {
-    abrirNavegador(lat, lng);
-});
-popup.appendChild(btnNavegar);
+                const btnNavegar = document.createElement("button");
+                btnNavegar.className = "w-full mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-2 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors";
+                btnNavegar.innerHTML = `<i class="fa fa-location-arrow"></i> Navegar a Agencia`;
+                btnNavegar.addEventListener("click", () => abrirNavegador(lat, lng));
+                popup.appendChild(btnNavegar);
 
-                // Botón de editar (solo admin)
                 if (isAdmin) {
                     const btnEdit = document.createElement("button");
                     btnEdit.className = "w-full mt-2 bg-brand-600 hover:bg-brand-500 text-white font-bold py-1.5 px-2 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors";
@@ -5088,10 +5454,19 @@ popup.appendChild(btnNavegar);
 
                 marker.bindPopup(popup);
                 markersGroup.addLayer(marker);
+            });
 
-                // ── Tarjeta lateral ──
+            // ── LISTA LATERAL (TODAS las agencias, tengan o no coords) ──
+            agencies.forEach(agency => {
+                const hasCoords = isValidCoord(agency.lat, agency.lng);
+                const color = zoneColorMap[agency.zona] || '#6366f1';
+
                 const card = document.createElement("div");
-                card.className = "p-3 bg-slate-950/60 border border-slate-800 hover:border-brand-500/50 rounded-xl cursor-pointer transition-all space-y-1";
+                card.className = `p-3 bg-slate-950/60 border rounded-xl transition-all space-y-1 ${
+                    hasCoords
+                        ? "border-slate-800 hover:border-brand-500/50 cursor-pointer"
+                        : "border-slate-800/60 opacity-80"
+                }`;
 
                 const cardHeader = document.createElement("div");
                 cardHeader.className = "flex justify-between items-center gap-2";
@@ -5126,21 +5501,142 @@ popup.appendChild(btnNavegar);
                 addrLine.textContent = agency.direccion || 'Sin dirección';
                 card.appendChild(addrLine);
 
-                card.addEventListener("click", () => {
-                    map.flyTo([lat, lng], 16, { duration: 1.2 });
-                    // Cerrar panel en mobile
-                    agencyListPanel.classList.remove("open");
-                });
+                // Badge si no tiene coords
+                if (!hasCoords) {
+                    const noCoordsBadge = document.createElement("span");
+                    noCoordsBadge.className = "inline-block mt-1 text-[9px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded";
+                    noCoordsBadge.textContent = "Sin coordenadas";
+                    card.appendChild(noCoordsBadge);
+                }
+
+                // Solo las que tienen coords pueden centrar el mapa
+                if (hasCoords) {
+                    card.addEventListener("click", () => {
+                        map.flyTo([Number(agency.lat), Number(agency.lng)], 16, { duration: 1.2 });
+                        agencyListPanel.classList.remove("open");
+                    });
+                }
 
                 agencyListContainer.appendChild(card);
             });
 
-            // Ajustar vista
-            if (bounds.length > 0) {
-                map.fitBounds(bounds, { padding: [50, 50] });
+            // ── Ajuste de vista ──
+            // NO se hace fitBounds automático para respetar San Juan como centro.
+            // El usuario puede recentrar con el botón.
+            // (Si quieres que se auto-ajuste al cargar, descomenta las 2 líneas siguientes)
+            // if (bounds.length > 0) map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+        }
+
+                // ════════════════════════════════════════════════════════
+        // GPS — UBICACIÓN DEL USUARIO
+        // ════════════════════════════════════════════════════════
+        function toggleGpsTracking() {
+            if (gpsActive) {
+                stopGpsTracking();
+            } else {
+                startGpsTracking();
             }
         }
 
+        function startGpsTracking() {
+            if (!navigator.geolocation) {
+                showToast("Tu navegador no soporta geolocalización.", "error");
+                return;
+            }
+
+            gpsActive = true;
+            btnGpsToggle.classList.add("text-emerald-400", "border-emerald-500/40");
+            btnGpsToggle.title = "Detener seguimiento GPS";
+            gpsAccuracyBadge.classList.remove("hidden");
+            gpsAccuracyText.textContent = "Localizando...";
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const accuracy = pos.coords.accuracy;
+
+                    // Marcador del usuario (primera vez: crear y centrar)
+                    if (userLocationMarker) {
+                        userLocationMarker.setLatLng([lat, lng]);
+                    } else {
+                        const userIcon = L.divIcon({
+                            className: "",
+                            html: `<div class="gps-user-marker"></div>`,
+                            iconSize: [20, 20],
+                            iconAnchor: [10, 10]
+                        });
+                        userLocationMarker = L.marker([lat, lng], {
+                            icon: userIcon,
+                            zIndexOffset: 1000,
+                            interactive: false
+                        }).addTo(map);
+                        // Auto-centrar en la primera lectura
+                        map.flyTo([lat, lng], 16, { duration: 1.2 });
+                    }
+
+                    // Círculo de precisión
+                    if (userAccuracyCircle) {
+                        userAccuracyCircle.setLatLng([lat, lng]).setRadius(accuracy);
+                    } else {
+                        userAccuracyCircle = L.circle([lat, lng], {
+                            radius: accuracy,
+                            color: "#3b82f6",
+                            fillColor: "#3b82f6",
+                            fillOpacity: 0.15,
+                            weight: 1,
+                            interactive: false
+                        }).addTo(map);
+                    }
+
+                    // Badge de precisión (color según calidad)
+                    gpsAccuracyText.textContent = `±${Math.round(accuracy)} m`;
+                    const base = "absolute top-3 left-3 z-[900] px-2.5 py-1.5 rounded-lg bg-slate-900/95 backdrop-blur-md border text-slate-200 text-[11px] font-bold shadow-xl flex items-center gap-1.5";
+                    if (accuracy <= 20) {
+                        gpsAccuracyBadge.className = `${base} border-emerald-500/40`;
+                    } else if (accuracy <= 50) {
+                        gpsAccuracyBadge.className = `${base} border-amber-500/40`;
+                    } else {
+                        gpsAccuracyBadge.className = `${base} border-rose-500/40`;
+                    }
+                },
+                (err) => {
+                    let msg = "No se pudo obtener tu ubicación.";
+                    if (err.code === 1) msg = "Permiso de ubicación denegado.";
+                    if (err.code === 2) msg = "Ubicación no disponible.";
+                    if (err.code === 3) msg = "Tiempo de espera agotado.";
+                    showToast(msg, "error");
+                    stopGpsTracking();
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+            );
+        }
+
+        function stopGpsTracking() {
+            if (gpsWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+            }
+            if (userLocationMarker) {
+                map.removeLayer(userLocationMarker);
+                userLocationMarker = null;
+            }
+            if (userAccuracyCircle) {
+                map.removeLayer(userAccuracyCircle);
+                userAccuracyCircle = null;
+            }
+            gpsActive = false;
+            btnGpsToggle.classList.remove("text-emerald-400", "border-emerald-500/40");
+            btnGpsToggle.title = "Mostrar mi ubicación";
+            gpsAccuracyBadge.classList.add("hidden");
+        }
+
+        // Limpieza al cerrar la página
+        window.addEventListener("pagehide", () => {
+            if (gpsWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+            }
+        });
         // ────────────────────────────────────────────────
         // MODAL EDITAR
         // ────────────────────────────────────────────────
@@ -6026,18 +6522,18 @@ ARCHIVO: reportes.html
 ARCHIVO: rutas.html
 ================================================================================
 
-
 <!DOCTYPE html>
 <html lang="es" class="h-full bg-slate-950">
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#020617" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Optimizador de Rutas | GesagPro</title>
-<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -6060,10 +6556,12 @@ ARCHIVO: rutas.html
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <style>
-        html, body {
+        html,
+        body {
             height: 100%;
             overflow: hidden;
             overscroll-behavior: none;
@@ -6077,17 +6575,36 @@ ARCHIVO: rutas.html
         }
 
         @media (max-width: 767px) {
-            input, select, textarea, button {
+
+            input,
+            select,
+            textarea,
+            button {
                 font-size: 16px !important;
             }
         }
 
-        .custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
 
-        .safe-top    { padding-top:    env(safe-area-inset-top, 0); }
-        .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0); }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
+
+        .safe-top {
+            padding-top: env(safe-area-inset-top, 0);
+        }
+
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
 
         #map {
             position: absolute;
@@ -6098,15 +6615,25 @@ ARCHIVO: rutas.html
         .leaflet-tile-pane {
             filter: brightness(0.65) invert(1) contrast(1.15) hue-rotate(200deg) saturate(0.9);
         }
-        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+
+        .leaflet-popup-content-wrapper,
+        .leaflet-popup-tip {
             background-color: #0f172a !important;
             color: #f8fafc !important;
             border: 1px solid #334155;
             border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
         }
-        .leaflet-popup-content { margin: 12px 14px; }
-        .leaflet-popup-close-button { color: #94a3b8 !important; font-size: 22px !important; }
+
+        .leaflet-popup-content {
+            margin: 12px 14px;
+        }
+
+        .leaflet-popup-close-button {
+            color: #94a3b8 !important;
+            font-size: 22px !important;
+        }
+
         .leaflet-control-zoom a {
             background-color: #0f172a !important;
             color: #cbd5e1 !important;
@@ -6123,6 +6650,7 @@ ARCHIVO: rutas.html
                 left: auto !important;
                 right: 10px !important;
             }
+
             .leaflet-control-attribution {
                 font-size: 9px !important;
                 padding: 1px 4px !important;
@@ -6141,8 +6669,9 @@ ARCHIVO: rutas.html
             font-weight: 800;
             font-size: 13px;
             border: 3px solid white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
         }
+
         .stop-marker.start {
             background: #10b981;
             width: 38px;
@@ -6159,7 +6688,7 @@ ARCHIVO: rutas.html
             background: #0f172a;
             border-top-left-radius: 20px;
             border-top-right-radius: 20px;
-            box-shadow: 0 -10px 40px rgba(0,0,0,0.6);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
             transform: translateY(0);
             transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
             display: flex;
@@ -6169,9 +6698,17 @@ ARCHIVO: rutas.html
             padding-bottom: env(safe-area-inset-bottom, 0);
         }
 
-        #bottomSheet[data-state="peek"]     { transform: translateY(calc(92dvh - 120px)); }
-        #bottomSheet[data-state="half"]     { transform: translateY(calc(92dvh - 50dvh)); }
-        #bottomSheet[data-state="expanded"] { transform: translateY(0); }
+        #bottomSheet[data-state="peek"] {
+            transform: translateY(calc(92dvh - 120px));
+        }
+
+        #bottomSheet[data-state="half"] {
+            transform: translateY(calc(92dvh - 50dvh));
+        }
+
+        #bottomSheet[data-state="expanded"] {
+            transform: translateY(0);
+        }
 
         .drag-handle {
             padding: 8px 0 4px;
@@ -6182,6 +6719,7 @@ ARCHIVO: rutas.html
             user-select: none;
             flex-shrink: 0;
         }
+
         .drag-handle::after {
             content: '';
             width: 40px;
@@ -6190,7 +6728,10 @@ ARCHIVO: rutas.html
             border-radius: 3px;
             transition: background 0.2s;
         }
-        .drag-handle:active::after { background: #6366f1; }
+
+        .drag-handle:active::after {
+            background: #6366f1;
+        }
 
         @media (min-width: 768px) {
             #bottomSheet {
@@ -6204,7 +6745,10 @@ ARCHIVO: rutas.html
                 border-right: 1px solid #1e293b;
                 box-shadow: none;
             }
-            .drag-handle { display: none; }
+
+            .drag-handle {
+                display: none;
+            }
         }
 
         #topBar {
@@ -6217,10 +6761,15 @@ ARCHIVO: rutas.html
             padding-top: calc(8px + env(safe-area-inset-top, 0));
             pointer-events: none;
         }
-        #topBar > * { pointer-events: auto; }
+
+        #topBar>* {
+            pointer-events: auto;
+        }
 
         @media (min-width: 768px) {
-            #topBar { display: none; }
+            #topBar {
+                display: none;
+            }
         }
 
         .glass-btn {
@@ -6228,7 +6777,7 @@ ARCHIVO: rutas.html
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(51, 65, 85, 0.6);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
             min-width: 44px;
             min-height: 44px;
             display: flex;
@@ -6236,7 +6785,10 @@ ARCHIVO: rutas.html
             justify-content: center;
             transition: transform 0.1s;
         }
-        .glass-btn:active { transform: scale(0.94); }
+
+        .glass-btn:active {
+            transform: scale(0.94);
+        }
 
         #fabCalculate {
             position: fixed;
@@ -6247,8 +6799,14 @@ ARCHIVO: rutas.html
             min-width: 60px;
             min-height: 60px;
         }
-        #fabCalculate:active { transform: scale(0.94); }
-        #fabCalculate:disabled { opacity: 0.4; }
+
+        #fabCalculate:active {
+            transform: scale(0.94);
+        }
+
+        #fabCalculate:disabled {
+            opacity: 0.4;
+        }
 
         body[data-sheet="half"] #fabCalculate,
         body[data-sheet="expanded"] #fabCalculate {
@@ -6258,7 +6816,9 @@ ARCHIVO: rutas.html
         }
 
         @media (min-width: 768px) {
-            #fabCalculate { display: none !important; }
+            #fabCalculate {
+                display: none !important;
+            }
         }
 
         .sheet-tab {
@@ -6281,8 +6841,15 @@ ARCHIVO: rutas.html
             background: transparent;
             cursor: pointer;
         }
-        .sheet-tab i { font-size: 16px; }
-        .sheet-tab.active { color: #a5b4fc; }
+
+        .sheet-tab i {
+            font-size: 16px;
+        }
+
+        .sheet-tab.active {
+            color: #a5b4fc;
+        }
+
         .sheet-tab.active::after {
             content: '';
             position: absolute;
@@ -6293,10 +6860,18 @@ ARCHIVO: rutas.html
             background: #6366f1;
             border-radius: 2px 2px 0 0;
         }
-        .sheet-tab:active { background: rgba(99, 102, 241, 0.08); }
 
-        .sheet-panel { display: none; }
-        .sheet-panel.active { display: block; }
+        .sheet-tab:active {
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .sheet-panel {
+            display: none;
+        }
+
+        .sheet-panel.active {
+            display: block;
+        }
 
         .agency-row {
             display: flex;
@@ -6312,7 +6887,11 @@ ARCHIVO: rutas.html
             cursor: pointer;
             user-select: none;
         }
-        .agency-row:active { background: rgba(99, 102, 241, 0.12); }
+
+        .agency-row:active {
+            background: rgba(99, 102, 241, 0.12);
+        }
+
         .agency-row.selected {
             background: rgba(99, 102, 241, 0.15);
             border-color: rgba(99, 102, 241, 0.4);
@@ -6325,6 +6904,7 @@ ARCHIVO: rutas.html
             max-height: 100dvh;
             border-radius: 0;
         }
+
         @media (min-width: 640px) {
             .modal-card {
                 max-width: 640px;
@@ -6348,8 +6928,13 @@ ARCHIVO: rutas.html
             gap: 16px;
         }
 
-        .swal2-container { z-index: 99999 !important; }
-        .swal2-popup { font-family: 'Plus Jakarta Sans', sans-serif !important; }
+        .swal2-container {
+            z-index: 99999 !important;
+        }
+
+        .swal2-popup {
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
 
         @media (min-width: 768px) {
             body {
@@ -6360,6 +6945,7 @@ ARCHIVO: rutas.html
                 height: 100vh;
                 overflow: hidden;
             }
+
             #sidebar {
                 position: relative !important;
                 transform: translateX(0) !important;
@@ -6369,7 +6955,13 @@ ARCHIVO: rutas.html
                 width: auto;
                 z-index: 10;
             }
-            #menuBackdrop, #btnOpenMenu, #btnCloseMenu { display: none !important; }
+
+            #menuBackdrop,
+            #btnOpenMenu,
+            #btnCloseMenu {
+                display: none !important;
+            }
+
             #bottomSheet {
                 position: relative !important;
                 transform: none !important;
@@ -6385,7 +6977,11 @@ ARCHIVO: rutas.html
                 z-index: 10;
                 overflow: hidden;
             }
-            .drag-handle { display: none !important; }
+
+            .drag-handle {
+                display: none !important;
+            }
+
             #map {
                 position: relative !important;
                 inset: auto !important;
@@ -6395,9 +6991,23 @@ ARCHIVO: rutas.html
                 width: 100%;
                 z-index: 1;
             }
-            #topBar, #fabCalculate { display: none !important; }
-            .leaflet-top.leaflet-left { top: 10px !important; left: auto !important; right: 10px !important; }
-            .safe-top, .safe-bottom { padding-top: 0; padding-bottom: 0; }
+
+            #topBar,
+            #fabCalculate {
+                display: none !important;
+            }
+
+            .leaflet-top.leaflet-left {
+                top: 10px !important;
+                left: auto !important;
+                right: 10px !important;
+            }
+
+            .safe-top,
+            .safe-bottom {
+                padding-top: 0;
+                padding-bottom: 0;
+            }
         }
 
         .stop-row {
@@ -6411,22 +7021,36 @@ ARCHIVO: rutas.html
             transition: all 0.2s;
             touch-action: manipulation;
         }
-        .stop-row.pending { border-left: 3px solid #475569; }
+
+        .stop-row.pending {
+            border-left: 3px solid #475569;
+        }
+
         .stop-row.current {
             border-left: 3px solid #6366f1;
             background: rgba(99, 102, 241, 0.08);
             box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3);
             animation: pulse-border 2s ease-in-out infinite;
         }
+
         @keyframes pulse-border {
-            0%, 100% { box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3); }
-            50% { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            }
         }
+
         .stop-row.visited {
             border-left: 3px solid #10b981;
             background: rgba(16, 185, 129, 0.06);
             opacity: 0.65;
         }
+
         .stop-row.visited .stop-name {
             text-decoration: line-through;
             text-decoration-thickness: 2px;
@@ -6446,11 +7070,28 @@ ARCHIVO: rutas.html
             cursor: pointer;
             font-size: 18px;
         }
-        .check-btn:active { transform: scale(0.9); }
 
-        .stop-row.pending .check-btn { border-color: #334155; background: #0f172a; color: #64748b; }
-        .stop-row.current .check-btn { border-color: #6366f1; background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
-        .stop-row.visited .check-btn { border-color: #10b981; background: #10b981; color: white; }
+        .check-btn:active {
+            transform: scale(0.9);
+        }
+
+        .stop-row.pending .check-btn {
+            border-color: #334155;
+            background: #0f172a;
+            color: #64748b;
+        }
+
+        .stop-row.current .check-btn {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+        }
+
+        .stop-row.visited .check-btn {
+            border-color: #10b981;
+            background: #10b981;
+            color: white;
+        }
 
         #progressCard {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
@@ -6459,16 +7100,19 @@ ARCHIVO: rutas.html
             padding: 14px;
             transition: all 0.3s;
         }
+
         #progressCard.completed {
             background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
             border-color: rgba(16, 185, 129, 0.35);
         }
+
         #progressFill {
             height: 6px;
             background: linear-gradient(90deg, #6366f1, #8b5cf6);
             border-radius: 999px;
             transition: width 0.4s cubic-bezier(0.32, 0.72, 0, 1);
         }
+
         #progressCard.completed #progressFill {
             background: linear-gradient(90deg, #10b981, #34d399);
         }
@@ -6477,7 +7121,8 @@ ARCHIVO: rutas.html
 
 <body class="bg-slate-950 text-slate-100 antialiased" data-sheet="peek">
 
-    <div id="bootOverlay" style="display: flex;" class="fixed inset-0 bg-slate-950 z-[9999] flex-col items-center justify-center space-y-3">
+    <div id="bootOverlay" style="display: flex;"
+        class="fixed inset-0 bg-slate-950 z-[9999] flex-col items-center justify-center space-y-3">
         <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Cargando rutas...</p>
     </div>
@@ -6526,7 +7171,8 @@ ARCHIVO: rutas.html
             <button class="sheet-tab" data-tab="agencies">
                 <i class="fa fa-store"></i>
                 <span>Agencias</span>
-                <span id="tabAgencyCount" class="absolute top-2 right-4 bg-brand-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] hidden">0</span>
+                <span id="tabAgencyCount"
+                    class="absolute top-2 right-4 bg-brand-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] hidden">0</span>
             </button>
             <button class="sheet-tab" data-tab="route">
                 <i class="fa fa-route"></i>
@@ -6561,25 +7207,30 @@ ARCHIVO: rutas.html
                         <div class="w-full border-t border-slate-800"></div>
                     </div>
                     <div class="relative flex justify-center">
-                        <span class="bg-slate-900 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">o</span>
+                        <span
+                            class="bg-slate-900 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">o</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <button data-start-mode="manual" class="start-mode-btn py-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-2">
+                    <button data-start-mode="manual"
+                        class="start-mode-btn py-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-2">
                         <i class="fa fa-keyboard"></i>
                         <span>Manual</span>
                     </button>
-                    <button data-start-mode="agency" class="start-mode-btn py-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-2">
+                    <button data-start-mode="agency"
+                        class="start-mode-btn py-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-2">
                         <i class="fa fa-store"></i>
                         <span>Agencia</span>
                     </button>
                 </div>
 
                 <div id="manualStartPanel" class="hidden space-y-3">
-                    <input type="number" step="any" id="startLat" inputmode="decimal" placeholder="Latitud (ej: 18.4861)"
+                    <input type="number" step="any" id="startLat" inputmode="decimal"
+                        placeholder="Latitud (ej: 18.4861)"
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 font-mono">
-                    <input type="number" step="any" id="startLng" inputmode="decimal" placeholder="Longitud (ej: -69.9312)"
+                    <input type="number" step="any" id="startLng" inputmode="decimal"
+                        placeholder="Longitud (ej: -69.9312)"
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 font-mono">
                     <button id="btnSetManualStart"
                         class="w-full py-3 bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white text-sm font-bold rounded-xl transition-all">
@@ -6588,25 +7239,32 @@ ARCHIVO: rutas.html
                 </div>
 
                 <div id="agencyStartPanel" class="hidden">
-                    <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800 rounded-xl p-4 text-center">
+                    <div
+                        class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800 rounded-xl p-4 text-center">
                         <i class="fa fa-info-circle text-brand-400 mb-2 block text-lg"></i>
-                        Ve a la pestaña <b class="text-brand-400">Agencias</b>, busca una y toca el ícono <i class="fa fa-flag-checkered text-emerald-400"></i> para marcarla como punto de partida.
+                        Ve a la pestaña <b class="text-brand-400">Agencias</b>, busca una y toca el ícono <i
+                            class="fa fa-flag-checkered text-emerald-400"></i> para marcarla como punto de partida.
                     </div>
-                    <button id="btnGoToAgencies" class="w-full mt-3 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition-all">
+                    <button id="btnGoToAgencies"
+                        class="w-full mt-3 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition-all">
                         <i class="fa fa-arrow-right mr-2"></i>Ir a Agencias
                     </button>
                 </div>
 
-                <div id="startPointStatus" class="hidden bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4 flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <div id="startPointStatus"
+                    class="hidden bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4 flex items-start gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                         <i class="fa fa-flag-checkered"></i>
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Punto de partida</p>
-                        <p class="text-sm font-semibold text-slate-100 truncate mt-0.5" id="startPointLabel">Sin definir</p>
+                        <p class="text-sm font-semibold text-slate-100 truncate mt-0.5" id="startPointLabel">Sin definir
+                        </p>
                         <p class="text-[11px] text-slate-500 font-mono truncate" id="startPointCoords">—</p>
                     </div>
-                    <button id="btnClearStart" class="text-slate-500 hover:text-rose-400 p-2 -m-2" aria-label="Eliminar punto de partida">
+                    <button id="btnClearStart" class="text-slate-500 hover:text-rose-400 p-2 -m-2"
+                        aria-label="Eliminar punto de partida">
                         <i class="fa fa-xmark text-lg"></i>
                     </button>
                 </div>
@@ -6618,17 +7276,21 @@ ARCHIVO: rutas.html
                     </h4>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Modo de transporte</label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Modo de
+                            transporte</label>
                         <div class="grid grid-cols-3 gap-2">
-                            <button data-profile="driving" class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
+                            <button data-profile="driving"
+                                class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
                                 <i class="fa fa-car text-lg"></i>
                                 <span class="text-[10px] font-bold">Auto</span>
                             </button>
-                            <button data-profile="cycling" class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
+                            <button data-profile="cycling"
+                                class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
                                 <i class="fa fa-bicycle text-lg"></i>
                                 <span class="text-[10px] font-bold">Bici</span>
                             </button>
-                            <button data-profile="walking" class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
+                            <button data-profile="walking"
+                                class="profile-btn py-3 rounded-xl border transition-all flex flex-col items-center gap-1">
                                 <i class="fa fa-person-walking text-lg"></i>
                                 <span class="text-[10px] font-bold">A pie</span>
                             </button>
@@ -6637,7 +7299,8 @@ ARCHIVO: rutas.html
                     </div>
 
                     <label class="flex items-center gap-3 cursor-pointer select-none py-2">
-                        <input type="checkbox" id="roundTripCheck" class="w-5 h-5 rounded bg-slate-950 border border-slate-700 text-emerald-500 focus:ring-0 focus:ring-offset-0">
+                        <input type="checkbox" id="roundTripCheck"
+                            class="w-5 h-5 rounded bg-slate-950 border border-slate-700 text-emerald-500 focus:ring-0 focus:ring-offset-0">
                         <span class="text-sm text-slate-300">Regresar al punto de partida</span>
                     </label>
                 </div>
@@ -6647,17 +7310,21 @@ ARCHIVO: rutas.html
             <div class="sheet-panel p-4 space-y-3" data-panel="agencies">
 
                 <div class="relative">
-                    <i class="fa fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"></i>
+                    <i
+                        class="fa fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"></i>
                     <input type="text" id="agencySearch" placeholder="Buscar por ID, dirección o zona..."
                         autocomplete="off" spellcheck="false"
                         class="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
-                    <button id="btnClearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-2" aria-label="Limpiar">
+                    <button id="btnClearSearch"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-2"
+                        aria-label="Limpiar">
                         <i class="fa fa-xmark"></i>
                     </button>
                 </div>
 
                 <div class="flex gap-2">
-                    <select id="zoneFilterList" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                    <select id="zoneFilterList"
+                        class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
                         <option value="ALL">Todas las zonas</option>
                     </select>
                 </div>
@@ -6675,7 +7342,8 @@ ARCHIVO: rutas.html
                     </button>
                 </div>
 
-                <div class="flex items-center justify-between bg-brand-600/10 border border-brand-500/20 rounded-2xl px-4 py-3">
+                <div
+                    class="flex items-center justify-between bg-brand-600/10 border border-brand-500/20 rounded-2xl px-4 py-3">
                     <span class="text-xs font-bold text-brand-400 uppercase tracking-wider">
                         <i class="fa fa-check-circle mr-2"></i>Seleccionadas
                     </span>
@@ -6700,7 +7368,8 @@ ARCHIVO: rutas.html
                     <h3 class="text-sm font-bold text-slate-300 mb-1">Sin ruta calculada</h3>
                     <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
                         Selecciona un punto de partida y al menos 2 agencias. Toca el botón
-                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-600 text-white text-[10px] font-bold mx-1 align-middle">
+                        <span
+                            class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-600 text-white text-[10px] font-bold mx-1 align-middle">
                             <i class="fa fa-route"></i>
                         </span>
                         para optimizar.
@@ -6754,7 +7423,8 @@ ARCHIVO: rutas.html
                     </div>
 
                     <div>
-                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <h4
+                            class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
                             <i class="fa fa-list-ol text-brand-400"></i>
                             Orden de paradas
                         </h4>
@@ -6786,21 +7456,27 @@ ARCHIVO: rutas.html
                             </div>
                         </div>
 
-                        <div class="mb-4 rounded-2xl border border-sky-500/20 bg-sky-950/20 p-3 space-y-3" aria-live="polite">
+                        <div class="mb-4 rounded-2xl border border-sky-500/20 bg-sky-950/20 p-3 space-y-3"
+                            aria-live="polite">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-sky-200"><i class="fa fa-location-crosshairs mr-1"></i> GPS inteligente</span>
+                                <span class="text-xs font-bold text-sky-200"><i
+                                        class="fa fa-location-crosshairs mr-1"></i> GPS inteligente</span>
                                 <span id="smartGpsAccuracy" class="text-[11px] text-slate-400">Sin ubicación</span>
                             </div>
-                            <p id="smartGpsNext" class="text-xs text-slate-300">Activa el GPS para ver la distancia a la siguiente agencia.</p>
+                            <p id="smartGpsNext" class="text-xs text-slate-300">Activa el GPS para ver la distancia a la
+                                siguiente agencia.</p>
                             <div class="grid grid-cols-2 gap-2">
-                                <button id="btnSmartReroute" disabled class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold">
+                                <button id="btnSmartReroute" disabled
+                                    class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold">
                                     <i class="fa fa-arrows-rotate mr-1"></i> Reoptimizar pendientes
                                 </button>
-                                <button id="btnStopGps" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                                <button id="btnStopGps"
+                                    class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
                                     <i class="fa fa-location-dot mr-1"></i> Detener GPS
                                 </button>
                             </div>
-                            <p class="text-[10px] text-slate-500">Se solicitará confirmación al llegar. El rastreo funciona mientras la página permanezca abierta y el navegador permita GPS.</p>
+                            <p class="text-[10px] text-slate-500">Se solicitará confirmación al llegar. El rastreo
+                                funciona mientras la página permanezca abierta y el navegador permita GPS.</p>
                         </div>
 
                         <div id="routeStopsList" class="space-y-2"></div>
@@ -6820,7 +7496,8 @@ ARCHIVO: rutas.html
         </div>
     </div>
 
-    <div id="stopsModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-0 sm:p-4">
+    <div id="stopsModal"
+        class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-0 sm:p-4">
         <div class="modal-card bg-slate-900 border border-slate-800 flex flex-col shadow-2xl">
             <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center safe-top">
                 <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
@@ -6837,7 +7514,8 @@ ARCHIVO: rutas.html
         </div>
     </div>
 
-    <div id="saveRouteModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-0 sm:p-4">
+    <div id="saveRouteModal"
+        class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-0 sm:p-4">
         <div class="modal-card sm:!h-auto bg-slate-900 border border-slate-800 flex flex-col shadow-2xl">
             <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center safe-top">
                 <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
@@ -6851,13 +7529,15 @@ ARCHIVO: rutas.html
 
             <div class="p-6 space-y-4 overflow-y-auto">
                 <div>
-                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Nombre de la ruta</label>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Nombre de la
+                        ruta</label>
                     <input type="text" id="routeName" maxlength="80" placeholder="Ej: Ruta Norte Lunes"
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
                 </div>
 
                 <p class="text-xs text-slate-500 leading-relaxed">
-                    Se guardará el orden exacto de las paradas, el punto de partida y las métricas para consultarla después.
+                    Se guardará el orden exacto de las paradas, el punto de partida y las métricas para consultarla
+                    después.
                 </p>
             </div>
 
@@ -6913,77 +7593,75 @@ ARCHIVO: rutas.html
         const GPS_TRAIL_MAX_POINTS = 600;
         const DEFAULT_CENTER = [18.7357, -70.1627];
 
-        const bootOverlay      = document.getElementById("bootOverlay");
-        const userEmailSpan    = document.getElementById("userEmail");
-        const userRoleSpan     = document.getElementById("userRole");
-        const btnLogout        = document.getElementById("btnLogout");
+        const bootOverlay = document.getElementById("bootOverlay");
         const selectionCountBig = document.getElementById("selectionCountBig");
-        const tabAgencyCount   = document.getElementById("tabAgencyCount");
-        const fabCalculate     = document.getElementById("fabCalculate");
+
+        const tabAgencyCount = document.getElementById("tabAgencyCount");
+        const fabCalculate = document.getElementById("fabCalculate");
         const btnCalculateDesktop = document.getElementById("btnCalculateDesktop");
         const btnCalculateDesktopText = document.getElementById("btnCalculateDesktopText");
-        const fabIcon          = document.getElementById("fabIcon");
-        const fabLabel         = document.getElementById("fabLabel");
-        const topBarStatus     = document.getElementById("topBarStatus");
-        const btnRecenter      = document.getElementById("btnRecenter");
+        const fabIcon = document.getElementById("fabIcon");
+        const fabLabel = document.getElementById("fabLabel");
+        const topBarStatus = document.getElementById("topBarStatus");
+        const btnRecenter = document.getElementById("btnRecenter");
 
-        const bottomSheet      = document.getElementById("bottomSheet");
-        const dragHandle       = document.getElementById("dragHandle");
+        const bottomSheet = document.getElementById("bottomSheet");
+        const dragHandle = document.getElementById("dragHandle");
 
         const agencyListForRoute = document.getElementById("agencyListForRoute");
-        const agencySearch     = document.getElementById("agencySearch");
-        const btnClearSearch   = document.getElementById("btnClearSearch");
-        const zoneFilterList   = document.getElementById("zoneFilterList");
+        const agencySearch = document.getElementById("agencySearch");
+        const btnClearSearch = document.getElementById("btnClearSearch");
+        const zoneFilterList = document.getElementById("zoneFilterList");
         const btnSelectAllFiltered = document.getElementById("btnSelectAllFiltered");
-        const btnDeselectAll   = document.getElementById("btnDeselectAll");
+        const btnDeselectAll = document.getElementById("btnDeselectAll");
 
-        const roundTripCheck   = document.getElementById("roundTripCheck");
-        const profileInput     = document.getElementById("profileInput");
+        const roundTripCheck = document.getElementById("roundTripCheck");
+        const profileInput = document.getElementById("profileInput");
 
         const startPointStatus = document.getElementById("startPointStatus");
-        const startPointLabel  = document.getElementById("startPointLabel");
+        const startPointLabel = document.getElementById("startPointLabel");
         const startPointCoords = document.getElementById("startPointCoords");
-        const btnClearStart    = document.getElementById("btnClearStart");
+        const btnClearStart = document.getElementById("btnClearStart");
         const btnUseMyLocation = document.getElementById("btnUseMyLocation");
         const btnUseMyLocationText = document.getElementById("btnUseMyLocationText");
-        const geoStatus        = document.getElementById("geoStatus");
+        const geoStatus = document.getElementById("geoStatus");
         const manualStartPanel = document.getElementById("manualStartPanel");
         const agencyStartPanel = document.getElementById("agencyStartPanel");
         const btnSetManualStart = document.getElementById("btnSetManualStart");
-        const btnGoToAgencies  = document.getElementById("btnGoToAgencies");
+        const btnGoToAgencies = document.getElementById("btnGoToAgencies");
 
-        const calcOverlay      = document.getElementById("calcOverlay");
-        const calcStatusText   = document.getElementById("calcStatusText");
-        const calcStatusSub    = document.getElementById("calcStatusSub");
+        const calcOverlay = document.getElementById("calcOverlay");
+        const calcStatusText = document.getElementById("calcStatusText");
+        const calcStatusSub = document.getElementById("calcStatusSub");
 
-        const routeEmpty       = document.getElementById("routeEmpty");
-        const routeContent     = document.getElementById("routeContent");
-        const summaryDistance  = document.getElementById("summaryDistance");
-        const summaryDuration  = document.getElementById("summaryDuration");
-        const summaryStops     = document.getElementById("summaryStops");
-        const routeStopsList   = document.getElementById("routeStopsList");
-        const progressCard     = document.getElementById("progressCard");
-        const progressLabel    = document.getElementById("progressLabel");
-        const progressPct      = document.getElementById("progressPct");
-        const progressFill     = document.getElementById("progressFill");
-        const btnMarkNext      = document.getElementById("btnMarkNext");
+        const routeEmpty = document.getElementById("routeEmpty");
+        const routeContent = document.getElementById("routeContent");
+        const summaryDistance = document.getElementById("summaryDistance");
+        const summaryDuration = document.getElementById("summaryDuration");
+        const summaryStops = document.getElementById("summaryStops");
+        const routeStopsList = document.getElementById("routeStopsList");
+        const progressCard = document.getElementById("progressCard");
+        const progressLabel = document.getElementById("progressLabel");
+        const progressPct = document.getElementById("progressPct");
+        const progressFill = document.getElementById("progressFill");
+        const btnMarkNext = document.getElementById("btnMarkNext");
         const btnResetProgress = document.getElementById("btnResetProgress");
         const btnSmartReroute = document.getElementById("btnSmartReroute");
         const btnStopGps = document.getElementById("btnStopGps");
         const smartGpsAccuracy = document.getElementById("smartGpsAccuracy");
         const smartGpsNext = document.getElementById("smartGpsNext");
 
-        const btnOpenGoogleMaps   = document.getElementById("btnOpenGoogleMaps");
-        const btnShowDetails      = document.getElementById("btnShowDetails");
+        const btnOpenGoogleMaps = document.getElementById("btnOpenGoogleMaps");
+        const btnShowDetails = document.getElementById("btnShowDetails");
         const btnExportRouteExcel = document.getElementById("btnExportRouteExcel");
-        const btnSaveRoute        = document.getElementById("btnSaveRoute");
+        const btnSaveRoute = document.getElementById("btnSaveRoute");
 
-        const stopsModal       = document.getElementById("stopsModal");
-        const stopsModalBody   = document.getElementById("stopsModalBody");
+        const stopsModal = document.getElementById("stopsModal");
+        const stopsModalBody = document.getElementById("stopsModalBody");
         const btnCloseStopsModal = document.getElementById("btnCloseStopsModal");
 
-        const saveRouteModal   = document.getElementById("saveRouteModal");
-        const routeNameInput   = document.getElementById("routeName");
+        const saveRouteModal = document.getElementById("saveRouteModal");
+        const routeNameInput = document.getElementById("routeName");
         const btnCloseSaveModal = document.getElementById("btnCloseSaveModal");
         const btnCancelSaveRoute = document.getElementById("btnCancelSaveRoute");
         const btnConfirmSaveRoute = document.getElementById("btnConfirmSaveRoute");
@@ -7010,91 +7688,74 @@ ARCHIVO: rutas.html
         let promptedArrivalKey = null;
         let arrivalPromptOpen = false;
 
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.replace("login.html");
+                return;
+            }
 
-        btnLogout.addEventListener("click", async () => {
-            const res = await Swal.fire({
-                title: "¿Cerrar sesión?",
-                icon: "question",
-                showCancelButton: true,
-                confirmButtonText: "Sí, salir",
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: "#e11d48",
-                cancelButtonColor: "#475569"
-            });
-            if (!res.isConfirmed) return;
-            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-            await signOut(auth);
-            window.location.replace("login.html");
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userSnap.exists()) {
+                    await Swal.fire("Cuenta no registrada", "Contacta al administrador.", "error");
+                    await signOut(auth);
+                    window.location.replace("login.html");
+                    return;
+                }
+
+
+
+                const userData = userSnap.data();
+                if (userData.enabled === false) {
+                    await Swal.fire("Usuario inhabilitado", "Tu acceso ha sido revocado.", "warning");
+                    await signOut(auth);
+                    window.location.replace("login.html");
+                    return;
+                }
+
+                isAdmin = userData.role === "admin";   // ✅ Asigna a la variable del módulo
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
+
+
+                // 🔒 VALIDACIÓN DE ACCESO AL MÓDULO DE RUTAS
+                if (!isAdmin && !modulos.includes("rutas")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de optimización de rutas.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    window.location.replace("index.html");
+                    return;
+                }
+
+                if (!isAdmin) {
+                    document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
+                }
+
+                if (!mapInitialized) {
+                    initMap();
+                    mapInitialized = true;
+                }
+
+                if (!controlsInitialized) {
+                    setupBottomSheet();
+                    setupSheetTabs();
+                    setupProfileButtons();
+                    setupStartModeButtons();
+                    setupEventListeners();
+                    controlsInitialized = true;
+                }
+
+                await loadAgencies();
+                bootOverlay.style.display = "none";
+
+            } catch (err) {
+                console.error("[boot] ❌ ERROR:", err);
+                window.location.replace("login.html");
+            }
         });
 
-        onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-        window.location.replace("login.html");
-        return;
-    }
-
-    userEmailSpan.innerText = user.email;
-
-    try {
-        const userSnap = await getDoc(doc(db, "users", user.uid));
-        if (!userSnap.exists()) {
-            await Swal.fire("Cuenta no registrada", "Contacta al administrador.", "error");
-            await signOut(auth);
-            window.location.replace("login.html");
-            return;
-        }
-
-        const userData = userSnap.data();
-        if (userData.enabled === false) {
-            await Swal.fire("Usuario inhabilitado", "Tu acceso ha sido revocado.", "warning");
-            await signOut(auth);
-            window.location.replace("login.html");
-            return;
-        }
-
-        const isAdmin = userData.role === "admin";
-        const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
-        
-        // 🔒 VALIDACIÓN DE ACCESO AL MÓDULO DE RUTAS
-        if (!isAdmin && !modulos.includes("rutas")) {
-            await Swal.fire({
-                icon: "error",
-                title: "Acceso denegado",
-                text: "No tienes permiso para acceder al módulo de optimización de rutas.",
-                confirmButtonText: "Aceptar"
-            });
-            window.location.replace("index.html");
-            return;
-        }
-
-        userRoleSpan.innerText = isAdmin ? "Administrador" : "Visualizador";
-
-        if (!isAdmin) {
-            document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
-        }
-
-        if (!mapInitialized) {
-            initMap();
-            mapInitialized = true;
-        }
-
-        if (!controlsInitialized) {
-            setupBottomSheet();
-            setupSheetTabs();
-            setupProfileButtons();
-            setupStartModeButtons();
-            setupEventListeners();
-            controlsInitialized = true;
-        }
-
-        await loadAgencies();
-        bootOverlay.style.display = "none";
-
-    } catch (err) {
-        console.error("[boot] ❌ ERROR:", err);
-        window.location.replace("login.html");
-    }
-});
         function initMap() {
             map = L.map("map", {
                 zoomControl: true,
@@ -7179,8 +7840,8 @@ ARCHIVO: rutas.html
                 const halfY = h - window.innerHeight * 0.5;
 
                 const distances = [
-                    { state: "peek",     dist: Math.abs(currentTransform - peekY) },
-                    { state: "half",     dist: Math.abs(currentTransform - halfY) },
+                    { state: "peek", dist: Math.abs(currentTransform - peekY) },
+                    { state: "half", dist: Math.abs(currentTransform - halfY) },
                     { state: "expanded", dist: Math.abs(currentTransform - 0) }
                 ];
                 distances.sort((a, b) => a.dist - b.dist);
@@ -7486,7 +8147,7 @@ ARCHIVO: rutas.html
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
             );
         }
-        
+
         function updateLiveUserMarker(lat, lng, label) {
             const liveIcon = L.divIcon({
                 className: "",
@@ -7643,9 +8304,8 @@ ARCHIVO: rutas.html
             row.className = `agency-row${isSelected ? " selected" : ""}`;
 
             const cb = document.createElement("div");
-            cb.className = `w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
-                isSelected ? "bg-brand-600 border-brand-500" : "bg-slate-950 border-slate-700"
-            }`;
+            cb.className = `w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${isSelected ? "bg-brand-600 border-brand-500" : "bg-slate-950 border-slate-700"
+                }`;
             if (isSelected) cb.innerHTML = `<i class="fa fa-check text-white text-xs"></i>`;
             row.appendChild(cb);
 
@@ -7670,11 +8330,10 @@ ARCHIVO: rutas.html
             row.appendChild(content);
 
             const btnStart = document.createElement("button");
-            btnStart.className = `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all text-base ${
-                isStart
+            btnStart.className = `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all text-base ${isStart
                     ? "bg-emerald-500/20 text-emerald-400"
                     : "text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 active:bg-emerald-500/20"
-            }`;
+                }`;
             btnStart.title = isStart ? "Este es el punto de partida" : "Marcar como punto de partida";
             btnStart.innerHTML = `<i class="fa fa-flag-checkered"></i>`;
             btnStart.addEventListener("click", (e) => {
@@ -8128,7 +8787,7 @@ ARCHIVO: rutas.html
             const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
             progressLabel.textContent = `${done} de ${total} visitadas`;
-            progressPct.textContent =`${pct}%`;
+            progressPct.textContent = `${pct}%`;
             progressFill.style.width = `${pct}%`;
         }
 
@@ -8190,7 +8849,7 @@ ARCHIVO: rutas.html
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Ruta");
-            XLSX.writeFile(wb, `Ruta_${new Date().toISOString().slice(0,10)}.xlsx`);
+            XLSX.writeFile(wb, `Ruta_${new Date().toISOString().slice(0, 10)}.xlsx`);
         }
 
         function showSaveRouteModal() {
@@ -8257,10 +8916,8 @@ ARCHIVO: rutas.html
         }
     </script>
 </body>
+
 </html>
-
-
-
 
 
 ================================================================================
@@ -10317,40 +10974,63 @@ ARCHIVO: zonas.html
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
     </style>
 </head>
 
 <body class="h-full bg-slate-950 text-slate-100 flex overflow-hidden antialiased">
 
     <!-- OVERLAY INICIAL -->
-    <div id="securityOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
+    <div id="securityOverlay"
+        class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
         <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Verificando Permisos de Administrador...</p>
+        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Verificando Permisos de Administrador...
+        </p>
     </div>
 
     <div id="sidebar-container" class="h-full flex shrink-0"></div>
 
     <!-- ÁREA PRINCIPAL -->
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        <header class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
+        <header
+            class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
             <div class="flex items-center gap-3 min-w-0">
-                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0" aria-label="Abrir menú">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0"
+                    aria-label="Abrir menú">
                     <i class="fa fa-bars"></i>
                 </button>
                 <div class="min-w-0">
                     <h2 class="text-base font-bold text-slate-100 truncate">Administración Global de Zonas</h2>
-                    <p class="text-[11px] text-slate-400 truncate">Renombra zonas y actualiza automáticamente las agencias vinculadas.</p>
+                    <p class="text-[11px] text-slate-400 truncate">Renombra zonas y actualiza automáticamente las
+                        agencias vinculadas.</p>
                 </div>
             </div>
-            <a href="index.html" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 shrink-0">
+            <a href="index.html"
+                class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 shrink-0">
                 <i class="fa fa-arrow-left text-xs"></i>
                 <span class="hidden sm:inline">Volver</span>
             </a>
@@ -10361,21 +11041,25 @@ ARCHIVO: zonas.html
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
                 <!-- FORMULARIO NUEVA ZONA -->
-                <div class="lg:col-span-4 bg-slate-900/60 border border-slate-800/80 p-5 rounded-2xl h-fit space-y-4 shadow-xl">
+                <div
+                    class="lg:col-span-4 bg-slate-900/60 border border-slate-800/80 p-5 rounded-2xl h-fit space-y-4 shadow-xl">
                     <div>
                         <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                             <i class="fa fa-plus-circle text-brand-400"></i>
                             Crear Nueva Zona
                         </h3>
                         <p class="text-[11px] text-slate-500 mt-1">
-                            El nombre se guardará en MAYÚSCULAS. No se permiten <code class="bg-slate-800 px-1 rounded">/</code>, <code class="bg-slate-800 px-1 rounded">.</code> ni caracteres especiales.
+                            El nombre se guardará en MAYÚSCULAS. No se permiten <code
+                                class="bg-slate-800 px-1 rounded">/</code>, <code
+                                class="bg-slate-800 px-1 rounded">.</code> ni caracteres especiales.
                         </p>
                     </div>
 
                     <div>
-                        <label for="newZoneInput" class="block text-xs font-semibold text-slate-400 mb-1.5">Nombre de la Zona</label>
-                        <input type="text" id="newZoneInput" placeholder="Ej: SAN JUAN CENTRO"
-                            maxlength="80" autocomplete="off"
+                        <label for="newZoneInput" class="block text-xs font-semibold text-slate-400 mb-1.5">Nombre de la
+                            Zona</label>
+                        <input type="text" id="newZoneInput" placeholder="Ej: SAN JUAN CENTRO" maxlength="80"
+                            autocomplete="off"
                             class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl p-3 focus:outline-none focus:border-brand-500 uppercase font-bold tracking-wide">
                         <p id="newZoneHint" class="text-[10px] text-slate-500 mt-1.5"></p>
                     </div>
@@ -10388,7 +11072,8 @@ ARCHIVO: zonas.html
                 </div>
 
                 <!-- TABLA DE ZONAS -->
-                <div class="lg:col-span-8 bg-slate-900/60 border border-slate-800/80 p-5 rounded-2xl space-y-4 shadow-xl">
+                <div
+                    class="lg:col-span-8 bg-slate-900/60 border border-slate-800/80 p-5 rounded-2xl space-y-4 shadow-xl">
                     <div class="flex justify-between items-center gap-2 flex-wrap">
                         <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                             <i class="fa fa-layer-group text-emerald-400"></i>
@@ -10403,7 +11088,8 @@ ARCHIVO: zonas.html
 
                     <div class="overflow-x-auto border border-slate-800/80 rounded-xl bg-slate-950/50">
                         <table class="w-full text-left text-xs text-slate-300">
-                            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-800">
+                            <thead
+                                class="bg-slate-900/90 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-800">
                                 <tr>
                                     <th class="p-3">Nombre de la Zona</th>
                                     <th class="p-3 text-center">Agencias</th>
@@ -10420,11 +11106,14 @@ ARCHIVO: zonas.html
                         </table>
                     </div>
 
-                    <div class="flex items-start gap-2 text-[11px] text-slate-500 bg-slate-950/40 border border-slate-800/60 rounded-lg p-3">
+                    <div
+                        class="flex items-start gap-2 text-[11px] text-slate-500 bg-slate-950/40 border border-slate-800/60 rounded-lg p-3">
                         <i class="fa fa-info-circle text-brand-400 mt-0.5"></i>
                         <p>
-                            Al <b class="text-slate-300">renombrar</b> una zona, todas las agencias vinculadas se actualizan automáticamente en lotes de 500.
-                            Al <b class="text-slate-300">eliminar</b> una zona solo se borra del catálogo — las agencias conservan el texto como referencia histórica.
+                            Al <b class="text-slate-300">renombrar</b> una zona, todas las agencias vinculadas se
+                            actualizan automáticamente en lotes de 500.
+                            Al <b class="text-slate-300">eliminar</b> una zona solo se borra del catálogo — las agencias
+                            conservan el texto como referencia histórica.
                         </p>
                     </div>
                 </div>
@@ -10435,8 +11124,10 @@ ARCHIVO: zonas.html
     </div>
 
     <!-- MODAL EDITAR ZONA -->
-    <div id="editModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto custom-scroll">
+    <div id="editModal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
+        <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto custom-scroll">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                     <i class="fa fa-pen-to-square text-brand-400"></i>
@@ -10450,7 +11141,8 @@ ARCHIVO: zonas.html
             <div class="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3 flex items-start gap-2">
                 <i class="fa fa-triangle-exclamation text-amber-400 mt-0.5"></i>
                 <div class="text-[11px] text-slate-300">
-                    Se actualizarán <b id="agencyCountText" class="text-amber-400">0</b> agencias vinculadas a esta zona.
+                    Se actualizarán <b id="agencyCountText" class="text-amber-400">0</b> agencias vinculadas a esta
+                    zona.
                     <span id="mergeWarning" class="hidden block mt-1 text-rose-400 font-semibold">
                         ⚠️ La zona destino ya existe. Se fusionarán ambas.
                     </span>
@@ -10461,13 +11153,15 @@ ARCHIVO: zonas.html
 
             <div>
                 <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Zona actual</label>
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-400 uppercase">
+                <div
+                    class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-400 uppercase">
                     <span id="oldZoneDisplay">—</span>
                 </div>
             </div>
 
             <div>
-                <label for="editZoneInput" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Nuevo nombre</label>
+                <label for="editZoneInput" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Nuevo
+                    nombre</label>
                 <input type="text" id="editZoneInput" maxlength="80" autocomplete="off"
                     class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl p-3 focus:outline-none focus:border-brand-500 uppercase font-bold tracking-wide">
                 <p id="editZoneHint" class="text-[10px] text-slate-500 mt-1.5"></p>
@@ -10493,7 +11187,7 @@ ARCHIVO: zonas.html
     <!-- Lógica -->
     <script type="module">
         import { initSidebar } from "./js/sidebar.js";                    // 👈 AGREGAR
-        initSidebar("sidebar-container");   
+        initSidebar("sidebar-container");
         import { db, auth } from "./js/firebase/firebase.init.js";
 
         import {
@@ -10512,27 +11206,27 @@ ARCHIVO: zonas.html
         // ────────────────────────────────────────────────
         // DOM
         // ────────────────────────────────────────────────
-        const securityOverlay  = document.getElementById("securityOverlay");
+        const securityOverlay = document.getElementById("securityOverlay");
 
-        const newZoneInput     = document.getElementById("newZoneInput");
-        const newZoneHint      = document.getElementById("newZoneHint");
-        const btnCreateZone    = document.getElementById("btnCreateZone");
+        const newZoneInput = document.getElementById("newZoneInput");
+        const newZoneHint = document.getElementById("newZoneHint");
+        const btnCreateZone = document.getElementById("btnCreateZone");
         const btnCreateZoneIcon = document.getElementById("btnCreateZoneIcon");
         const btnCreateZoneText = document.getElementById("btnCreateZoneText");
-        const zonesTableBody   = document.getElementById("zonesTableBody");
-        const zoneCount        = document.getElementById("zoneCount");
-        const btnRefreshZones  = document.getElementById("btnRefreshZones");
+        const zonesTableBody = document.getElementById("zonesTableBody");
+        const zoneCount = document.getElementById("zoneCount");
+        const btnRefreshZones = document.getElementById("btnRefreshZones");
 
-        const editModal         = document.getElementById("editModal");
-        const oldZoneName       = document.getElementById("oldZoneName");
-        const oldZoneDisplay    = document.getElementById("oldZoneDisplay");
-        const editZoneInput     = document.getElementById("editZoneInput");
-        const editZoneHint      = document.getElementById("editZoneHint");
-        const agencyCountText   = document.getElementById("agencyCountText");
-        const mergeWarning      = document.getElementById("mergeWarning");
+        const editModal = document.getElementById("editModal");
+        const oldZoneName = document.getElementById("oldZoneName");
+        const oldZoneDisplay = document.getElementById("oldZoneDisplay");
+        const editZoneInput = document.getElementById("editZoneInput");
+        const editZoneHint = document.getElementById("editZoneHint");
+        const agencyCountText = document.getElementById("agencyCountText");
+        const mergeWarning = document.getElementById("mergeWarning");
         const btnCloseEditModal = document.getElementById("btnCloseEditModal");
-        const btnCancelEdit     = document.getElementById("btnCancelEdit");
-        const btnConfirmEdit    = document.getElementById("btnConfirmEdit");
+        const btnCancelEdit = document.getElementById("btnCancelEdit");
+        const btnConfirmEdit = document.getElementById("btnConfirmEdit");
         const btnConfirmEditIcon = document.getElementById("btnConfirmEditIcon");
         const btnConfirmEditText = document.getElementById("btnConfirmEditText");
 
@@ -10561,6 +11255,8 @@ ARCHIVO: zonas.html
                     return;
                 }
 
+
+
                 const userData = userSnap.data();
 
                 if (userData.enabled === false) {
@@ -10570,14 +11266,29 @@ ARCHIVO: zonas.html
                     return;
                 }
 
-                if (userData.role !== "admin") {
-                    await Swal.fire("Acceso denegado", "Solo administradores pueden gestionar zonas.", "error");
+                const isAdmin = userData.role === "admin";
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
+
+                if (!isAdmin) {
+                    document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
+                }
+
+                if (!isAdmin && !modulos.includes("zonas")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de zonas.",
+                        confirmButtonText: "Aceptar"
+                    });
                     window.location.replace("index.html");
                     return;
                 }
 
                 securityOverlay.classList.add("hidden");
                 await loadZones();
+
+
+
 
             } catch (err) {
                 console.error("Error al validar permisos:", err);
@@ -11037,6 +11748,7 @@ ARCHIVO: zonas.html
         }
     </script>
 </body>
+
 </html>
 
 
@@ -11459,7 +12171,7 @@ export function initSidebar(containerId = "sidebar-container") {
                 </a>
 
                 <!-- Gestion zonas -->
-                <a href="zonas.html" data-module="zonas" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                <a href="zonas.html" data-admin-only data-module="zonas" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
                     <i class="fa-solid fa-map-location-dot text-slate-400 w-4 text-center"></i>
                     <span>Gestion zonas</span>
                 </a>

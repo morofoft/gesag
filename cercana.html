@@ -140,7 +140,8 @@
         function initGeolocatedProximity() {
             if (!navigator.geolocation) {
                 estadoGPS.textContent = "GPS no soportado";
-                loadAgenciesWithoutGPS();
+                userCoords = { lat: 18.7357, lng: -70.1627 };
+                loadAgencies();
                 return;
             }
 
@@ -234,7 +235,7 @@
         }
 
         function renderClosestCard(agency) {
-            
+
             closestAgencyContainer.innerHTML = `
             <div class="bg-gradient-to-br from-indigo-900/90 to-slate-900 border border-indigo-500/30 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden">
                 <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -267,7 +268,7 @@
         }
 
         function buildAgencyCard(agency) {
-            
+
             const card = document.createElement("div");
             card.className = "bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-4 transition";
 
@@ -323,57 +324,57 @@
         }
 
         inputSearch.addEventListener("input", () => renderProximityData());
-    
-    // ════════════════════════════════════════════════════════
-    // Delegación de eventos para botones "Navegar"
-    // (una sola vez — sobrevive a cambios de innerHTML)
-    // ════════════════════════════════════════════════════════
-    closestAgencyContainer.addEventListener("click", handleNavClick);
-    agencyList.addEventListener("click", handleNavClick);
-
-    function handleNavClick(e) {
-        const btn = e.target.closest("[data-nav-lat]");
-        if (!btn) return;
-        e.preventDefault();
-        const lat = parseFloat(btn.dataset.navLat);
-        const lng = parseFloat(btn.dataset.navLng);
-        openNavigation(lat, lng);
-    }
 
         // ════════════════════════════════════════════════════════
-    // NAVEGACIÓN — Picker Google Maps / Waze
-    // ════════════════════════════════════════════════════════
-    function openNavigation(lat, lng) {
-        if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return;
+        // Delegación de eventos para botones "Navegar"
+        // (una sola vez — sobrevive a cambios de innerHTML)
+        // ════════════════════════════════════════════════════════
+        closestAgencyContainer.addEventListener("click", handleNavClick);
+        agencyList.addEventListener("click", handleNavClick);
 
-        Swal.fire({
-            title: "¿Cómo deseas navegar?",
-            text: "Selecciona tu aplicación de mapas preferida",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: '<i class="fa fa-map mr-1"></i> Google Maps',
-            cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
-            confirmButtonColor: "#2563eb",
-            cancelButtonColor: "#00d7ff",
-            background: "#0f172a",
-            color: "#f8fafc",
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.open(
-                    `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
-                    "_blank",
-                    "noopener,noreferrer"
-                );
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                window.open(
-                    `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
-                    "_blank",
-                    "noopener,noreferrer"
-                );
-            }
-        });
-    }
+        function handleNavClick(e) {
+            const btn = e.target.closest("[data-nav-lat]");
+            if (!btn) return;
+            e.preventDefault();
+            const lat = parseFloat(btn.dataset.navLat);
+            const lng = parseFloat(btn.dataset.navLng);
+            openNavigation(lat, lng);
+        }
+
+        // ════════════════════════════════════════════════════════
+        // NAVEGACIÓN — Picker Google Maps / Waze
+        // ════════════════════════════════════════════════════════
+        function openNavigation(lat, lng) {
+            if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return;
+
+            Swal.fire({
+                title: "¿Cómo deseas navegar?",
+                text: "Selecciona tu aplicación de mapas preferida",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: '<i class="fa fa-map mr-1"></i> Google Maps',
+                cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
+                confirmButtonColor: "#2563eb",
+                cancelButtonColor: "#00d7ff",
+                background: "#0f172a",
+                color: "#f8fafc",
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.open(
+                        `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                    window.open(
+                        `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+                }
+            });
+        }
     </script>
 </body>
 
