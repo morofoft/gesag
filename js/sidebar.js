@@ -101,6 +101,12 @@ export function initSidebar(containerId = "sidebar-container") {
                     <span>Usuarios</span>
                 </a>
 
+                <!-- Dispositivos -->
+                <a href="dispositivo.html" data-module="dispositivos" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-lightbulb text-slate-500 w-4 text-center transition-colors"></i>
+                    <span>Dispositivos</span>
+                </a>
+
                 <!-- Sugerencias -->
                 <a href="sugerencias.html" data-module="sugerencias" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
                     <i class="fa-solid fa-lightbulb text-slate-500 w-4 text-center transition-colors"></i>

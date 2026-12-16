@@ -279,6 +279,7 @@ export const AVAILABLE_MODULES = [
     { key: "bitacora",    label: "Bitacora",     icon: "fa-circle-info" },
     { key: "user",        label: "Usuario",      icon: "fa-user" },
     { key: "configuracion",label: "Configuracion",icon: "fa-gear" },
+    { key: "dispositivos",label: "dispositivos",icon: "fa-microchip" },
     { key: "zonas",label: "Zonas",icon: "fa-map" },
 ];
 

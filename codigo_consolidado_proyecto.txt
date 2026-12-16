@@ -11,8 +11,9 @@ ARCHIVO: acerca.html
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#020617" />
     <title>Acerca de | GesagPro</title>
-<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
-
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -22,6 +23,27 @@ ARCHIVO: acerca.html
                         brand: {
                             50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1',
                             600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'blob': 'blob 10s infinite alternate',
+                        'fade-up': 'fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
                         }
                     }
                 }
@@ -36,20 +58,37 @@ ARCHIVO: acerca.html
 
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
         .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        
+        @media (max-width: 768px) {
+            .custom-scroll::-webkit-scrollbar { display: none; }
+        }
+
+        /* Clase base para los elementos que van a aparecer */
+        .reveal-item {
+            opacity: 0;
+            will-change: opacity, transform;
+        }
     </style>
 </head>
 
-<body class="h-full bg-slate-950 text-slate-100 flex overflow-hidden antialiased">
+<body class="h-full bg-slate-950 text-slate-100 flex overflow-hidden antialiased relative selection:bg-indigo-500/30">
 
-    <div id="sidebar-container" class="h-full flex shrink-0"></div>
+    <!-- FONDO ANIMADO (Blobs) -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-indigo-600/20 rounded-full mix-blend-screen filter blur-[120px] animate-blob pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-pink-600/10 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000 pointer-events-none"></div>
+    <div class="fixed top-[20%] right-[10%] w-[20rem] h-[20rem] bg-emerald-600/10 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-4000 pointer-events-none"></div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar-container" class="h-full flex shrink-0 relative z-20"></div>
 
     <!-- ÁREA PRINCIPAL -->
-    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
 
-        <header class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 backdrop-blur-md z-20">
+        <header class="h-16 bg-slate-900/40 border-b border-slate-800/50 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 backdrop-blur-xl z-20">
             <div class="flex items-center gap-3 min-w-0">
                 <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0" aria-label="Abrir menú">
                     <i class="fa fa-bars"></i>
@@ -60,123 +99,138 @@ ARCHIVO: acerca.html
 
         <!-- CONTENIDO ACERCA DE -->
         <main class="flex-1 overflow-y-auto p-4 sm:p-8 custom-scroll flex items-center justify-center">
-            <div class="w-full max-w-2xl bg-slate-900/80 border border-slate-800/80 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl text-center space-y-6">
+            
+            <!-- TARJETA PRINCIPAL (Aparece en 0.1s) -->
+            <div class="reveal-item animate-fade-up w-full max-w-2xl bg-slate-900/60 border border-slate-700/50 rounded-[2.5rem] p-8 sm:p-12 shadow-[0_0_60px_-15px_rgba(99,102,241,0.2)] backdrop-blur-2xl text-center space-y-8" style="animation-delay: 0.1s;">
                 
-                <!-- LOGOTIPO EN GRANDE -->
-                <div class="inline-flex items-center justify-center p-6 bg-slate-950/60 border border-slate-800 rounded-3xl shadow-inner">
-                    <svg class="w-16 h-20 text-brand-400 fill-current drop-shadow-[0_0_15px_rgba(99,102,241,0.4)]" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <g>
-                            <!-- P -->
-                            <rect x="0" y="0" width="18" height="130" rx="4" />
-                            <rect x="26" y="0" width="18" height="70" rx="4" />
-                            <!-- G -->
-                            <rect x="52" y="0" width="18" height="130" rx="4" />
-                            <rect x="78" y="0" width="18" height="38" rx="4" />
-                            <rect x="78" y="68" width="18" height="62" rx="4" />
-                        </g>
-                    </svg>
+                <!-- CONTENEDOR DEL LOGO (Aparece en 0.3s) -->
+                <div class="reveal-item animate-fade-up inline-flex items-center justify-center" style="animation-delay: 0.3s;">
+                    <!-- LOGO ORIGINAL (Flota infinitamente) -->
+                    <div class="animate-float p-6 bg-slate-950/50 border border-slate-800/80 rounded-3xl shadow-inner">
+                        <svg class="w-16 h-20 text-brand-400 fill-current drop-shadow-[0_0_15px_rgba(99,102,241,0.5)]" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <g>
+                                <!-- P -->
+                                <rect x="0" y="0" width="18" height="130" rx="4" />
+                                <rect x="26" y="0" width="18" height="70" rx="4" />
+                                <!-- G -->
+                                <rect x="52" y="0" width="18" height="130" rx="4" />
+                                <rect x="78" y="0" width="18" height="38" rx="4" />
+                                <rect x="78" y="68" width="18" height="62" rx="4" />
+                            </g>
+                        </svg>
+                    </div>
                 </div>
 
-                <!-- TÍTULO Y AUTOR -->
-                <div class="space-y-2">
-                    <h3 class="text-2xl font-black tracking-tight text-white">
-                        Gesag<span class="text-brand-500">PRO</span>
+                <!-- SALUDO Y TÍTULO (Aparecen en 0.5s) -->
+                <div class="reveal-item animate-fade-up space-y-3" style="animation-delay: 0.5s;">
+                    <p id="saludoDinamico" class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1"></p>
+                    <h3 class="text-4xl font-black tracking-tight text-white">
+                        Gesag<span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">PRO</span>
                     </h3>
-                    <p class="text-sm font-bold text-brand-400 uppercase tracking-widest">
-                        Pedro Garcia · Ing. de Sistemas
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950/60 border border-slate-800 text-xs font-bold text-slate-300 shadow-sm cursor-default">
+                        <i class="fa-solid fa-terminal text-indigo-400"></i>
+                        <span>Pedro Garcia · Ing. de Sistemas</span>
+                    </div>
+                </div>
+
+                <!-- DESCRIPCIÓN (Aparece en 0.7s) -->
+                <div class="reveal-item animate-fade-up bg-slate-950/40 border border-slate-800/60 rounded-2xl p-6 text-sm text-slate-300 leading-relaxed text-left sm:text-center shadow-inner" style="animation-delay: 0.7s;">
+                    <p>
+                        Sistema de gestión de agencias, optimización inteligente de rutas con OSRM, control de zonas y seguimiento en tiempo real. Desarrollado con dedicación para uso personal.
                     </p>
                 </div>
 
-                <!-- DESCRIPCIÓN PRINCIPAL -->
-                <div class="bg-slate-950/40 border border-slate-800/60 rounded-2xl p-5 text-sm text-slate-300 leading-relaxed text-left sm:text-center">
-                    Sistema gestión de agencias, optimización inteligente de rutas con OSRM, control de zonas y seguimiento en tiempo real para agencias. Desarrollado para uso personal.
-                </div>
-
-                <!-- METADATOS TÉCNICOS -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                    <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
-                        <p class="text-slate-500 font-bold uppercase text-[10px]">Versión</p>
-                        <p class="font-bold text-slate-200 mt-0.5">3.0.1</p>
-                    </div>
-                    <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
-                        <p class="text-slate-500 font-bold uppercase text-[10px]">Arquitectura</p>
-                        <p class="font-bold text-slate-200 mt-0.5">Cloud / Firebase</p>
-                    </div>
-                    <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 col-span-2 sm:col-span-1">
-                        <p class="text-slate-500 font-bold uppercase text-[10px]">Año</p>
-                        <p class="font-bold text-slate-200 mt-0.5">2026</p>
+                <!-- TECH STACK (Aparece en 0.9s) -->
+                <div class="reveal-item animate-fade-up space-y-3" style="animation-delay: 0.9s;">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Tecnologías Utilizadas</p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-400 hover:text-amber-400 transition-colors">
+                            <i class="fa-solid fa-fire text-lg"></i>
+                        </div>
+                        <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-400 hover:text-cyan-400 transition-colors">
+                            <i class="fa-solid fa-wind text-lg"></i>
+                        </div>
+                        <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-400 hover:text-yellow-400 transition-colors">
+                            <i class="fa-brands fa-js text-lg"></i>
+                        </div>
+                        <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-400 hover:text-emerald-400 transition-colors">
+                            <i class="fa-solid fa-route text-lg"></i>
+                        </div>
                     </div>
                 </div>
 
-                                <!-- REDES SOCIALES -->
-                                <div class="space-y-4">
-                                    <div class="space-y-1">
-                                        <h4 class="text-sm font-bold text-white">Conecta conmigo</h4>
-                                        <p class="text-xs text-slate-400">Encuéntrame en mis redes sociales</p>
-                                    </div>
-                
-                                    <div class="flex flex-wrap justify-center gap-3">
-                                        <!-- GitHub -->
-                                        <a href="https://github.com/TU_USUARIO"
-                                           target="_blank" rel="noopener noreferrer"
-                                           aria-label="GitHub"
-                                           class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-950 border border-slate-700 text-slate-300 hover:text-white hover:border-white hover:bg-slate-800 transition-all hover:-translate-y-1">
-                                            <i class="fa-brands fa-github text-xl"></i>
-                                        </a>
-                
-                                        <!-- LinkedIn -->
-                                        <!-- <a href="https://www.linkedin.com/in/TU_USUARIO/"
-                                           target="_blank" rel="noopener noreferrer"
-                                           aria-label="LinkedIn"
-                                           class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-950 border border-slate-700 text-blue-400 hover:bg-blue-500/10 hover:border-blue-500 transition-all hover:-translate-y-1">
-                                            <i class="fa-brands fa-linkedin-in text-xl"></i>
-                                        </a> -->
-                
-                                        <!-- Instagram -->
-                                        <a href="https://www.instagram.com/morofoft1/"
-                                           target="_blank" rel="noopener noreferrer"
-                                           aria-label="Instagram"
-                                           class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-950 border border-slate-700 text-pink-400 hover:bg-pink-500/10 hover:border-pink-500 transition-all hover:-translate-y-1">
-                                            <i class="fa-brands fa-instagram text-xl"></i>
-                                        </a>
-                
-                                        <!-- Facebook -->
-                                        <a href="https://www.facebook.com/morofoft"
-                                           target="_blank" rel="noopener noreferrer"
-                                           aria-label="Facebook"
-                                           class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-950 border border-slate-700 text-blue-400 hover:bg-blue-500/10 hover:border-blue-500 transition-all hover:-translate-y-1">
-                                            <i class="fa-brands fa-facebook-f text-xl"></i>
-                                        </a>
-                
-                                        <!-- WhatsApp -->
-                                        <a href="https://wa.me/18096651310"
-                                           target="_blank" rel="noopener noreferrer"
-                                           aria-label="WhatsApp"
-                                           class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-950 border border-slate-700 text-green-400 hover:bg-green-500/10 hover:border-green-500 transition-all hover:-translate-y-1">
-                                            <i class="fa-brands fa-whatsapp text-xl"></i>
-                                        </a>
-                                    </div>
-                                </div>
+                <!-- METADATOS (Aparecen en 1.1s) -->
+                <div class="reveal-item animate-fade-up grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs" style="animation-delay: 1.1s;">
+                    <div class="bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4 transition-colors hover:border-indigo-500/30">
+                        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-wider mb-1">Versión</p>
+                        <p class="font-bold text-slate-200 text-sm">3.0.1</p>
+                    </div>
+                    <div class="bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4 transition-colors hover:border-indigo-500/30">
+                        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-wider mb-1">Arquitectura</p>
+                        <p class="font-bold text-slate-200 text-sm">Cloud / Firebase</p>
+                    </div>
+                    <div class="bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4 transition-colors hover:border-indigo-500/30 col-span-2 sm:col-span-1">
+                        <p class="text-slate-500 font-bold uppercase text-[10px] tracking-wider mb-1">Año</p>
+                        <p class="font-bold text-slate-200 text-sm">2026</p>
+                    </div>
+                </div>
 
-                <!-- COPYRIGHT -->
-                <div class="pt-4 border-t border-slate-800/80 text-[11px] text-slate-500">
-                    Diseñado y desarrollado con dedicación por Pedro Garcia. Todos los derechos reservados.
+                <!-- REDES SOCIALES (Aparecen en 1.3s) -->
+                <div class="reveal-item animate-fade-up space-y-4 pt-2" style="animation-delay: 1.3s;">
+                    <div class="space-y-1">
+                        <h4 class="text-sm font-bold text-white">Conecta conmigo</h4>
+                        <p class="text-xs text-slate-400">Encuéntrame en mis redes sociales</p>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <a href="https://github.com/TU_USUARIO" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+                           class="w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-950/80 border border-slate-700/80 text-slate-400 transition-colors hover:text-white hover:border-white">
+                            <i class="fa-brands fa-github text-xl"></i>
+                        </a>
+                        <a href="https://www.instagram.com/morofoft1/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+                           class="w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-950/80 border border-slate-700/80 text-slate-400 transition-colors hover:text-pink-400 hover:border-pink-500">
+                            <i class="fa-brands fa-instagram text-xl"></i>
+                        </a>
+                        <a href="https://www.facebook.com/morofoft" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+                           class="w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-950/80 border border-slate-700/80 text-slate-400 transition-colors hover:text-blue-400 hover:border-blue-500">
+                            <i class="fa-brands fa-facebook-f text-xl"></i>
+                        </a>
+                        <a href="https://wa.me/18096651310" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
+                           class="w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-950/80 border border-slate-700/80 text-slate-400 transition-colors hover:text-emerald-400 hover:border-emerald-500">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- COPYRIGHT (Aparece en 1.5s) -->
+                <div class="reveal-item animate-fade-up pt-6 border-t border-slate-800/60 text-[11px] text-slate-500 font-medium" style="animation-delay: 1.5s;">
+                    Diseñado y desarrollado con dedicación por <span class="text-slate-400">Pedro Garcia</span>.<br class="sm:hidden"> Todos los derechos reservados &copy; 2026.
                 </div>
 
             </div>
         </main>
     </div>
 
-    <!-- LÓGICA DE SESIÓN (para barra lateral) -->
+    <!-- LÓGICA DE SESIÓN Y SALUDO -->
     <script type="module">
         import { initSidebar } from "./js/sidebar.js";
         import { requireAuth } from "./js/auth.guard.js";
 
-        // El guard valida sesión + doc /users + enabled, y redirige a login si aplica.
+        // 1. Inicializar Sidebar y Auth Guard
         requireAuth();
-
-        // Inicializa el sidebar dinámicamente
         initSidebar("sidebar-container");
+
+        // 2. SALUDO DINÁMICO
+        function actualizarSaludo() {
+            const hora = new Date().getHours();
+            let saludo = "Buenas noches";
+            if (hora >= 5 && hora < 12) saludo = "Buenos días";
+            else if (hora >= 12 && hora < 19) saludo = "Buenas tardes";
+            
+            const el = document.getElementById("saludoDinamico");
+            if (el) el.textContent = `${saludo}, 👋`;
+        }
+        actualizarSaludo();
     </script>
 </body>
 </html>
@@ -821,385 +875,603 @@ ARCHIVO: cercana.html
 ================================================================================
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="h-full bg-[#022c22]">
 
 <head>
     <meta charset="UTF-8">
     <title>GesagPro | Agencias Cercanas</title>
     <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    animation: { 'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite' }
+                }
+            }
+        }
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            -webkit-font-smoothing: antialiased;
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+        ::-webkit-scrollbar { display: none; }
+
+        .map-tiles { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+        #circularMap { width: 100%; height: 100%; z-index: 10; background: #111113; }
+        .leaflet-control-attribution, .leaflet-control-zoom { display: none !important; }
+
+        .glass-panel {
+            background: rgba(17, 17, 19, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .glass {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(10px);
-        }
-
-        .custom-scroll::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .custom-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
-        }
+        #mapCircleWrapper { transition: border-color 0.5s ease, box-shadow 0.5s ease; }
+        #zoneFilters::-webkit-scrollbar { display: none; }
     </style>
 </head>
 
-<body class="bg-slate-950 min-h-screen flex flex-col text-slate-100 antialiased">
-    <div id="sidebar-container" class="h-full flex shrink-0"></div>
-    <!-- OVERLAY DE CARGA -->
-    <div id="bootOverlay"
-        class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
-        <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Calculando agencias cercanas...</p>
+<body class="bg-[#022c22] min-h-screen flex flex-col text-slate-100 antialiased relative overflow-hidden">
+
+    <div class="fixed top-[-20%] left-[-10%] w-[120%] h-[50%] bg-gradient-to-b from-emerald-500/20 to-transparent blur-[80px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-emerald-900/30 rounded-full blur-[100px] pointer-events-none z-0"></div>
+
+    <div id="sidebar-container" class="h-full flex shrink-0 relative z-50"></div>
+    
+    <div id="bootOverlay" class="fixed inset-0 bg-[#022c22] z-[100] flex flex-col items-center justify-center space-y-4">
+        <div class="relative w-16 h-16">
+            <div class="absolute inset-0 border-4 border-emerald-500/30 rounded-full"></div>
+            <div class="absolute inset-0 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+        <p class="text-xs font-bold text-emerald-100 tracking-[0.2em] uppercase">Localizando...</p>
     </div>
 
-    <header
-        class="bg-gradient-to-r from-indigo-700 to-violet-800 text-white pt-8 pb-12 px-6 rounded-b-[2.5rem] shadow-2xl">
-        <div class="max-w-4xl mx-auto flex justify-between items-center mb-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                    <span class="flex h-2 w-2">
-                        <span
-                            class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <p id="estadoGPS" class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-80">Rastreo GPS
-                        Activo</p>
-                </div>
-                <h1 class="text-3xl font-extrabold tracking-tight">Agencias Cercanas</h1>
+    <main class="flex-1 max-w-lg w-full mx-auto px-4 py-6 relative z-10 flex flex-col h-screen">
+        
+        <!-- HEADER -->
+        <div class="flex justify-between items-center mb-4 z-20">
+            <a href="index.html" class="w-11 h-11 glass-panel hover:bg-[#111113] rounded-2xl flex items-center justify-center text-white transition-all active:scale-95 shadow-lg">
+                <i class="fa fa-house text-lg"></i>
+            </a>
+            
+            <div class="flex items-center gap-2 glass-panel px-4 py-2 rounded-full shadow-lg transition-colors duration-300" id="gpsStatusPill">
+                <span class="flex h-2.5 w-2.5 relative">
+                    <span id="gpsPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span id="gpsDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <p id="estadoGPS" class="text-[10px] uppercase font-black tracking-wider text-emerald-100">GPS Activo</p>
             </div>
-            <div class="flex gap-2">
-                <a href="index.html"
-                    class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center text-white transition">
-                    <i class="fa fa-home"></i>
-                </a>
-                <a href="mapa.html"
-                    class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center text-white transition">
-                    <i class="fa fa-map-location-dot"></i>
-                </a>
+
+            <a href="mapa.html" class="w-11 h-11 glass-panel hover:bg-[#111113] rounded-2xl flex items-center justify-center text-white transition-all active:scale-95 shadow-lg">
+                <i class="fa fa-map-location-dot text-lg"></i>
+            </a>
+        </div>
+
+        <!-- FILTROS DE ZONAS (Carrusel) -->
+        <div id="zoneFilters" class="flex overflow-x-auto gap-2 mb-4 z-20 pb-1">
+            <button class="zone-chip active bg-emerald-500 text-[#022c22] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shadow-lg" data-zone="ALL">Todas las Zonas</button>
+        </div>
+
+        <!-- ZONA DEL MAPA CIRCULAR -->
+        <div class="flex-1 flex flex-col items-center justify-center relative mb-4">
+            
+            <div class="absolute top-0 z-30 glass-panel px-6 py-2.5 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5)] border-emerald-500/30 flex flex-col items-center" id="distanceBadge">
+                <h2 class="text-2xl font-black text-white drop-shadow-lg tracking-tight" id="distanceText">-- Metros</h2>
+                <span id="routeWarning" class="text-[9px] font-bold text-amber-400 uppercase tracking-widest hidden animate-pulse">Fuera de Ruta</span>
+            </div>
+
+            <div id="mapCircleWrapper" class="relative w-[80vw] h-[80vw] max-w-[320px] max-h-[320px] mt-8 rounded-full border-[8px] border-emerald-500 shadow-[0_0_60px_rgba(16,185,129,0.4)] overflow-hidden bg-[#111113]">
+                <div id="circularMap"></div>
+                <div class="absolute inset-0 rounded-full shadow-[inset_0_0_30px_rgba(0,0,0,0.8)] pointer-events-none z-20"></div>
+            </div>
+
+            <button id="btnMyLocation" class="absolute bottom-2 right-2 sm:right-8 z-30 w-11 h-11 bg-emerald-500 hover:bg-emerald-400 text-[#022c22] rounded-full shadow-[0_4px_20px_rgba(16,185,129,0.6)] flex items-center justify-center transition-all active:scale-90 border-2 border-emerald-300" title="Centrar en mi ubicación">
+                <i class="fa-solid fa-crosshairs text-lg"></i>
+            </button>
+        </div>
+
+        <!-- INFORMACIÓN DE LA AGENCIA -->
+        <div class="text-center space-y-1 mb-4 z-20 transition-opacity duration-200" id="agencyInfoContainer">
+            <h1 class="text-3xl font-black text-white tracking-tight drop-shadow-md" id="agencyName">Cargando...</h1>
+            <p class="text-[11px] font-bold text-slate-300 max-w-[280px] mx-auto leading-relaxed uppercase tracking-wide opacity-90" id="agencyAddress">Obteniendo dirección...</p>
+            <div class="inline-block bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-0.5 rounded-md mt-1">
+                <p class="text-[9px] font-black text-emerald-400 uppercase tracking-widest" id="agencyZone">ZONA</p>
             </div>
         </div>
-    </header>
 
-    <main class="max-w-4xl w-full mx-auto flex-1 -mt-8 px-4 space-y-6 pb-12">
-
-        <!-- AGENCIA MÁS CERCANA (DESTACADA) -->
-        <div id="closestAgencyContainer">
-            <div class="bg-slate-900 border border-slate-800 rounded-[2rem] p-6 shadow-xl animate-pulse">
-                <div class="h-4 bg-slate-800 w-24 rounded mb-4"></div>
-                <div class="h-8 bg-slate-800 w-48 rounded mb-6"></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="h-12 bg-slate-800 rounded-2xl"></div>
-                    <div class="h-12 bg-slate-800 rounded-2xl"></div>
-                </div>
-            </div>
+        <!-- BOTONES DE ACCIÓN -->
+        <div class="grid grid-cols-2 gap-3 mb-4 z-20">
+            <button type="button" id="btnNavigate" class="py-3 px-4 bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-[#022c22] text-sm font-black rounded-xl transition-all shadow-[0_8px_20px_-6px_rgba(16,185,129,0.6)] flex items-center justify-center gap-2 active:scale-95 border border-emerald-400/50">
+                <i class="fa fa-diamond-turn-right text-base"></i> Navegar
+            </button>
+            <button type="button" id="btnDetails" class="py-3 px-4 glass-panel hover:bg-[#111113] text-white text-sm font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95 border border-slate-700">
+                <i class="fa fa-circle-info text-base"></i> Detalles
+            </button>
         </div>
 
         <!-- BUSCADOR -->
-        <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+        <div class="relative z-30 mt-auto">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                 <i class="fa fa-search"></i>
             </span>
-            <input type="text" id="inputSearch" placeholder="Buscar por código, dirección o zona..."
-                class="w-full pl-11 pr-4 py-4 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition-all shadow-inner placeholder:text-slate-500 font-medium">
-        </div>
-
-        <!-- LISTADO DE AGENCIAS ORDENADAS POR DISTANCIA -->
-        <div>
-            <h3 class="px-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">
-                Listado por Distancia
-            </h3>
-            <div id="agencyList" class="space-y-3">
-                <!-- Dinámico -->
-            </div>
+            <input type="text" id="inputSearch" placeholder="Buscar por código..."
+                class="w-full pl-11 pr-4 py-3.5 bg-[#111113] border border-slate-700 rounded-xl text-sm text-white font-bold focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/50 transition-all shadow-2xl placeholder:text-slate-500 hover:border-slate-600">
+            
+            <div id="searchResults" class="hidden absolute left-0 right-0 bottom-full mb-2 bg-[#111113] border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto overflow-x-hidden"></div>
         </div>
 
     </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-geometryutil@0.10.3/src/leaflet.geometryutil.js"></script>
+    
     <script type="module">
         import { db } from "./js/firebase/firebase.init.js";
         import { requireModule } from "./js/auth.guard.js";
         import { initSidebar } from "./js/sidebar.js";
         import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Inicializa sidebar dinámico
         initSidebar("sidebar-container");
 
         const bootOverlay = document.getElementById("bootOverlay");
-        const closestAgencyContainer = document.getElementById("closestAgencyContainer");
-        const agencyList = document.getElementById("agencyList");
         const inputSearch = document.getElementById("inputSearch");
+        const searchResults = document.getElementById("searchResults");
         const estadoGPS = document.getElementById("estadoGPS");
+        
+        const distanceText = document.getElementById("distanceText");
+        const routeWarning = document.getElementById("routeWarning");
+        const agencyName = document.getElementById("agencyName");
+        const agencyAddress = document.getElementById("agencyAddress");
+        const agencyZone = document.getElementById("agencyZone");
+        const agencyInfoContainer = document.getElementById("agencyInfoContainer");
+        const btnNavigate = document.getElementById("btnNavigate");
+        const btnMyLocation = document.getElementById("btnMyLocation");
+        const mapCircleWrapper = document.getElementById("mapCircleWrapper");
+        const gpsDot = document.getElementById("gpsDot");
+        const gpsPing = document.getElementById("gpsPing");
+        const zoneFiltersContainer = document.getElementById("zoneFilters");
 
         let allAgencies = [];
         let userCoords = null;
+        let userAccuracy = 0;
+        let currentAgency = null;
+        let isManualSelection = false;
+        let currentZoneFilter = "ALL";
 
-        // Guard: valida sesión + enabled + módulo "cercana".
-        // Si no hay permiso, muestra Swal y redirige a index.html automáticamente.
-        requireModule("cercana").then(session => {
-            if (!session) return; // ya redirigió
-            initGeolocatedProximity();
-        });
+        let map = null;
+        let routeLine = null;
+        let trailLine = null;
+        let trailCoords = [];
+        let markerAgency = null;
+        let markerUser = null;
+        let accuracyCircle = null;
+        let isFirstLoad = true;
+        
+        // Capa para los marcadores grises de la zona
+        let zoneMarkersGroup = null; 
 
+        let watchId = null;
+        let batteryCheckInterval = null;
+        let isBatterySaverMode = false;
 
-        function initGeolocatedProximity() {
-            if (!navigator.geolocation) {
-                estadoGPS.textContent = "GPS no soportado";
-                loadAgenciesWithoutGPS();
-                return;
-            }
+        function initMap() {
+            map = L.map('circularMap', { zoomControl: false, attributionControl: false }).setView([18.7357, -70.1627], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'map-tiles' }).addTo(map);
+            
+            // Inicializar grupo de marcadores grises
+            zoneMarkersGroup = L.layerGroup().addTo(map);
 
-            navigator.geolocation.watchPosition(
-                (position) => {
-                    userCoords = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
-                    estadoGPS.textContent = `GPS Activo (±${Math.round(position.coords.accuracy)}m)`;
-                    if (allAgencies.length > 0) renderProximityData();
-                },
-                (error) => {
-                    console.warn("Error de geolocalización:", error.message);
-                    estadoGPS.textContent = "GPS Inactivo (Usando ubicación por defecto)";
-                    // Coordenadas por defecto (Ej: Centro del país o San Juan)
-                    userCoords = { lat: 18.7357, lng: -70.1627 };
-                    if (allAgencies.length > 0) renderProximityData();
-                },
-                { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
-            );
-
-            loadAgencies();
+            trailLine = L.polyline([], { color: '#52525b', weight: 4, dashArray: '5, 10', opacity: 0.6, lineCap: 'round' }).addTo(map);
         }
 
-        async function loadAgencies() {
+        requireModule("cercana").then(session => {
+            if (!session) return;
+            initMap();
+            initBatteryOptimization();
+            loadAgenciesFromCache();
+            startGeolocationTracking();
+        });
+
+        // --- OPTIMIZACIÓN DE BATERÍA ---
+        async function initBatteryOptimization() {
+            try {
+                const battery = await navigator.getBattery();
+                const checkBattery = () => {
+                    if (battery.level <= 0.20 && !battery.charging && !isBatterySaverMode) activateBatterySaver();
+                    else if ((battery.level > 0.20 || battery.charging) && isBatterySaverMode) deactivateBatterySaver();
+                };
+                checkBattery();
+                battery.addEventListener('levelchange', checkBattery);
+                battery.addEventListener('chargingchange', checkBattery);
+            } catch (e) { console.warn("Battery API no soportada."); }
+        }
+
+        function activateBatterySaver() {
+            isBatterySaverMode = true;
+            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+            batteryCheckInterval = setInterval(() => {
+                navigator.geolocation.getCurrentPosition(handlePositionUpdate, handleGeolocationError, { enableHighAccuracy: true });
+            }, 120000); 
+            Swal.fire({ icon: 'info', title: 'Modo Ahorro Activado', text: 'Batería baja (<20%). GPS actualizado cada 2 mins.', toast: true, position: 'top-end', showConfirmButton: false, timer: 4000, background: '#111113', color: '#f8fafc' });
+        }
+
+        function deactivateBatterySaver() {
+            isBatterySaverMode = false;
+            if (batteryCheckInterval) clearInterval(batteryCheckInterval);
+            startGeolocationTracking();
+            Swal.fire({ icon: 'success', title: 'GPS Restaurado', text: 'Batería recuperada. Rastreo en tiempo real.', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, background: '#111113', color: '#f8fafc' });
+        }
+
+        // --- GPS Y RASTRO ---
+        function startGeolocationTracking() {
+            if (!navigator.geolocation) {
+                setBorderState('error');
+                estadoGPS.textContent = "GPS no soportado";
+                return;
+            }
+            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+            watchId = navigator.geolocation.watchPosition(handlePositionUpdate, handleGeolocationError, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+            loadAgenciesFromServer();
+        }
+
+        function handlePositionUpdate(position) {
+            const newLat = position.coords.latitude;
+            const newLng = position.coords.longitude;
+            userAccuracy = position.coords.accuracy;
+
+            const hasMoved = !userCoords || calculateDistance(userCoords.lat, userCoords.lng, newLat, newLng) > 0.01;
+            userCoords = { lat: newLat, lng: newLng };
+            
+            estadoGPS.textContent = `GPS (±${Math.round(userAccuracy)}m)`;
+            
+            if (userAccuracy > 30) setBorderState('warning');
+            else if (!isManualSelection && !currentAgency) setBorderState('loading');
+            else setBorderState('success');
+
+            if (hasMoved) {
+                trailCoords.push([newLat, newLng]);
+                if (trailCoords.length > 50) trailCoords.shift();
+                trailLine.setLatLngs(trailCoords);
+            }
+
+            if (allAgencies.length > 0) {
+                if (isManualSelection && currentAgency) {
+                    if (hasMoved) updateMapAndRoute(currentAgency);
+                } else {
+                    findClosestAgency(); 
+                }
+            }
+        }
+
+        function handleGeolocationError(error) {
+            setBorderState('error');
+            estadoGPS.textContent = "Sin señal GPS";
+            gpsDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500";
+            gpsPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75";
+            if (!userCoords) {
+                userCoords = { lat: 18.7357, lng: -70.1627 };
+                if (allAgencies.length > 0) findClosestAgency();
+            }
+        }
+
+        // --- FILTRO POR ZONAS ---
+        function renderZoneFilters() {
+            const zones = new Set();
+            allAgencies.forEach(a => { if (a.zona) zones.add(a.zona); });
+            
+            zoneFiltersContainer.innerHTML = `<button class="zone-chip active bg-emerald-500 text-[#022c22] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shadow-lg" data-zone="ALL">Todas las Zonas</button>`;
+            
+            Array.from(zones).sort().forEach(zone => {
+                const btn = document.createElement("button");
+                btn.className = "zone-chip bg-[#111113] border border-slate-700 text-slate-300 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors hover:border-emerald-500";
+                btn.dataset.zone = zone;
+                btn.textContent = zone;
+                zoneFiltersContainer.appendChild(btn);
+            });
+
+            document.querySelectorAll(".zone-chip").forEach(chip => {
+                chip.addEventListener("click", (e) => {
+                    document.querySelectorAll(".zone-chip").forEach(c => {
+                        c.className = "zone-chip bg-[#111113] border border-slate-700 text-slate-300 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors hover:border-emerald-500";
+                    });
+                    e.target.className = "zone-chip active bg-emerald-500 text-[#022c22] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shadow-lg";
+                    
+                    currentZoneFilter = e.target.dataset.zone;
+                    isManualSelection = false;
+                    findClosestAgency();
+                });
+            });
+        }
+
+        function loadAgenciesFromCache() {
+            const cached = localStorage.getItem('gesagpro_agencias_cache');
+            if (cached) {
+                try {
+                    allAgencies = JSON.parse(cached);
+                    renderZoneFilters();
+                    if (userCoords) findClosestAgency();
+                } catch (e) { console.warn("Error caché"); }
+            }
+        }
+
+        async function loadAgenciesFromServer() {
             try {
                 const snap = await getDocs(collection(db, "agencias"));
                 allAgencies = [];
-
                 snap.forEach(docSnap => {
                     const data = docSnap.data();
                     if (data.enabled === false) return;
-                    const lat = Number(data.lat ?? data.latitud ?? 0);
-                    const lng = Number(data.lng ?? data.longitud ?? 0);
+                    const lat = Number(data.lat ?? 0);
+                    const lng = Number(data.lng ?? 0);
                     if (!lat || !lng) return;
-
-                    allAgencies.push({
-                        id: docSnap.id,
-                        idReal: data.idReal || data.idreal || "S/N",
-                        zona: data.zona || "GENERAL",
-                        direccion: data.direccion || "Sin dirección",
-                        lat,
-                        lng
-                    });
+                    allAgencies.push({ id: docSnap.id, idReal: data.idReal || "S/N", zona: data.zona || "GENERAL", direccion: data.direccion || "Sin dirección", lat, lng });
                 });
 
                 bootOverlay.classList.add("hidden");
-                renderProximityData();
-
+                localStorage.setItem('gesagpro_agencias_cache', JSON.stringify(allAgencies));
+                renderZoneFilters();
+                if (userCoords) findClosestAgency();
             } catch (err) {
-                console.error("Error al cargar agencias:", err);
+                console.error("Error Firestore:", err);
                 bootOverlay.classList.add("hidden");
-                agencyList.innerHTML = `<p class="text-center text-rose-400 py-8 text-xs">Error al cargar agencias desde Firestore.</p>`;
             }
         }
 
-        function renderProximityData() {
+        // --- LÓGICA DE RUTAS Y MARCADORES GRISES ---
+        function findClosestAgency() {
             if (!userCoords || allAgencies.length === 0) return;
 
-            const queryText = inputSearch.value.toLowerCase().trim();
+            let agenciesToEvaluate = allAgencies;
+            if (currentZoneFilter !== "ALL") {
+                agenciesToEvaluate = allAgencies.filter(a => a.zona === currentZoneFilter);
+            }
 
-            // Calcular distancias con Haversine
-            const evaluated = allAgencies.map(agency => {
+            if (agenciesToEvaluate.length === 0) {
+                agencyName.textContent = "Sin agencias";
+                agencyAddress.textContent = `No hay agencias en ${currentZoneFilter}`;
+                agencyZone.textContent = "---";
+                distanceText.textContent = "-- Km";
+                setBorderState('warning');
+                zoneMarkersGroup.clearLayers(); // Limpiar marcadores grises
+                return;
+            }
+
+            const evaluated = agenciesToEvaluate.map(agency => {
                 const distKm = calculateDistance(userCoords.lat, userCoords.lng, agency.lat, agency.lng);
                 return { ...agency, distKm };
             }).sort((a, b) => a.distKm - b.distKm);
 
-            const filtered = evaluated.filter(a => {
-                if (!queryText) return true;
-                return a.idReal.toLowerCase().includes(queryText) ||
-                    a.direccion.toLowerCase().includes(queryText) ||
-                    a.zona.toLowerCase().includes(queryText);
-            });
+            const closest = evaluated[0];
+            
+            // Llenar el mapa con marcadores grises de las OTRAS agencias en la zona
+            zoneMarkersGroup.clearLayers();
+            if (currentZoneFilter !== "ALL" && !isManualSelection) {
+                const grayIcon = L.divIcon({
+                    html: `<div style="background-color: #334155; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0f172a; display: flex; align-items: center; justify-content: center; opacity: 0.8; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fa fa-store" style="color: #94a3b8; font-size: 10px;"></i></div>`,
+                    className: '', iconSize: [22, 22], iconAnchor: [11, 11]
+                });
 
-            if (filtered.length === 0) {
-                closestAgencyContainer.innerHTML = "";
-                agencyList.innerHTML = `<p class="text-center text-slate-500 py-8 text-xs">No se encontraron agencias.</p>`;
+                evaluated.forEach(ag => {
+                    if (ag.id !== closest.id) {
+                        const marker = L.marker([ag.lat, ag.lng], { icon: grayIcon }).addTo(zoneMarkersGroup);
+                        // Al tocar un marcador gris, lo seleccionamos como principal
+                        marker.on('click', () => {
+                            ag.distKm = calculateDistance(userCoords.lat, userCoords.lng, ag.lat, ag.lng);
+                            selectAgency(ag, true); // true = Selección manual
+                        });
+                    }
+                });
+            }
+
+            if (currentAgency && currentAgency.id === closest.id) {
+                currentAgency.distKm = closest.distKm;
+                updateTexts(closest);
+                return;
+            }
+            selectAgency(closest, false);
+        }
+
+        function selectAgency(agency, manual = false) {
+            currentAgency = agency;
+            isManualSelection = manual;
+            updateTexts(agency);
+            updateMapAndRoute(agency);
+        }
+
+        function updateTexts(agency) {
+            agencyInfoContainer.classList.add('opacity-0');
+            setTimeout(() => {
+                agencyName.textContent = agency.idReal;
+                agencyAddress.textContent = agency.direccion;
+                agencyZone.textContent = agency.zona;
+                
+                const distText = agency.distKm < 1 ? `${Math.round(agency.distKm * 1000)} Metros` : `${agency.distKm.toFixed(1)} Km`;
+                distanceText.textContent = distText;
+
+                agencyInfoContainer.classList.remove('opacity-0');
+            }, 150);
+        }
+
+        async function updateMapAndRoute(agency) {
+            if (!userCoords) return;
+
+            if (markerAgency) map.removeLayer(markerAgency);
+            if (markerUser) map.removeLayer(markerUser);
+            if (routeLine) map.removeLayer(routeLine);
+            if (accuracyCircle) map.removeLayer(accuracyCircle);
+
+            accuracyCircle = L.circle([userCoords.lat, userCoords.lng], {
+                radius: userAccuracy, color: '#3b82f6', fillColor: '#3b82f6', fillOpacity: 0.15, weight: 1, opacity: 0.5
+            }).addTo(map);
+
+            const userIcon = L.divIcon({ html: `<div style="width: 20px; height: 20px; background: #ef4444; border: 3px solid #111; border-radius: 50%; box-shadow: 0 0 0 rgba(239, 68, 68, 0.4); animation: pulse 2s infinite;"></div>`, className: '', iconSize: [20, 20], iconAnchor: [10, 10] });
+            markerUser = L.marker([userCoords.lat, userCoords.lng], { icon: userIcon }).addTo(map);
+
+            // El marcador seleccionado (Rojo brillante)
+            const agencyIcon = L.divIcon({
+                html: `<div style="background-color: #ef4444; width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff; box-shadow: 0 4px 15px rgba(239,68,68,0.6); display: flex; align-items: center; justify-content: center;"><i class="fa fa-store" style="transform: rotate(45deg); color: white; font-size: 14px;"></i></div>`,
+                className: '', iconSize: [34, 34], iconAnchor: [17, 34]
+            });
+            markerAgency = L.marker([agency.lat, agency.lng], { icon: agencyIcon }).addTo(map);
+
+            const bounds = L.latLngBounds([[userCoords.lat, userCoords.lng], [agency.lat, agency.lng]]);
+            if (isFirstLoad || isManualSelection) {
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+                isFirstLoad = false;
+            } else {
+                map.setView([userCoords.lat, userCoords.lng], map.getZoom(), { animate: true });
+            }
+
+            setBorderState('loading');
+            const url = `https://router.project-osrm.org/route/v1/driving/${userCoords.lng},${userCoords.lat};${agency.lng},${agency.lat}?overview=full&geometries=geojson`;
+            
+            try {
+                const data = await fetchOSRMWithRetry(url, 3); 
+                if (data && data.routes && data.routes.length > 0) {
+                    routeLine = L.geoJSON(data.routes[0].geometry, {
+                        style: { color: '#8b5cf6', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' }
+                    }).addTo(map);
+
+                    if (isFirstLoad || isManualSelection) map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+                    setBorderState('success'); 
+                    checkOffRoute(routeLine);
+                }
+            } catch (err) {
+                routeLine = L.polyline([[userCoords.lat, userCoords.lng], [agency.lat, agency.lng]], {color: '#8b5cf6', weight: 6, dashArray: '10, 10'}).addTo(map);
+                setBorderState('warning');
+            }
+        }
+
+        function checkOffRoute(routeGeoJson) {
+            routeWarning.classList.add("hidden");
+            setBorderState('success');
+
+            if (!routeGeoJson || !userCoords) return;
+
+            try {
+                const closestPoint = L.GeometryUtil.closest(map, routeGeoJson, [userCoords.lat, userCoords.lng]);
+                if (!closestPoint) return;
+                const distanceOffRoute = map.distance([userCoords.lat, userCoords.lng], closestPoint);
+
+                if (distanceOffRoute > 50) {
+                    routeWarning.classList.remove("hidden");
+                    setBorderState('warning'); 
+                }
+            } catch (e) { console.warn(e); }
+        }
+
+        async function fetchOSRMWithRetry(url, maxRetries) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(res => setTimeout(res, 1500));
+                }
+            }
+        }
+
+        function setBorderState(state) {
+            mapCircleWrapper.classList.remove('border-emerald-500', 'shadow-[0_0_60px_rgba(16,185,129,0.4)]', 'border-amber-500', 'shadow-[0_0_60px_rgba(245,158,11,0.4)]', 'border-rose-500', 'shadow-[0_0_60px_rgba(244,63,94,0.4)]', 'border-slate-700', 'shadow-none', 'animate-pulse-fast');
+            if (state === 'success') mapCircleWrapper.classList.add('border-emerald-500', 'shadow-[0_0_60px_rgba(16,185,129,0.4)]');
+            else if (state === 'warning') mapCircleWrapper.classList.add('border-amber-500', 'shadow-[0_0_60px_rgba(245,158,11,0.4)]', 'animate-pulse-fast');
+            else if (state === 'error') mapCircleWrapper.classList.add('border-rose-500', 'shadow-[0_0_60px_rgba(244,63,94,0.4)]');
+            else if (state === 'loading') mapCircleWrapper.classList.add('border-slate-600');
+        }
+
+        // --- BOTONES Y BUSCADOR ---
+        btnMyLocation.addEventListener("click", () => {
+            isManualSelection = false;
+            currentZoneFilter = "ALL";
+            document.querySelectorAll(".zone-chip").forEach(c => c.className = "zone-chip bg-[#111113] border border-slate-700 text-slate-300 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors hover:border-emerald-500");
+            document.querySelector('[data-zone="ALL"]').className = "zone-chip active bg-emerald-500 text-[#022c22] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors shadow-lg";
+            
+            inputSearch.value = "";
+            searchResults.classList.add("hidden");
+            if (userCoords) {
+                findClosestAgency();
+                btnMyLocation.classList.add("animate-ping");
+                setTimeout(() => btnMyLocation.classList.remove("animate-ping"), 500);
+            }
+        });
+
+        inputSearch.addEventListener("input", () => {
+            const query = inputSearch.value.toLowerCase().trim();
+            searchResults.innerHTML = "";
+
+            if (!query) {
+                searchResults.classList.add("hidden");
+                isManualSelection = false;
+                findClosestAgency();
                 return;
             }
 
-            // La más cercana es la primera del array ordenado global
-            const closest = evaluated[0];
-            renderClosestCard(closest);
+            const matches = allAgencies.filter(a => a.idReal.toLowerCase().includes(query) || a.direccion.toLowerCase().includes(query) || a.zona.toLowerCase().includes(query)).slice(0, 5);
 
-            // Listado general filtrado
-            agencyList.innerHTML = "";
-            filtered.forEach(agency => {
-                agencyList.appendChild(buildAgencyCard(agency));
+            if (matches.length === 0) {
+                searchResults.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center font-bold">No hay resultados</div>`;
+            } else {
+                matches.forEach(ag => {
+                    const div = document.createElement("div");
+                    div.className = "p-4 hover:bg-[#1a1a1c] cursor-pointer text-xs transition border-b border-slate-800/80 last:border-none flex items-center justify-between gap-3";
+                    div.innerHTML = `<div class="min-w-0"><div class="font-bold text-white text-sm truncate">${escapeHtml(ag.idReal)}</div><div class="text-slate-400 text-[10px] truncate mt-0.5">${escapeHtml(ag.direccion)}</div></div><i class="fa fa-chevron-right text-slate-600"></i>`;
+                    div.addEventListener("click", () => {
+                        inputSearch.value = ag.idReal;
+                        searchResults.classList.add("hidden");
+                        ag.distKm = calculateDistance(userCoords.lat, userCoords.lng, ag.lat, ag.lng);
+                        // Al buscar, limpiamos los marcadores grises de la zona
+                        zoneMarkersGroup.clearLayers();
+                        selectAgency(ag, true);
+                    });
+                    searchResults.appendChild(div);
+                });
+            }
+            searchResults.classList.remove("hidden");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!inputSearch.contains(e.target) && !searchResults.contains(e.target)) searchResults.classList.add("hidden");
+        });
+
+        btnNavigate.addEventListener("click", () => {
+            if (!currentAgency) return;
+            Swal.fire({
+                title: "¿Cómo deseas navegar?", showCancelButton: true, confirmButtonText: '<i class="fa fa-map mr-1"></i> Maps', cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze', confirmButtonColor: "#10b981", cancelButtonColor: "#1e293b", background: "#111113", color: "#f8fafc", reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) window.open(`https://www.google.com/maps/dir/?api=1&destination=${currentAgency.lat},${currentAgency.lng}`, "_blank");
+                else if (result.dismiss === Swal.DismissReason.cancel) window.open(`https://waze.com/ul?ll=${currentAgency.lat},${currentAgency.lng}&navigate=yes`, "_blank");
             });
-        }
+        });
 
-        function renderClosestCard(agency) {
-            
-            closestAgencyContainer.innerHTML = `
-            <div class="bg-gradient-to-br from-indigo-900/90 to-slate-900 border border-indigo-500/30 rounded-[2rem] p-6 shadow-2xl relative overflow-hidden">
-                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="flex justify-between items-start mb-3">
-                    <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider border border-indigo-500/30">
-                        Más cercana a ti
-                    </span>
-                    <span class="text-emerald-400 font-mono font-black text-sm">
-                        ${formatDistance(agency.distKm)}
-                    </span>
-                </div>
-                <h2 class="text-2xl font-black text-white mb-1">${escapeHtml(agency.idReal)}</h2>
-                <p class="text-xs text-slate-400 mb-6 flex items-center gap-2">
-                    <i class="fa fa-location-dot text-indigo-400"></i> ${escapeHtml(agency.direccion)}
-                </p>
-
-                                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" data-nav-lat="${agency.lat}" data-nav-lng="${agency.lng}"
-                       class="py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 active:scale-95">
-                        <i class="fa fa-diamond-turn-right"></i> Navegar
-                    </button>
-                    <button type="button" disabled
-                       class="py-3 px-4 bg-slate-800 text-slate-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
-                        <i class="fa fa-route"></i> Próximamente
-                    </button>
-                </div>
-
-            </div>
-        `;
-        }
-
-        function buildAgencyCard(agency) {
-            
-            const card = document.createElement("div");
-            card.className = "bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-4 transition";
-
-            card.innerHTML = `
-            <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-indigo-400 font-black text-xs shrink-0">
-                    <i class="fa fa-store"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h4 class="font-bold text-sm text-white truncate">${escapeHtml(agency.idReal)}</h4>
-                        <span class="text-[9px] font-mono text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">${escapeHtml(agency.zona)}</span>
-                    </div>
-                    <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(agency.direccion)}</p>
-                </div>
-            </div>
-
-                        <div class="flex items-center gap-3 shrink-0">
-                <div class="text-right">
-                    <span class="block text-xs font-black text-emerald-400 font-mono">${formatDistance(agency.distKm)}</span>
-                </div>
-                <button type="button" data-nav-lat="${agency.lat}" data-nav-lng="${agency.lng}"
-                   class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white flex items-center justify-center transition text-xs"
-                   title="Navegar (Google Maps / Waze)">
-                    <i class="fa fa-location-arrow"></i>
-                </button>
-            </div>
-        `;
-            return card;
-        }
+        document.getElementById("btnDetails").addEventListener("click", () => {
+            if (!currentAgency) return;
+            Swal.fire({
+                title: `<span class="text-lg font-bold">${escapeHtml(currentAgency.idReal)}</span>`,
+                html: `<div class="text-left text-sm space-y-3 mt-4 text-slate-300"><div class="bg-[#09090b] p-3 rounded-xl border border-slate-800"><p class="text-[10px] uppercase text-slate-500 font-bold mb-1">Dirección</p><p class="font-medium">${escapeHtml(currentAgency.direccion)}</p></div><div class="bg-[#09090b] p-3 rounded-xl border border-slate-800"><p class="text-[10px] uppercase text-slate-500 font-bold mb-1">Zona</p><p class="font-medium text-emerald-400">${escapeHtml(currentAgency.zona)}</p></div></div>`,
+                confirmButtonText: 'Cerrar', confirmButtonColor: '#10b981', background: '#111113', color: '#f8fafc'
+            });
+        });
 
         function calculateDistance(lat1, lon1, lat2, lon2) {
-            const R = 6371; // Radio de la tierra en km
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a =
-                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return R * c;
+            const R = 6371; const dLat = (lat2 - lat1) * Math.PI / 180; const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
         }
-
-        function formatDistance(km) {
-            if (km < 1) return `${Math.round(km * 1000)} m`;
-            return `${km.toFixed(1)} km`;
-        }
-
-        function escapeHtml(str) {
-            return String(str ?? "").replace(/[&<>"']/g, (c) => ({
-                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-            }[c]));
-        }
-
-        inputSearch.addEventListener("input", () => renderProximityData());
-    
-    // ════════════════════════════════════════════════════════
-    // Delegación de eventos para botones "Navegar"
-    // (una sola vez — sobrevive a cambios de innerHTML)
-    // ════════════════════════════════════════════════════════
-    closestAgencyContainer.addEventListener("click", handleNavClick);
-    agencyList.addEventListener("click", handleNavClick);
-
-    function handleNavClick(e) {
-        const btn = e.target.closest("[data-nav-lat]");
-        if (!btn) return;
-        e.preventDefault();
-        const lat = parseFloat(btn.dataset.navLat);
-        const lng = parseFloat(btn.dataset.navLng);
-        openNavigation(lat, lng);
-    }
-
-        // ════════════════════════════════════════════════════════
-    // NAVEGACIÓN — Picker Google Maps / Waze
-    // ════════════════════════════════════════════════════════
-    function openNavigation(lat, lng) {
-        if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return;
-
-        Swal.fire({
-            title: "¿Cómo deseas navegar?",
-            text: "Selecciona tu aplicación de mapas preferida",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: '<i class="fa fa-map mr-1"></i> Google Maps',
-            cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
-            confirmButtonColor: "#2563eb",
-            cancelButtonColor: "#00d7ff",
-            background: "#0f172a",
-            color: "#f8fafc",
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.open(
-                    `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
-                    "_blank",
-                    "noopener,noreferrer"
-                );
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                window.open(
-                    `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
-                    "_blank",
-                    "noopener,noreferrer"
-                );
-            }
-        });
-    }
+        function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
     </script>
 </body>
-
-</html>
+</html>  
 
 
 ================================================================================
@@ -1527,8 +1799,7 @@ ARCHIVO: configuracion.html
 
     <!-- Librerías -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+   
     <!-- Lógica Principal -->
     <script type="module">
         import { initSidebar } from "./js/sidebar.js";
@@ -1589,13 +1860,10 @@ ARCHIVO: configuracion.html
         const btnSaveSingleIcon = document.getElementById("btnSaveSingleIcon");
         const btnSaveSingleText = document.getElementById("btnSaveSingleText");
 
-        const userRoleSpan = document.getElementById("userRole");
-
         let parsedAgencies = [];
         let selectedFile = null;
         let activeTab = "excel";
         let existingZones = [];
-        let isAdmin = false;
 
         const TAB_ACTIVE = "tab-btn flex items-center gap-2 py-3 px-5 text-xs font-bold border-b-2 border-brand-500 text-brand-400 transition-all";
         const TAB_INACTIVE = "tab-btn flex items-center gap-2 py-3 px-5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all";
@@ -3567,13 +3835,13 @@ ARCHIVO: index.html
 ================================================================================
 
 <!DOCTYPE html>
-<html lang="es" class="h-full bg-slate-900">
+<html lang="es" class="h-full bg-[#09090b]">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dev Pedro Garcia V2.1 | Dashboard</title>
-<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -3581,10 +3849,14 @@ ARCHIVO: index.html
             theme: {
                 extend: {
                     colors: {
+                        // Mapeamos "brand" a Esmeralda para no tocar todo el HTML
                         brand: {
-                            50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1',
-                            600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81',
+                            50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981',
+                            600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b',
                         }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                     }
                 }
             }
@@ -3596,31 +3868,45 @@ ARCHIVO: index.html
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
         .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
         .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Patrón de puntos de fondo (Estilo Linear/Vercel) */
+        .bg-dots {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
     </style>
 </head>
 
-<body class="h-full bg-slate-950 text-slate-100 flex overflow-hidden antialiased">
+<body class="h-full bg-[#09090b] text-slate-100 flex overflow-hidden antialiased relative">
+
+    <!-- EFECTOS DE FONDO (Destellos y Grid) -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-teal-600/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="fixed inset-0 bg-dots pointer-events-none"></div>
 
     <!-- OVERLAY DE VERIFICACIÓN INICIAL -->
-    <div id="bootOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
-        <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+    <div id="bootOverlay" class="fixed inset-0 bg-[#09090b] z-[100] flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Cargando Panel...</p>
     </div>
 
     <!-- SIDEBAR -->
-
-    <div id="sidebar-container" class="h-full flex shrink-0"></div>
+    <div id="sidebar-container" class="h-full flex shrink-0 relative z-20"></div>
 
     <!-- ÁREA PRINCIPAL -->
-    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
 
-        <header class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
+        <header class="h-16 bg-[#09090b]/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
             <div class="flex items-center gap-4">
                 <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base" aria-label="Abrir menú">
                     <i class="fa fa-bars"></i>
@@ -3632,34 +3918,34 @@ ARCHIVO: index.html
             </div>
 
             <div class="flex-1 max-w-md">
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs">
+                <div class="relative group">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs transition-colors group-focus-within:text-emerald-400">
                         <i class="fa fa-magnifying-glass"></i>
                     </span>
-                    <input id="searchInput" type="text"
-                        placeholder="Buscar por código, zona o dirección..."
+                    <input id="searchInput" type="text" placeholder="Buscar por código, zona o dirección..."
                         autocomplete="off" spellcheck="false"
-                        class="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all shadow-inner" />
+                        class="w-full bg-[#111113] border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all shadow-inner hover:border-slate-700" />
                 </div>
             </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto px-6 py-6 custom-scroll bg-slate-950">
+        <main class="flex-1 overflow-y-auto px-6 py-6 custom-scroll">
 
-            <!-- KPIs -->
-            <!-- KPIs (Hacemos que las tarjetas de Activas e Inactivas funcionen como botones de filtro) -->
+            <!-- KPIs (Filtros) -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                <div id="filterCardTotal" class="bg-slate-900/60 border border-brand-500/40 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-slate-900">
+                <div id="filterCardTotal"
+                    class="bg-[#111113] border border-emerald-500/40 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-[#18181b] shadow-lg shadow-emerald-500/5">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Agencias</p>
-                        <h3 class="text-2xl font-black text-slate-100 mt-0.5" id="totalBadge">0</h3>
+                        <h3 class="text-2xl font-black text-white mt-0.5" id="totalBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-400 border border-brand-500/20 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                         <i class="fa fa-store text-base"></i>
                     </div>
                 </div>
 
-                <div id="filterCardActive" class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-emerald-500/40">
+                <div id="filterCardActive"
+                    class="bg-[#111113] border border-slate-800 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-emerald-500/40 hover:bg-[#18181b]">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Activas</p>
                         <h3 class="text-2xl font-black text-emerald-400 mt-0.5" id="activeBadge">0</h3>
@@ -3669,7 +3955,8 @@ ARCHIVO: index.html
                     </div>
                 </div>
 
-                <div id="filterCardInactive" class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-rose-500/40">
+                <div id="filterCardInactive"
+                    class="bg-[#111113] border border-slate-800 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:border-rose-500/40 hover:bg-[#18181b]">
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Inactivas</p>
                         <h3 class="text-2xl font-black text-rose-400 mt-0.5" id="inactiveBadge">0</h3>
@@ -3684,7 +3971,7 @@ ARCHIVO: index.html
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Listado Registrado</h3>
                 <a href="configuracion.html" data-admin-only
-                    class="bg-brand-600 hover:bg-brand-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center gap-2">
+                    class="bg-emerald-500 hover:bg-emerald-400 text-[#09090b] px-4 py-2.5 rounded-xl text-xs font-black transition-all shadow-[0_4px_20px_-4px_rgba(16,185,129,0.4)] hover:shadow-[0_4px_25px_-4px_rgba(16,185,129,0.6)] active:scale-95 flex items-center gap-2">
                     <i class="fa fa-plus text-xs"></i>
                     <span>Nueva Agencia</span>
                 </a>
@@ -3692,71 +3979,74 @@ ARCHIVO: index.html
 
             <!-- LOADING -->
             <div id="loading" class="text-center py-16">
-                <i class="fa fa-circle-notch animate-spin text-3xl text-brand-500 mb-3"></i>
+                <i class="fa fa-circle-notch animate-spin text-3xl text-emerald-500 mb-3"></i>
                 <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos Firestore...</p>
             </div>
 
-            <!-- GRID -->
+            <!-- GRID DE AGENCIAS -->
             <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12"></div>
 
         </main>
     </div>
 
     <!-- MODAL EDITAR AGENCIA -->
-    <div id="editModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
+    <div id="editModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
+        <div class="bg-[#111113] border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl relative overflow-hidden">
+            <!-- Brillo superior del modal -->
+            <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
+
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i class="fa fa-pen-to-square text-brand-400"></i>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa fa-pen-to-square text-emerald-400"></i>
                     Editar Agencia
                 </h3>
-                <button id="btnCloseEditModal" class="text-slate-400 hover:text-white" aria-label="Cerrar">
+                <button id="btnCloseEditModal" class="text-slate-400 hover:text-white transition-colors" aria-label="Cerrar">
                     <i class="fa fa-xmark"></i>
                 </button>
             </div>
 
-            <form id="editForm" class="space-y-3 text-xs" novalidate>
+            <form id="editForm" class="space-y-4 text-xs" novalidate>
                 <input type="hidden" id="editDocId">
 
                 <div>
-                    <label class="block font-bold text-slate-400 mb-1 uppercase">ID Real</label>
+                    <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">ID Real</label>
                     <input type="text" id="editIdReal" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500">
+                        class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600">
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-400 mb-1 uppercase">Zona</label>
+                    <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Zona</label>
                     <input type="text" id="editZona" list="zonesDatalist" required
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500 font-bold uppercase">
+                        class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-bold uppercase placeholder:text-slate-600">
                     <datalist id="zonesDatalist"></datalist>
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-400 mb-1 uppercase">Dirección</label>
+                    <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Dirección</label>
                     <input type="text" id="editDireccion"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500">
+                        class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-slate-400 mb-1 uppercase">Latitud</label>
+                        <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Latitud</label>
                         <input type="number" step="any" id="editLat"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500">
+                            class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-400 mb-1 uppercase">Longitud</label>
+                        <label class="block font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Longitud</label>
                         <input type="number" step="any" id="editLng"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-500">
+                            class="w-full bg-[#09090b] border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600">
                     </div>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <div class="flex justify-end gap-2 pt-4 border-t border-slate-800 mt-2">
                     <button type="button" id="btnCancelEdit"
-                        class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl">
+                        class="px-5 py-2.5 bg-[#09090b] border border-slate-800 hover:border-slate-600 text-slate-300 font-semibold rounded-xl transition-all">
                         Cancelar
                     </button>
                     <button type="submit" id="btnSaveEdit"
-                        class="px-4 py-2 bg-brand-600 hover:bg-brand-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-bold rounded-xl flex items-center gap-2">
+                        class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-[#09090b] font-black rounded-xl flex items-center gap-2 shadow-[0_4px_15px_-4px_rgba(16,185,129,0.4)] transition-all">
                         <i class="fa fa-floppy-disk" id="btnSaveEditIcon"></i>
                         <span id="btnSaveEditText">Guardar Cambios</span>
                     </button>
@@ -3765,68 +4055,51 @@ ARCHIVO: index.html
         </div>
     </div>
 
-    <!-- SCRIPT PRINCIPAL -->
+    <!-- SCRIPT PRINCIPAL (Lógica intacta) -->
     <script type="module">
-    import { initSidebar } from "./js/sidebar.js";
-    initSidebar("sidebar-container");
-
+        import { initSidebar } from "./js/sidebar.js";
+        initSidebar("sidebar-container");
         import { db, auth } from "./js/firebase/firebase.init.js";
-
-        import {
-            collection,
-            doc,
-            getDoc,
-            getDocs,
-            updateDoc,
-            deleteDoc,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-        import {
-            onAuthStateChanged,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {collection, doc, getDoc, getDocs, updateDoc, deleteDoc, serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         // ────────────────────────────────────────────────
         // DOM
         // ────────────────────────────────────────────────
-        const bootOverlay     = document.getElementById("bootOverlay");
-        const agenciesList    = document.getElementById("agenciesList");
-        const searchInput     = document.getElementById("searchInput");
-        const totalBadge      = document.getElementById("totalBadge");
-        const activeBadge     = document.getElementById("activeBadge");
-        const inactiveBadge   = document.getElementById("inactiveBadge");
-        const loading         = document.getElementById("loading");
-      
+        const bootOverlay = document.getElementById("bootOverlay");
+        const agenciesList = document.getElementById("agenciesList");
+        const searchInput = document.getElementById("searchInput");
+        const totalBadge = document.getElementById("totalBadge");
+        const activeBadge = document.getElementById("activeBadge");
+        const inactiveBadge = document.getElementById("inactiveBadge");
+        const loading = document.getElementById("loading");
+
         // Modal editar
-        const editModal       = document.getElementById("editModal");
-        const editForm        = document.getElementById("editForm");
-        const editDocId       = document.getElementById("editDocId");
-        const editIdReal      = document.getElementById("editIdReal");
-        const editZona        = document.getElementById("editZona");
-        const editDireccion   = document.getElementById("editDireccion");
-        const editLat         = document.getElementById("editLat");
-        const editLng         = document.getElementById("editLng");
-        const zonesDatalist   = document.getElementById("zonesDatalist");
-        const btnSaveEdit     = document.getElementById("btnSaveEdit");
+        const editModal = document.getElementById("editModal");
+        const editForm = document.getElementById("editForm");
+        const editDocId = document.getElementById("editDocId");
+        const editIdReal = document.getElementById("editIdReal");
+        const editZona = document.getElementById("editZona");
+        const editDireccion = document.getElementById("editDireccion");
+        const editLat = document.getElementById("editLat");
+        const editLng = document.getElementById("editLng");
+        const zonesDatalist = document.getElementById("zonesDatalist");
+        const btnSaveEdit = document.getElementById("btnSaveEdit");
         const btnSaveEditText = document.getElementById("btnSaveEditText");
         const btnSaveEditIcon = document.getElementById("btnSaveEditIcon");
 
         // ────────────────────────────────────────────────
         // ESTADO
         // ────────────────────────────────────────────────
-        let allAgencies   = [];
-        let isAdmin       = false;
-        let currentUser   = null;
+        let allAgencies = [];
+        let isAdmin = false;
+        let currentUser = null;
         let currentStatusFilter = "ALL";
 
-        // Referencias a las tarjetas de filtro KPI
         const filterCardTotal = document.getElementById("filterCardTotal");
         const filterCardActive = document.getElementById("filterCardActive");
         const filterCardInactive = document.getElementById("filterCardInactive");
 
-
-        // Eventos para filtrar al hacer clic en las tarjetas de KPIs
         filterCardTotal.addEventListener("click", () => {
             currentStatusFilter = "ALL";
             updateFilterCardStyles();
@@ -3846,9 +4119,9 @@ ARCHIVO: index.html
         });
 
         function updateFilterCardStyles() {
-            filterCardTotal.className = `bg-slate-900/60 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'ALL' ? 'border-brand-500 bg-slate-900' : 'border-slate-800/80'}`;
-            filterCardActive.className = `bg-slate-900/60 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'ACTIVE' ? 'border-emerald-500 bg-slate-900' : 'border-slate-800/80'}`;
-            filterCardInactive.className = `bg-slate-900/60 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'INACTIVE' ? 'border-rose-500 bg-slate-900' : 'border-slate-800/80'}`;
+            filterCardTotal.className = `bg-[#111113] p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'ALL' ? 'border-emerald-500/40 shadow-lg shadow-emerald-500/5 bg-[#18181b]' : 'border-slate-800'}`;
+            filterCardActive.className = `bg-[#111113] p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'ACTIVE' ? 'border-emerald-500/40 shadow-lg shadow-emerald-500/5 bg-[#18181b]' : 'border-slate-800'}`;
+            filterCardInactive.className = `bg-[#111113] p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${currentStatusFilter === 'INACTIVE' ? 'border-rose-500/40 shadow-lg shadow-rose-500/5 bg-[#18181b]' : 'border-slate-800'}`;
         }
 
         // ────────────────────────────────────────────────
@@ -3870,7 +4143,10 @@ ARCHIVO: index.html
                         icon: 'error',
                         title: '¡Error!',
                         text: 'Tu cuenta no está registrada. Contacta al administrador.',
-                        confirmButtonText: 'Aceptar'
+                        confirmButtonText: 'Aceptar',
+                        confirmButtonColor: '#10b981',
+                        background: '#111113',
+                        color: '#f8fafc'
                     });
                     await signOut(auth);
                     window.location.replace("login.html");
@@ -3884,37 +4160,46 @@ ARCHIVO: index.html
                         icon: 'error',
                         title: '¡Error!',
                         text: 'Tu usuario ha sido inhabilitado.',
-                        confirmButtonText: 'Aceptar'
+                        confirmButtonText: 'Aceptar',
+                        confirmButtonColor: '#10b981',
+                        background: '#111113',
+                        color: '#f8fafc'
                     });
                     await signOut(auth);
                     window.location.replace("login.html");
                     return;
                 }
 
+                const { promptSuggestionsIfDue } = await import("./js/sugerencias-modal.js");
+                await promptSuggestionsIfDue({
+                    uid: user.uid,
+                    isAdmin: userData.role === "admin",
+                    modulos: Array.isArray(userData.modulos) ? userData.modulos : []
+                });
+
                 isAdmin = userData.role === "admin";
-              
-                // Ocultar elementos solo-admin para viewers
+
                 if (!isAdmin) {
                     document.querySelectorAll("[data-admin-only]").forEach(el => el.remove());
                 }
 
-                // Ocultar overlay inicial
                 bootOverlay.classList.add("hidden");
-
-                // Cargar datos
                 await loadAgencies();
 
             } catch (err) {
                 Swal.fire({
-                        icon: 'error',
-                        title: '¡Error!',
-                        text: 'Error al verificar tus credenciales.',
-                        confirmButtonText: 'Aceptar'
-                    });
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: 'Error al verificar tus credenciales.',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
+                });
                 window.location.replace("login.html");
             }
         });
-    
+
         // ────────────────────────────────────────────────
         // CARGA DE AGENCIAS
         // ────────────────────────────────────────────────
@@ -3930,7 +4215,6 @@ ARCHIVO: index.html
                     allAgencies.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                // Ordenar por idReal ascendente
                 allAgencies.sort((a, b) => {
                     const aKey = String(a.idReal ?? "").toLowerCase();
                     const bKey = String(b.idReal ?? "").toLowerCase();
@@ -3961,7 +4245,6 @@ ARCHIVO: index.html
         function renderAgencies(agencies) {
             agenciesList.innerHTML = "";
 
-            // KPIs siempre sobre el total, no sobre lo filtrado
             const total = allAgencies.length;
             const activeCount = allAgencies.filter(a => a.enabled !== false).length;
             totalBadge.innerText = total;
@@ -3970,7 +4253,7 @@ ARCHIVO: index.html
 
             if (agencies.length === 0) {
                 agenciesList.innerHTML = `
-                    <div class="col-span-full text-center py-16 bg-slate-900/40 rounded-2xl border border-dashed border-slate-800">
+                    <div class="col-span-full text-center py-16 bg-[#111113] rounded-2xl border border-dashed border-slate-800">
                         <i class="fa fa-store-slash text-3xl text-slate-600 mb-3"></i>
                         <p class="text-slate-300 font-bold text-sm">No se encontraron agencias</p>
                         <p class="text-slate-500 text-xs mt-1">Intenta con otro término de búsqueda.</p>
@@ -3993,41 +4276,37 @@ ARCHIVO: index.html
             const lng = agency.lng;
             const address = agency.direccion || "";
 
-            
-
             const card = document.createElement("div");
-            card.className = `group relative p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-3 ${
-                !isEnabled
-                    ? "bg-slate-900/30 border-slate-800/50 opacity-60"
-                    : "bg-slate-900/70 border-slate-800/80 hover:border-brand-500/40 hover:shadow-xl hover:shadow-brand-500/5 hover:-translate-y-1"
-            }`;
+            card.className = `group relative p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-3 ${!isEnabled
+                ? "bg-[#111113] border-slate-800/50 opacity-60"
+                : "bg-[#111113] border-slate-800 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/5 hover:-translate-y-1"
+                }`;
 
             card.innerHTML = `
                 <div>
                     <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs tracking-wider shrink-0 ${
-                                isEnabled
-                                    ? "bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-500/20"
-                                    : "bg-slate-800 text-slate-500"
-                            }">
+                            <!-- AVATAR ESTILO BOTÓN (Fondo esmeralda sólido, texto oscuro) -->
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs tracking-wider shrink-0 ${isEnabled
+                    ? "bg-emerald-500 text-[#09090b] shadow-[0_4px_15px_-4px_rgba(16,185,129,0.4)]"
+                    : "bg-slate-800 text-slate-500"
+                }">
                                 ${escapeHtml(initial)}
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-sm text-slate-100 truncate group-hover:text-brand-400 transition-colors">
+                                <h4 class="font-bold text-sm text-slate-100 truncate group-hover:text-emerald-400 transition-colors">
                                     ${escapeHtml(String(name))}
                                 </h4>
-                                <span class="inline-block text-[10px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/50 mt-0.5">
+                                <span class="inline-block text-[10px] font-mono text-slate-400 bg-[#09090b] px-2 py-0.5 rounded-md border border-slate-800 mt-0.5">
                                     ${escapeHtml(zone)}
                                 </span>
                             </div>
                         </div>
 
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider shrink-0 ${
-                            isEnabled
-                                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
-                        }">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider shrink-0 ${isEnabled
+                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                    : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                }">
                             <span class="w-1.5 h-1.5 rounded-full ${isEnabled ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}"></span>
                             ${isEnabled ? "Activa" : "Inactiva"}
                         </span>
@@ -4037,13 +4316,13 @@ ARCHIVO: index.html
                         <div class="space-y-1.5 pt-2.5 border-t border-slate-800/60 text-xs text-slate-400">
                             ${address ? `
                                 <p class="flex items-center gap-2 truncate text-[11px]">
-                                    <i class="fa fa-location-dot text-brand-400 w-3.5 text-center shrink-0"></i>
+                                    <i class="fa fa-location-dot text-emerald-400 w-3.5 text-center shrink-0"></i>
                                     <span class="truncate">${escapeHtml(address)}</span>
                                 </p>
                             ` : ""}
                             ${agency.telefono ? `
                                 <p class="flex items-center gap-2 text-[11px]">
-                                    <i class="fa fa-phone text-brand-400 w-3.5 text-center shrink-0"></i>
+                                    <i class="fa fa-phone text-emerald-400 w-3.5 text-center shrink-0"></i>
                                     <span>${escapeHtml(String(agency.telefono))}</span>
                                 </p>
                             ` : ""}
@@ -4057,9 +4336,9 @@ ARCHIVO: index.html
                     </span>
 
                     <div class="flex items-center gap-1 shrink-0">
-                                               ${(lat && lng) || address ? `
+                        ${(lat && lng) || address ? `
                             <button type="button" data-action="navigate" data-id="${escapeHtml(agency.id)}"
-                               class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:bg-brand-600 hover:text-white flex items-center justify-center transition-all text-xs"
+                               class="w-7 h-7 rounded-lg bg-[#09090b] border border-slate-800 text-slate-300 hover:bg-emerald-500 hover:text-[#09090b] hover:border-emerald-500 flex items-center justify-center transition-all text-xs"
                                title="Navegar (Google Maps / Waze)">
                                 <i class="fa fa-map-location-dot"></i>
                             </button>
@@ -4067,21 +4346,20 @@ ARCHIVO: index.html
 
                         ${isAdmin ? `
                             <button data-action="edit" data-id="${escapeHtml(agency.id)}"
-                                class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center transition-all text-xs"
+                                class="w-7 h-7 rounded-lg bg-[#09090b] border border-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center transition-all text-xs"
                                 title="Editar">
                                 <i class="fa fa-pen"></i>
                             </button>
                             <button data-action="toggle" data-id="${escapeHtml(agency.id)}"
-                                class="w-7 h-7 rounded-lg flex items-center justify-center transition-all text-xs ${
-                                    isEnabled
-                                        ? "bg-slate-800 text-amber-400 hover:bg-amber-500/20"
-                                        : "bg-slate-800 text-emerald-400 hover:bg-emerald-500/20"
-                                }"
+                                class="w-7 h-7 rounded-lg flex items-center justify-center transition-all text-xs bg-[#09090b] border border-slate-800 ${isEnabled
+                        ? "text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/50"
+                        : "text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/50"
+                    }"
                                 title="${isEnabled ? "Inhabilitar" : "Habilitar"}">
                                 <i class="fa ${isEnabled ? "fa-ban" : "fa-check"}"></i>
                             </button>
                             <button data-action="delete" data-id="${escapeHtml(agency.id)}"
-                                class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:bg-rose-500/20 hover:text-rose-400 flex items-center justify-center transition-all text-xs"
+                                class="w-7 h-7 rounded-lg bg-[#09090b] border border-slate-800 text-slate-400 hover:bg-rose-500/20 hover:text-rose-400 hover:border-rose-500/50 flex items-center justify-center transition-all text-xs"
                                 title="Eliminar">
                                 <i class="fa fa-trash-can"></i>
                             </button>
@@ -4094,33 +4372,33 @@ ARCHIVO: index.html
         }
 
         // ────────────────────────────────────────────────
-        // DELEGACIÓN DE EVENTOS (Edit / Toggle / Delete)
+        // DELEGACIÓN DE EVENTOS
         // ────────────────────────────────────────────────
         agenciesList.addEventListener("click", (e) => {
             const btn = e.target.closest("button[data-action]");
             if (!btn) return;
 
             const action = btn.dataset.action;
-            const id     = btn.dataset.id;
+            const id = btn.dataset.id;
             const agency = allAgencies.find(a => a.id === id);
             if (!agency) return;
 
-            if (action === "edit")     openEditModal(agency);
-            if (action === "toggle")   toggleAgencyStatus(agency);
-            if (action === "delete")   deleteAgency(agency);
-            if (action === "navigate") openNavigation(agency);   // 🔧 NEW
+            if (action === "edit") openEditModal(agency);
+            if (action === "toggle") toggleAgencyStatus(agency);
+            if (action === "delete") deleteAgency(agency);
+            if (action === "navigate") openNavigation(agency);
         });
 
         // ────────────────────────────────────────────────
         // EDITAR
         // ────────────────────────────────────────────────
         function openEditModal(agency) {
-            editDocId.value     = agency.id;
-            editIdReal.value    = agency.idReal || "";
-            editZona.value      = agency.zona || "";
+            editDocId.value = agency.id;
+            editIdReal.value = agency.idReal || "";
+            editZona.value = agency.zona || "";
             editDireccion.value = agency.direccion || "";
-            editLat.value       = agency.lat ?? "";
-            editLng.value       = agency.lng ?? "";
+            editLat.value = agency.lat ?? "";
+            editLng.value = agency.lng ?? "";
             editModal.classList.remove("hidden");
             setTimeout(() => editIdReal.focus(), 50);
         }
@@ -4148,21 +4426,24 @@ ARCHIVO: index.html
             if (!id) return;
 
             const payload = {
-                idReal:    editIdReal.value.trim(),
-                zona:      editZona.value.trim().toUpperCase(),
+                idReal: editIdReal.value.trim(),
+                zona: editZona.value.trim().toUpperCase(),
                 direccion: editDireccion.value.trim(),
-                lat:       parseFloat(editLat.value) || 0,
-                lng:       parseFloat(editLng.value) || 0,
+                lat: parseFloat(editLat.value) || 0,
+                lng: parseFloat(editLng.value) || 0,
                 updatedAt: serverTimestamp()
             };
 
             if (!payload.idReal || !payload.zona) {
                 Swal.fire({
-                        icon: 'warning',
-                        title: 'warning!',
-                        text: 'ID Real y Zona son obligatorios.',
-                        confirmButtonText: 'Aceptar'
-                    });
+                    icon: 'warning',
+                    title: 'Atención',
+                    text: 'ID Real y Zona son obligatorios.',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
+                });
                 return;
             }
 
@@ -4173,7 +4454,6 @@ ARCHIVO: index.html
             try {
                 await updateDoc(doc(db, "agencias", id), payload);
 
-                // Actualizar array local
                 const idx = allAgencies.findIndex(a => a.id === id);
                 if (idx !== -1) {
                     allAgencies[idx] = { ...allAgencies[idx], ...payload };
@@ -4183,11 +4463,14 @@ ARCHIVO: index.html
                 applyFilters();
             } catch (err) {
                 Swal.fire({
-                        icon: 'error',
-                        title: '¡Error!',
-                        text: 'No se pudieron guardar los cambios.',
-                        confirmButtonText: 'Aceptar'
-                    });
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: 'No se pudieron guardar los cambios.',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
+                });
             } finally {
                 btnSaveEdit.disabled = false;
                 btnSaveEditText.textContent = "Guardar Cambios";
@@ -4198,139 +4481,147 @@ ARCHIVO: index.html
         // ────────────────────────────────────────────────
         // HABILITAR / INHABILITAR
         // ────────────────────────────────────────────────
-
         async function toggleAgencyStatus(agency) {
-    const isEnabled = agency.enabled !== false;
-    const action = isEnabled ? "inhabilitar" : "habilitar";
-    const label = agency.idReal || agency.id;
+            const isEnabled = agency.enabled !== false;
+            const action = isEnabled ? "inhabilitar" : "habilitar";
+            const label = agency.idReal || agency.id;
 
-    const result = await Swal.fire({
-        title: `¿${isEnabled ? "Inhabilitar" : "Habilitar"} agencia?`,
-        html: `¿Seguro que deseas ${action} la agencia <strong>"${label}"</strong>?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: isEnabled ? '#dc2626' : '#16a34a',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: isEnabled
-            ? 'Sí, inhabilitar'
-            : 'Sí, habilitar',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        focusCancel: true
-    });
+            const result = await Swal.fire({
+                title: `¿${isEnabled ? "Inhabilitar" : "Habilitar"} agencia?`,
+                html: `¿Seguro que deseas ${action} la agencia <strong>"${label}"</strong>?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: isEnabled ? '#dc2626' : '#10b981',
+                cancelButtonColor: '#334155',
+                confirmButtonText: isEnabled ? 'Sí, inhabilitar' : 'Sí, habilitar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true,
+                focusCancel: true,
+                background: '#111113',
+                color: '#f8fafc'
+            });
 
-    if (!result.isConfirmed) return;
+            if (!result.isConfirmed) return;
 
-    try {
-        Swal.fire({
-            title: 'Actualizando estado...',
-            text: 'Por favor, espera.',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            didOpen: () => Swal.showLoading()
-        });
+            try {
+                Swal.fire({
+                    title: 'Actualizando estado...',
+                    text: 'Por favor, espera.',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    background: '#111113',
+                    color: '#f8fafc',
+                    didOpen: () => Swal.showLoading()
+                });
 
-        const newStatus = !isEnabled;
+                const newStatus = !isEnabled;
 
-        await updateDoc(doc(db, "agencias", agency.id), {
-            enabled: newStatus,
-            updatedAt: serverTimestamp()
-        });
+                await updateDoc(doc(db, "agencias", agency.id), {
+                    enabled: newStatus,
+                    updatedAt: serverTimestamp()
+                });
 
-        const idx = allAgencies.findIndex(a => a.id === agency.id);
+                const idx = allAgencies.findIndex(a => a.id === agency.id);
 
-        if (idx !== -1) {
-            allAgencies[idx].enabled = newStatus;
+                if (idx !== -1) {
+                    allAgencies[idx].enabled = newStatus;
+                }
+
+                applyFilters();
+
+                await Swal.fire({
+                    icon: 'success',
+                    title: newStatus ? '¡Agencia habilitada!' : '¡Agencia inhabilitada!',
+                    text: newStatus
+                        ? `La agencia "${label}" está habilitada nuevamente.`
+                        : `La agencia "${label}" ha sido inhabilitada correctamente.`,
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc',
+                    timer: 2500,
+                    timerProgressBar: true
+                });
+
+            } catch (err) {
+                console.error('Error al cambiar el estado de la agencia:', err);
+                Swal.fire({
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: 'No se pudo cambiar el estado de la agencia. Inténtalo nuevamente.',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
+                });
+            }
         }
-
-        applyFilters();
-
-        await Swal.fire({
-            icon: 'success',
-            title: newStatus ? '¡Agencia habilitada!' : '¡Agencia inhabilitada!',
-            text: newStatus
-                ? `La agencia "${label}" está habilitada nuevamente.`
-                : `La agencia "${label}" ha sido inhabilitada correctamente.`,
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb',
-            timer: 2500,
-            timerProgressBar: true
-        });
-
-    } catch (err) {
-        console.error('Error al cambiar el estado de la agencia:', err);
-
-        Swal.fire({
-            icon: 'error',
-            title: '¡Error!',
-            text: 'No se pudo cambiar el estado de la agencia. Inténtalo nuevamente.',
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb'
-        });
-    }
-}
-
 
         // ────────────────────────────────────────────────
         // ELIMINAR
         // ────────────────────────────────────────────────
-       
-async function deleteAgency(agency) {
-    const label = agency.idReal || agency.id;
+        async function deleteAgency(agency) {
+            const label = agency.idReal || agency.id;
 
-    const result = await Swal.fire({
-        title: '¿Eliminar agencia?',
-        html: `¿Deseas eliminar definitivamente la agencia <strong>"${label}"</strong>?<br><br>
-               <span style="color: #dc2626;">Esta acción no se puede deshacer.</span>`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc2626',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: '<i class="fa-solid fa-trash"></i> Sí, eliminar',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        focusCancel: true
-    });
+            const result = await Swal.fire({
+                title: '¿Eliminar agencia?',
+                html: `¿Deseas eliminar definitivamente la agencia <strong>"${label}"</strong>?<br><br>
+               <span style="color: #f43f5e;">Esta acción no se puede deshacer.</span>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#334155',
+                confirmButtonText: '<i class="fa-solid fa-trash"></i> Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true,
+                focusCancel: true,
+                background: '#111113',
+                color: '#f8fafc'
+            });
 
-    if (!result.isConfirmed) return;
+            if (!result.isConfirmed) return;
 
-    try {
-        Swal.fire({
-            title: 'Eliminando...',
-            text: 'Por favor, espera.',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            didOpen: () => Swal.showLoading()
-        });
+            try {
+                Swal.fire({
+                    title: 'Eliminando...',
+                    text: 'Por favor, espera.',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    background: '#111113',
+                    color: '#f8fafc',
+                    didOpen: () => Swal.showLoading()
+                });
 
-        await deleteDoc(doc(db, "agencias", agency.id));
+                await deleteDoc(doc(db, "agencias", agency.id));
 
-        allAgencies = allAgencies.filter(a => a.id !== agency.id);
-        applyFilters();
+                allAgencies = allAgencies.filter(a => a.id !== agency.id);
+                applyFilters();
 
-        await Swal.fire({
-            icon: 'success',
-            title: '¡Agencia eliminada!',
-            text: `La agencia "${label}" se eliminó correctamente.`,
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb',
-            timer: 2500,
-            timerProgressBar: true
-        });
+                await Swal.fire({
+                    icon: 'success',
+                    title: '¡Agencia eliminada!',
+                    text: `La agencia "${label}" se eliminó correctamente.`,
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc',
+                    timer: 2500,
+                    timerProgressBar: true
+                });
 
-    } catch (err) {
-        console.error("Error al eliminar la agencia:", err);
-
-        Swal.fire({
-            icon: 'error',
-            title: '¡Error!',
-            text: 'No se pudo eliminar la agencia. Inténtalo nuevamente.',
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#2563eb'
-        });
-    }
-}
-
+            } catch (err) {
+                console.error("Error al eliminar la agencia:", err);
+                Swal.fire({
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: 'No se pudo eliminar la agencia. Inténtalo nuevamente.',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#10b981',
+                    background: '#111113',
+                    color: '#f8fafc'
+                });
+            }
+        }
 
         // ────────────────────────────────────────────────
         // BÚSQUEDA CON DEBOUNCE
@@ -4347,16 +4638,14 @@ async function deleteAgency(agency) {
             const filtered = allAgencies.filter((agency) => {
                 const isEnabled = agency.enabled !== false;
 
-                // 1. Filtro por estado (Activas / Inactivas)
                 if (currentStatusFilter === "ACTIVE" && !isEnabled) return false;
                 if (currentStatusFilter === "INACTIVE" && isEnabled) return false;
 
-                // 2. Filtro por texto de búsqueda
                 if (!query) return true;
 
-                const code    = String(agency.idReal ?? agency.id ?? "").toLowerCase();
+                const code = String(agency.idReal ?? agency.id ?? "").toLowerCase();
                 const address = String(agency.direccion ?? "").toLowerCase();
-                const zone    = String(agency.zona ?? "").toLowerCase();
+                const zone = String(agency.zona ?? "").toLowerCase();
 
                 return code.includes(query) || address.includes(query) || zone.includes(query);
             });
@@ -4365,7 +4654,7 @@ async function deleteAgency(agency) {
         }
 
         // ────────────────────────────────────────────────
-        // DATALIST DE ZONAS PARA EL MODAL
+        // DATALIST DE ZONAS
         // ────────────────────────────────────────────────
         function populateZonesDatalist() {
             const zones = new Set();
@@ -4381,16 +4670,15 @@ async function deleteAgency(agency) {
             });
         }
 
-                // ════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════
         // NAVEGACIÓN — Picker Google Maps / Waze
         // ════════════════════════════════════════════════════════
         function openNavigation(agency) {
             const lat = Number(agency.lat);
             const lng = Number(agency.lng);
             const hasCoords = Number.isFinite(lat) && Number.isFinite(lng)
-                           && lat !== 0 && lng !== 0;
+                && lat !== 0 && lng !== 0;
 
-            // Sin coordenadas: fallback a búsqueda por dirección en Google Maps
             if (!hasCoords) {
                 const query = [agency.direccion, agency.idReal].filter(Boolean).join(" ").trim();
                 if (!query) {
@@ -4398,7 +4686,10 @@ async function deleteAgency(agency) {
                         icon: "warning",
                         title: "Sin ubicación",
                         text: "Esta agencia no tiene coordenadas ni dirección registrada.",
-                        confirmButtonText: "Aceptar"
+                        confirmButtonText: "Aceptar",
+                        confirmButtonColor: '#10b981',
+                        background: '#111113',
+                        color: '#f8fafc'
                     });
                     return;
                 }
@@ -4419,7 +4710,7 @@ async function deleteAgency(agency) {
                 cancelButtonText: '<i class="fa fa-car mr-1"></i> Waze',
                 confirmButtonColor: "#2563eb",
                 cancelButtonColor: "#00d7ff",
-                background: "#0f172a",
+                background: "#111113",
                 color: "#f8fafc",
                 reverseButtons: true
             }).then((result) => {
@@ -4440,7 +4731,7 @@ async function deleteAgency(agency) {
         }
 
         // ────────────────────────────────────────────────
-        // UTILIDAD: ESCAPE HTML (anti-XSS)
+        // UTILIDAD: ESCAPE HTML
         // ────────────────────────────────────────────────
         function escapeHtml(str) {
             return String(str ?? "").replace(/[&<>"']/g, (c) => ({
@@ -4461,57 +4752,56 @@ ARCHIVO: login.html
 ================================================================================
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="h-full bg-[#09090b]">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - Consulta de Agencias</title>
+    <title>Iniciar Sesión | GesagPro</title>
     <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 500: '#10b981', 600: '#059669' }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+        .bg-dots {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
         }
-
-
-        @keyframes svgRainbow {
-    0%   { filter: hue-rotate(0deg) drop-shadow(0 4px 3px rgba(0,0,0,0.3)); }
-    100% { filter: hue-rotate(360deg) drop-shadow(0 4px 3px rgba(0,0,0,0.3)); }
-}
-
-.animate-svg-rainbow {
-    fill: #6366f1; /* Color base para iniciar la rotación */
-    animation: svgRainbow 5s infinite linear;
-}
     </style>
-
-
 </head>
 
-<body
-    class="bg-slate-950 min-h-screen flex items-center justify-center p-4 text-slate-100 selection:bg-indigo-500 selection:text-white">
+<body class="h-full bg-[#09090b] text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white flex">
 
-    <!-- CONTENEDOR PRINCIPAL -->
-    <div
-        class="bg-slate-900/80 border border-slate-800/90 w-full max-w-md p-8 rounded-3xl shadow-2xl backdrop-blur-xl relative overflow-hidden">
+    <!-- MITAD IZQUIERDA: BRANDING Y DISEÑO -->
+    <div class="hidden lg:flex w-1/2 relative bg-[#040404] flex-col justify-between p-12 overflow-hidden border-r border-slate-800/50">
+        
+        <div class="absolute top-[-20%] left-[-10%] w-[40rem] h-[40rem] bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute inset-0 bg-dots opacity-30 pointer-events-none"></div>
 
-        <!-- ELEMENTOS DECORATIVOS DE FONDO -->
-        <div class="absolute -top-16 -right-16 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none">
-        </div>
-        <div class="absolute -bottom-16 -left-16 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none">
-        </div>
-
-        <!-- ENCABEZADO -->
-        <div class="text-center mb-8 relative">
-            <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 p-3 bg-white/4 shadow-inner transition-transform hover:scale-105">
-                <svg class="w-10 h-14 animate-svg-rainbow" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- LOGO ESTILO BOTÓN (Sólido) -->
+        <div class="relative z-10 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-[0_4px_15px_-4px_rgba(16,185,129,0.6)]">
+                <svg class="w-5 h-7 text-[#09090b]" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <g>
                         <rect x="0" y="0" width="18" height="130" rx="4" />
                         <rect x="26" y="0" width="18" height="70" rx="4" />
@@ -4521,60 +4811,120 @@ ARCHIVO: login.html
                     </g>
                 </svg>
             </div>
-
-            <h1 class="text-2xl font-black text-white tracking-tight">Bienvenido</h1>
-            <p class="text-xs font-medium text-slate-400 mt-1">Sistema de gestion de agencias GESAG V3.2.1</p>
+            <span class="text-xl font-black tracking-tight">Gesag<span class="text-emerald-400">PRO</span></span>
         </div>
 
-        <!-- FORMULARIO -->
-        <form id="loginForm" class="space-y-4 relative" novalidate>
-            <div>
-                <label for="email" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                    Correo Electrónico
-                </label>
-                <div class="relative">
-                    <i class="fa fa-envelope absolute left-3.5 top-3.5 text-slate-500 text-xs pointer-events-none"></i>
-                    <input type="email" id="email" name="email" required autocomplete="email" spellcheck="false"
-                        placeholder="usuario@app.com"
-                        class="w-full bg-slate-800/60 border border-slate-700/70 text-white pl-9 pr-4 py-3 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-600">
+        <div class="relative z-10 max-w-lg">
+            <h2 class="text-4xl font-extrabold text-white leading-tight mb-6">
+                Control total de tus <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">agencias y rutas</span>.
+            </h2>
+            <p class="text-slate-400 text-sm leading-relaxed mb-8">
+                Optimiza la gestión de zonas, supervisa el personal y toma decisiones basadas en datos en tiempo real con nuestra plataforma de alto rendimiento.
+            </p>
+            
+            <div class="space-y-4 text-sm font-medium text-slate-300">
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-check text-emerald-400 text-xs"></i>
+                    </div>
+                    <span>Sincronización en tiempo real</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-check text-emerald-400 text-xs"></i>
+                    </div>
+                    <span>Gestión de rutas inteligente (OSRM)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-check text-emerald-400 text-xs"></i>
+                    </div>
+                    <span>Seguridad y auditoría de datos</span>
                 </div>
             </div>
+        </div>
 
-            <div>
-                <label for="password" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                    Contraseña
-                </label>
-                <div class="relative">
-                    <i class="fa fa-key absolute left-3.5 top-3.5 text-slate-500 text-xs pointer-events-none"></i>
-                    <input type="password" id="password" name="password" required autocomplete="current-password"
-                        placeholder="••••••••"
-                        class="w-full bg-slate-800/60 border border-slate-700/70 text-white pl-9 pr-10 py-3 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-600">
-                    <button type="button" id="togglePassword" aria-label="Mostrar u ocultar contraseña"
-                        class="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300 transition-colors focus:outline-none focus:text-indigo-400">
-                        <i class="fa fa-eye text-xs" aria-hidden="true"></i>
-                    </button>
+        <div class="relative z-10 text-[11px] text-slate-500 font-medium">
+            &copy; 2026 Pedro Garcia. Todos los derechos reservados.
+        </div>
+    </div>
+
+    <!-- MITAD DERECHA: FORMULARIO DE LOGIN -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative z-10">
+        
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-emerald-600/10 rounded-full blur-[100px] pointer-events-none lg:hidden"></div>
+
+        <div class="w-full max-w-md">
+            
+            <div class="text-center mb-10 lg:text-left">
+                <!-- LOGO ESTILO BOTÓN (Sólido) - Vista Móvil -->
+                <div class="lg:hidden w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 bg-emerald-500 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.6)]">
+                    <svg class="w-8 h-11 text-[#09090b]" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <g>
+                            <rect x="0" y="0" width="18" height="130" rx="4" />
+                            <rect x="26" y="0" width="18" height="70" rx="4" />
+                            <rect x="52" y="0" width="18" height="130" rx="4" />
+                            <rect x="78" y="0" width="18" height="38" rx="4" />
+                            <rect x="78" y="68" width="18" height="62" rx="4" />
+                        </g>
+                    </svg>
                 </div>
+                <h1 class="text-3xl font-black text-white tracking-tight">Bienvenido de nuevo</h1>
+                <p class="text-sm text-slate-400 mt-2">Ingresa tus credenciales para acceder al panel.</p>
             </div>
 
-            <!-- LINK OLVIDÉ CONTRASEÑA -->
-            <div class="flex justify-end">
-                <button type="button" id="btnForgotPassword"
-                    class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 transition-colors">
-                    ¿Olvidaste tu contraseña?
+            <!-- FORMULARIO -->
+            <form id="loginForm" class="space-y-6" novalidate>
+                <div>
+                    <label for="email" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                        Correo Electrónico
+                    </label>
+                    <div class="relative group">
+                        <i class="fa fa-envelope absolute left-4 top-4 text-slate-500 text-sm transition-colors group-focus-within:text-emerald-400 pointer-events-none"></i>
+                        <input type="email" id="email" name="email" required autocomplete="email" spellcheck="false"
+                            placeholder="usuario@app.com"
+                            class="w-full bg-[#111113] border border-slate-800 text-white pl-11 pr-4 py-3.5 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600 hover:border-slate-700">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="password" class="block text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Contraseña
+                        </label>
+                        <button type="button" id="btnForgotPassword"
+                            class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
+                            ¿Olvidaste tu contraseña?
+                        </button>
+                    </div>
+                    <div class="relative group">
+                        <i class="fa fa-lock absolute left-4 top-4 text-slate-500 text-sm transition-colors group-focus-within:text-emerald-400 pointer-events-none"></i>
+                        <input type="password" id="password" name="password" required autocomplete="current-password"
+                            placeholder="••••••••"
+                            class="w-full bg-[#111113] border border-slate-800 text-white pl-11 pr-11 py-3.5 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600 hover:border-slate-700">
+                        <button type="button" id="togglePassword" aria-label="Mostrar u ocultar contraseña"
+                            class="absolute right-4 top-4 text-slate-500 hover:text-slate-300 transition-colors focus:outline-none focus:text-emerald-400">
+                            <i class="fa fa-eye text-sm" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="errorMsg" role="alert" aria-live="polite"
+                    class="hidden p-3 rounded-xl text-xs font-bold text-center border transition-all"></div>
+
+                <button type="submit" id="btnLogin"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-[#09090b] font-black py-4 rounded-xl text-sm transition-all shadow-[0_4px_20px_-4px_rgba(16,185,129,0.4)] hover:shadow-[0_4px_25px_-4px_rgba(16,185,129,0.6)] active:scale-[0.98] flex items-center justify-center gap-2 mt-4">
+                    <span id="btnText">Iniciar Sesión</span>
+                    <i id="btnIcon" class="fa fa-arrow-right text-xs" aria-hidden="true"></i>
                 </button>
+            </form>
+
+            <div class="mt-12 text-center lg:hidden text-[10px] text-slate-600">
+                <p>GESAG V3.2.1</p>
+                <p>&copy; 2026 Pedro Garcia.</p>
             </div>
 
-            <!-- MENSAJE DE ERROR O ALERTA -->
-            <div id="errorMsg" role="alert" aria-live="polite"
-                class="hidden p-3 rounded-xl text-xs font-bold text-center border transition-all"></div>
-
-            <!-- BOTÓN DE SUBMIT -->
-            <button type="submit" id="btnLogin"
-                class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 disabled:from-slate-700 disabled:to-slate-700 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/25 active:scale-95 flex items-center justify-center gap-2">
-                <span id="btnText">Iniciar Sesión</span>
-                <i id="btnIcon" class="fa fa-arrow-right text-xs" aria-hidden="true"></i>
-            </button>
-        </form>
+        </div>
     </div>
 
     <!-- SCRIPT DE AUTENTICACIÓN FIREBASE -->
@@ -4598,31 +4948,20 @@ ARCHIVO: login.html
         const btnIcon = document.getElementById("btnIcon");
         const btnForgotPassword = document.getElementById("btnForgotPassword");
 
-        // Bandera para evitar que onAuthStateChanged redirija mientras estamos iniciando sesión
         let isLoggingIn = false;
 
-        // ────────────────────────────────────────────────
-        // REDIRECCIÓN AUTOMÁTICA SI YA HAY SESIÓN ACTIVA
-        // ────────────────────────────────────────────────
         onAuthStateChanged(auth, (user) => {
             if (user && !isLoggingIn) {
                 window.location.replace("index.html");
             }
         });
 
-        // ────────────────────────────────────────────────
-        // TOGGLE DE VISIBILIDAD DE CONTRASEÑA
-        // ────────────────────────────────────────────────
         togglePassword.addEventListener("click", () => {
             const isPassword = passwordInput.type === "password";
             passwordInput.type = isPassword ? "text" : "password";
-            togglePassword.innerHTML = `<i class="fa fa-${isPassword ? "eye-slash" : "eye"} text-xs" aria-hidden="true"></i>`;
+            togglePassword.innerHTML = `<i class="fa fa-${isPassword ? "eye-slash" : "eye"} text-sm" aria-hidden="true"></i>`;
             passwordInput.focus();
         });
-
-        // ────────────────────────────────────────────────
-        // OLVIDÉ MI CONTRASEÑA
-        // ────────────────────────────────────────────────
 
         btnForgotPassword.addEventListener("click", async () => {
             await Swal.fire({
@@ -4630,16 +4969,15 @@ ARCHIVO: login.html
                 title: "¿Olvidaste tu contraseña?",
                 text: "Por favor, comunícate con el administrador del sistema para recuperar tu acceso.",
                 confirmButtonText: "Entendido",
-                confirmButtonColor: "#2563eb"
+                confirmButtonColor: "#10b981",
+                background: "#111113",
+                color: "#f8fafc"
             });
         });
 
-        // ────────────────────────────────────────────────
-        // MANEJO DEL LOGIN
-        // ────────────────────────────────────────────────
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (btnLogin.disabled) return; // protección anti doble-submit
+            if (btnLogin.disabled) return;
 
             showError("", false);
             setLoading(true);
@@ -4649,11 +4987,9 @@ ARCHIVO: login.html
             const password = passwordInput.value;
 
             try {
-                // 1. Autenticar
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
                 const uid = userCredential.user.uid;
 
-                // 2. Verificar doc en Firestore (OBLIGATORIO)
                 const userDocRef = doc(db, "users", uid);
                 const userDocSnap = await getDoc(userDocRef);
 
@@ -4661,28 +4997,20 @@ ARCHIVO: login.html
                     await signOut(auth);
                     isLoggingIn = false;
                     setLoading(false);
-                    showError(
-                        "Tu cuenta no está registrada en el sistema. Contacta al administrador.",
-                        true, "error"
-                    );
+                    showError("Tu cuenta no está registrada en el sistema. Contacta al administrador.", true, "error");
                     return;
                 }
 
                 const userData = userDocSnap.data();
 
-                // 3. Verificar estado habilitado
                 if (userData.enabled === false) {
                     await signOut(auth);
                     isLoggingIn = false;
                     setLoading(false);
-                    showError(
-                        "Tu usuario ha sido inhabilitado. Contacta al administrador.",
-                        true, "warning"
-                    );
+                    showError("Tu usuario ha sido inhabilitado. Contacta al administrador.", true, "warning");
                     return;
                 }
 
-                // 4. Todo OK → redirigir
                 window.location.replace("index.html");
 
             } catch (error) {
@@ -4693,39 +5021,19 @@ ARCHIVO: login.html
             }
         });
 
-        // ────────────────────────────────────────────────
-        // UTILIDADES
-        // ────────────────────────────────────────────────
-
-        /**
-         * Traduce los códigos de Firebase Auth a mensajes claros en español.
-         */
         function getFriendlyError(error) {
             switch (error.code) {
-                case "auth/invalid-email":
-                    return "El formato del correo no es válido.";
-                case "auth/user-not-found":
-                    return "No existe una cuenta con ese correo.";
+                case "auth/invalid-email": return "El formato del correo no es válido.";
+                case "auth/user-not-found": return "No existe una cuenta con ese correo.";
                 case "auth/wrong-password":
-                case "auth/invalid-credential":
-                    return "Correo o contraseña incorrectos.";
-                case "auth/too-many-requests":
-                    return "Demasiados intentos fallidos. Espera unos minutos e intenta de nuevo.";
-                case "auth/network-request-failed":
-                    return "Sin conexión. Verifica tu red e intenta de nuevo.";
-                case "auth/user-disabled":
-                    return "Esta cuenta ha sido deshabilitada por un administrador.";
-                default:
-                    return "No se pudo iniciar sesión. Verifica tus datos e intenta de nuevo.";
+                case "auth/invalid-credential": return "Correo o contraseña incorrectos.";
+                case "auth/too-many-requests": return "Demasiados intentos. Espera unos minutos.";
+                case "auth/network-request-failed": return "Sin conexión. Verifica tu red.";
+                case "auth/user-disabled": return "Esta cuenta ha sido deshabilitada.";
+                default: return "No se pudo iniciar sesión. Verifica tus datos.";
             }
         }
 
-        /**
-         * Muestra u oculta el mensaje de alerta.
-         * @param {string} msg - Texto a mostrar
-         * @param {boolean} visible - Si se muestra o no
-         * @param {"error"|"warning"|"success"} type - Estilo visual
-         */
         function showError(msg, visible, type = "error") {
             const styles = {
                 error: "bg-rose-500/10 text-rose-400 border-rose-500/20",
@@ -4737,19 +5045,13 @@ ARCHIVO: login.html
             errorMsg.classList.toggle("hidden", !visible);
         }
 
-        /**
-         * Activa/desactiva el estado de carga del botón.
-         */
         function setLoading(isLoading) {
             btnLogin.disabled = isLoading;
             btnText.innerText = isLoading ? "Verificando..." : "Iniciar Sesión";
-            btnIcon.className = isLoading
-                ? "fa fa-circle-notch animate-spin text-xs"
-                : "fa fa-arrow-right text-xs";
+            btnIcon.className = isLoading ? "fa fa-circle-notch animate-spin text-xs" : "fa fa-arrow-right text-xs";
         }
     </script>
 </body>
-
 </html>
 
 
@@ -12139,23 +12441,24 @@ export function initSidebar(containerId = "sidebar-container") {
     // Renderizado base de la estructura HTML del Sidebar
     container.innerHTML = `
         <!-- Overlay Móvil -->
-        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
 
         <!-- Panel Lateral -->
-        <aside id="sidebar" class="fixed lg:static top-0 bottom-0 left-0 z-50 w-64 bg-slate-900 border-r border-slate-800/80 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0">
+        <aside id="sidebar" class="fixed lg:static top-0 bottom-0 left-0 z-50 w-64 bg-[#09090b] border-r border-slate-800 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0">
             
             <!-- Header Marca -->
-            <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80 shrink-0">
-                <a href="index.html" class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-black">
+            <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <!-- Logo Estilo Botón (Esmeralda sólido) -->
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-[#09090b] font-black shadow-[0_4px_15px_-4px_rgba(16,185,129,0.4)] transition-transform group-hover:scale-105">
                         G
                     </div>
                     <div>
-                        <h1 class="text-sm font-extrabold text-white tracking-tight">Gesag<span class="text-indigo-500">PRO</span></h1>
-                        <p class="text-[9px] text-slate-400 uppercase tracking-widest font-mono">v3.2.1</p>
+                        <h1 class="text-sm font-extrabold text-white tracking-tight">Gesag<span class="text-emerald-400">PRO</span></h1>
+                        <p class="text-[9px] text-slate-500 uppercase tracking-widest font-mono">v3.2.1</p>
                     </div>
                 </a>
-                <button id="closeSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-1" aria-label="Cerrar menú">
+                <button id="closeSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-1 transition-colors" aria-label="Cerrar menú">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -12164,88 +12467,85 @@ export function initSidebar(containerId = "sidebar-container") {
             <nav class="flex-1 overflow-y-auto p-3 space-y-1 custom-scroll">
                 <p class="px-3 text-[10px] font-black text-slate-500 uppercase tracking-wider my-2">Módulos</p>
 
-                <!-- Dashboard (Visible para todos los usuarios autenticados) -->
-                <a href="index.html" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-house text-slate-400 w-4 text-center"></i>
+                <!-- Dashboard -->
+                <a href="index.html" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-house text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Inicio / Directorio</span>
                 </a>
 
                 <!-- Gestion zonas -->
-                <a href="zonas.html" data-admin-only data-module="zonas" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-map-location-dot text-slate-400 w-4 text-center"></i>
+                <a href="zonas.html" data-admin-only data-module="zonas" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-map-location-dot text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Gestion zonas</span>
                 </a>
 
                 <!-- Mapa Interactivo -->
-                <a href="mapa.html" data-module="mapa" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-map-location-dot text-slate-400 w-4 text-center"></i>
+                <a href="mapa.html" data-module="mapa" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-map-location-dot text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Mapa Interactivo</span>
                 </a>
 
                 <!-- Optimizador de Rutas -->
-                <a href="rutas.html" data-module="rutas" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-route text-slate-400 w-4 text-center"></i>
+                <a href="rutas.html" data-module="rutas" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-route text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Optimizador de Rutas</span>
                 </a>
 
                 <!-- Agencias Cercanas GPS -->
-                <a href="cercana.html" data-module="cercana" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-location-arrow text-slate-400 w-4 text-center"></i>
+                <a href="cercana.html" data-module="cercana" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-location-arrow text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Agencias Cercanas</span>
                 </a>
 
                 <!-- Bitacora -->
-                <a href="bitacora.html" data-module="bitacora" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-location-arrow text-slate-400 w-4 text-center"></i>
+                <a href="bitacora.html" data-module="bitacora" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-clipboard-list text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Bitacora</span>
                 </a>
 
-
-                
-
                 <!-- Generador de Impresión -->
-                <a href="imprimir.html" data-module="imprimir" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-print text-slate-400 w-4 text-center"></i>
+                <a href="imprimir.html" data-module="imprimir" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-print text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Generador de Impresión</span>
                 </a>
 
                 <!-- Reportes y Analítica -->
-                <a href="reportes.html" data-module="reportes" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-chart-pie text-slate-400 w-4 text-center"></i>
+                <a href="reportes.html" data-module="reportes" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-chart-pie text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Reportes y Analítica</span>
                 </a>
 
                 <p class="px-3 text-[10px] font-black text-slate-500 uppercase tracking-wider mt-5 mb-2">Administración</p>
 
-                <!-- Carga / Configuración (Solo Administradores) -->
-                <a href="configuracion.html" data-module="configuracion" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-sliders text-slate-400 w-4 text-center"></i>
+                <!-- Carga / Configuración -->
+                <a href="configuracion.html" data-module="configuracion" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-sliders text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Carga / Configuración</span>
                 </a>
 
-                <!-- Carga / Configuración (Solo Administradores) -->
-                <a href="users.html" data-module="user" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-sliders text-slate-400 w-4 text-center"></i>
+                <!-- Usuarios -->
+                <a href="users.html" data-module="user" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-users text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Usuarios</span>
                 </a>
 
                 <!-- Sugerencias -->
-                <a href="sugerencias.html" data-module="sugerencias" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-lightbulb text-slate-400 w-4 text-center"></i>
+                <a href="sugerencias.html" data-module="sugerencias" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-lightbulb text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Buzón de Ideas</span>
                 </a>
 
                 <!-- Acerca de -->
-                <a href="acerca.html" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <i class="fa-solid fa-circle-info text-slate-400 w-4 text-center"></i>
+                <a href="acerca.html" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-circle-info text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Acerca de</span>
                 </a>
             </nav>
 
             <!-- Perfil del Usuario Autenticado -->
-            <div class="p-3 border-t border-slate-800/80 bg-slate-950/40 shrink-0 space-y-2">
+            <div class="p-3 border-t border-slate-800 bg-[#111113] shrink-0 space-y-2">
                 <div class="flex items-center gap-3 px-2 py-1.5">
-                    <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-[#09090b] border border-slate-800 flex items-center justify-center text-slate-400 shrink-0">
                         <i class="fa-solid fa-user text-xs"></i>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -12254,7 +12554,7 @@ export function initSidebar(containerId = "sidebar-container") {
                     </div>
                 </div>
 
-                <button id="sbBtnLogout" class="w-full py-2 bg-slate-900 hover:bg-rose-500/10 hover:text-rose-400 text-slate-400 border border-slate-800 hover:border-rose-500/20 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                <button id="sbBtnLogout" class="w-full py-2 bg-[#09090b] hover:bg-rose-500/10 hover:text-rose-400 text-slate-400 border border-slate-800 hover:border-rose-500/30 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Cerrar Sesión</span>
                 </button>
@@ -12308,10 +12608,15 @@ function highlightActivePage() {
     links.forEach(link => {
         const href = link.getAttribute("href");
         if (href === currentPath) {
-            link.classList.add("bg-indigo-600/15", "text-indigo-400", "border", "border-indigo-500/30");
-            link.classList.remove("text-slate-300");
+            // Estilo activo: Fondo esmeralda translúcido y borde
+            link.classList.add("bg-emerald-500/10", "text-emerald-400", "border", "border-emerald-500/20");
+            link.classList.remove("text-slate-400");
+            
             const icon = link.querySelector("i");
-            if (icon) icon.classList.add("text-indigo-400");
+            if (icon) {
+                icon.classList.remove("text-slate-500");
+                icon.classList.add("text-emerald-400");
+            }
         }
     });
 }
@@ -12339,8 +12644,9 @@ function setupAuthenticationAndPermissions() {
 
             if (userRoleSpan) {
                 userRoleSpan.textContent = isAdmin ? "Administrador" : "Visualizador";
+                // Rol Admin en Esmeralda, Rol Visualizador en Gris
                 userRoleSpan.className = isAdmin 
-                    ? "text-[10px] font-bold text-indigo-400 uppercase tracking-wider"
+                    ? "text-[10px] font-bold text-emerald-400 uppercase tracking-wider"
                     : "text-[10px] font-bold text-slate-500 uppercase tracking-wider";
             }   
 
@@ -12368,7 +12674,10 @@ function setupAuthenticationAndPermissions() {
                 confirmButtonText: "Sí, salir",
                 cancelButtonText: "Cancelar",
                 confirmButtonColor: "#dc2626",
-                cancelButtonColor: "#475569"
+                cancelButtonColor: "#334155",
+                background: "#111113",
+                color: "#f8fafc",
+                reverseButtons: true
             });
 
             if (res.isConfirmed) {
@@ -12377,6 +12686,193 @@ function setupAuthenticationAndPermissions() {
             }
         });
     }
+}
+
+
+================================================================================
+ARCHIVO: js\sugerencias-modal.js
+================================================================================
+
+// js/sugerencias-modal.js
+// ════════════════════════════════════════════════════════════
+// Prompt de sugerencias — cada X días, con "no volver a mostrar"
+// Persistencia por usuario en localStorage (no requiere Firestore)
+// ════════════════════════════════════════════════════════════
+
+const STORAGE_PREFIX = "gesagpro:sugerencias";
+const DEFAULT_INTERVAL_DAYS = 2;
+const DEFAULT_REDIRECT = "./sugerencias.html";
+
+// ── Storage helpers ─────────────────────────────────────────
+function storageKey(uid) {
+    return `${STORAGE_PREFIX}:${uid}`;
+}
+
+function getState(uid) {
+    try {
+        return JSON.parse(localStorage.getItem(storageKey(uid)) || "{}") || {};
+    } catch {
+        return {};
+    }
+}
+
+function setState(uid, patch) {
+    try {
+        const current = getState(uid);
+        localStorage.setItem(storageKey(uid), JSON.stringify({ ...current, ...patch }));
+    } catch (e) {
+        console.warn("[sugerencias] No se pudo escribir en localStorage:", e);
+    }
+}
+
+// ── API pública ─────────────────────────────────────────────
+export function shouldShowSuggestions(uid, intervalDays = DEFAULT_INTERVAL_DAYS) {
+    if (!uid) return false;
+    const state = getState(uid);
+
+    // Si el usuario marcó "no volver a mostrar", respetamos siempre.
+    if (state.neverShow === true) return false;
+
+    const intervalMs = intervalDays * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+
+    // Primera visita: inicializamos el timestamp pero NO mostramos todavía.
+    if (!state.lastShown) {
+        setState(uid, { lastShown: now });
+        return false;
+    }
+
+    return (now - state.lastShown) >= intervalMs;
+}
+
+export function markSuggestionsShown(uid) {
+    setState(uid, { lastShown: Date.now() });
+}
+
+export function markSuggestionsNeverShow(uid) {
+    setState(uid, { neverShow: true, disabledAt: Date.now() });
+}
+
+export function getSuggestionsState(uid) {
+    return getState(uid);
+}
+
+export function resetSuggestionsState(uid) {
+    try { localStorage.removeItem(storageKey(uid)); } catch {}
+}
+
+// ── Carga dinámica de SweetAlert2 (por si la página no lo tiene) ─
+async function ensureSwal() {
+    if (typeof window.Swal !== "undefined") return window.Swal;
+    await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/sweetalert2@11";
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
+    return window.Swal;
+}
+
+// ── Función principal a llamar desde cada página ────────────
+export async function promptSuggestionsIfDue({
+    uid,
+    isAdmin = false,
+    modulos = [],
+    intervalDays = DEFAULT_INTERVAL_DAYS,
+    redirectUrl = DEFAULT_REDIRECT,
+    delayMs = 900
+} = {}) {
+    if (!uid) return false;
+
+    // Solo usuarios con acceso al módulo "sugerencias" (o admins)
+    const canSend = isAdmin || (Array.isArray(modulos) && modulos.includes("sugerencias"));
+    if (!canSend) return false;
+
+    if (!shouldShowSuggestions(uid, intervalDays)) return false;
+
+    // Marcamos como mostrado ANTES de mostrar para no repetir en la misma sesión
+    markSuggestionsShown(uid);
+
+    const Swal = await ensureSwal();
+
+    // Pequeña espera para no competir con el boot overlay / load inicial
+    await new Promise(r => setTimeout(r, delayMs));
+
+    const result = await Swal.fire({
+        // Título con gradiente
+        title: `<span style="font-size: 22px; font-weight: 800; background: linear-gradient(90deg, #f472b6, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">¡Tu idea nos hace crecer! 🚀</span>`,
+        
+        // HTML personalizado (incluye el emoji flotante y los textos)
+        html: `
+            <style>
+                @keyframes float {
+                    0%, 100% { transform: translateY(0px); }
+                    50% { transform: translateY(-12px); }
+                }
+                .emoji-float {
+                    display: inline-block;
+                    animation: float 2.5s ease-in-out infinite;
+                    font-size: 65px;
+                    filter: drop-shadow(0 0 15px rgba(244, 114, 182, 0.5));
+                }
+                /* Ocultar el borde blanco por defecto del icono de SweetAlert2 */
+                .swal2-icon { border: none !important; margin: 0 !important; }
+            </style>
+            <div style="text-align: center; color: #cbd5e1; margin-top: -10px;">
+                <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.5;">
+                    ¿Tienes una sugerencia genial o encontraste algo raro?
+                </p>
+                <p style="margin: 0; font-size: 13px; color: #94a3b8;">
+                    Tu opinión ayuda a que <b style="color: #f472b6;">GesagPRO</b> sea aún más increíble. ✨
+                </p>
+            </div>
+        `,
+        
+        // Reemplazamos el icono por uno personalizado animado
+        iconHtml: '<span class="emoji-float">💡</span>',
+        
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-paper-plane" style="margin-right:6px;"></i>Enviar idea',
+        denyButtonText:    '<i class="fa-solid fa-bell-slash" style="margin-right:6px;"></i>No volver a ver',
+        cancelButtonText: "Ahora no",
+        
+        // Orden de los botones (Enviar a la derecha)
+        reverseButtons: true,
+        focusCancel: true,
+        
+        // Mantenemos el fondo oscuro pero con un resplandor
+        background: "#0f172a",
+        color: "#f8fafc",
+        
+        // Clases de Tailwind para hacerlo "fun" y colorido
+        customClass: {
+            popup: 'border border-slate-700/50 rounded-[2rem] shadow-[0_0_50px_-12px_rgba(99,102,241,0.5)]',
+            confirmButton: 'bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-400 hover:to-violet-400 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-pink-500/30 transition-all hover:scale-105 active:scale-95 border-none',
+            denyButton: 'bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 px-6 rounded-xl border border-slate-600 transition-all hover:scale-105 active:scale-95',
+            cancelButton: 'bg-transparent text-slate-400 font-semibold py-3 px-6 hover:text-white transition-all shadow-none border-none'
+        }
+    });
+
+    if (result.isConfirmed) {
+        window.location.href = redirectUrl;
+    } else if (result.isDenied) {
+        markSuggestionsNeverShow(uid);
+        Swal.fire({
+            toast: true,
+            position: "top-end",
+            icon: "info",
+            title: "No volveremos a mostrarte este mensaje",
+            showConfirmButton: false,
+            timer: 2500,
+            background: "#0f172a",
+            color: "#f8fafc"
+        });
+    }
+    // Si `cancel` → no hacemos nada, vuelve a mostrarse en 2 días.
+
+    return true;
 }
 
 
