@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anuncios | GesagPro</title>
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' } } } }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex antialiased">
+
+    <div id="bootOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Verificando Permisos...</p>
+    </div>
+
+    <div id="sidebar-container" class="h-full flex shrink-0"></div>
+
+    <div id="mainContent" class="flex-1 flex flex-col min-h-screen overflow-hidden hidden">
+        <header class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 backdrop-blur-md">
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0" aria-label="Abrir menú">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="text-base font-bold text-slate-100 truncate">Centro de Anuncios</h1>
+                    <p class="text-[11px] text-slate-400 truncate">Notificaciones y mensajes globales</p>
+                </div>
+            </div>
+            <button id="btnResetVistos" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                Resetear vistos
+            </button>
+        </header>
+
+        <main class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-8 space-y-6 bg-slate-950">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- FORMULARIO -->
+                <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 p-6 rounded-3xl shadow-xl backdrop-blur-xl space-y-5">
+                    <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-bullhorn text-brand-500"></i>
+                        <span id="formTitle">Nuevo Anuncio</span>
+                    </h2>
+
+                    <form id="anuncioForm" class="space-y-4" novalidate>
+                        <input type="hidden" id="editId" value="">
+
+                        <div>
+                            <label for="titulo" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                Título <span class="text-rose-400">*</span>
+                            </label>
+                            <input type="text" id="titulo" required maxlength="120"
+                                placeholder="Ej: Nueva actualización v3.1"
+                                class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                        </div>
+
+                        <div>
+                            <label for="mensaje" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                Mensaje <span class="text-rose-400">*</span>
+                            </label>
+                            <textarea id="mensaje" required rows="4" maxlength="2000"
+                                placeholder="Describe la nueva funcionalidad o lo que quieras comunicar..."
+                                class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-4 text-sm focus:outline-none focus:border-brand-500 custom-scroll resize-none"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="tipo" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Tipo</label>
+                                <select id="tipo" class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                    <option value="info">Info</option>
+                                    <option value="success">Éxito</option>
+                                    <option value="warning">Advertencia</option>
+                                    <option value="update">Actualización</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="icono" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Icono (opc.)</label>
+                                <select id="icono" class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                    <option value="">Por defecto</option>
+                                    <option value="fa-rocket">🚀 Cohete</option>
+                                    <option value="fa-star">⭐ Estrella</option>
+                                    <option value="fa-bell">🔔 Campana</option>
+                                    <option value="fa-gift">🎁 Regalo</option>
+                                    <option value="fa-wrench">🔧 Llave</option>
+                                    <option value="fa-shield-halved">🛡️ Escudo</option>
+                                    <option value="fa-bolt">⚡ Rayo</option>
+                                    <option value="fa-fire">🔥 Fuego</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="version" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Versión (opc.)</label>
+                            <input type="text" id="version" maxlength="20" placeholder="Ej: 3.1.0"
+                                class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 font-mono">
+                            <p class="text-[10px] text-slate-500 mt-1">Si editas y cambias la versión, el anuncio se re-muestra a todos.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="ctaTexto" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Texto botón (opc.)</label>
+                                <input type="text" id="ctaTexto" maxlength="40" placeholder="Ej: Ir a Dispositivos"
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label for="ctaUrl" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">URL destino (opc.)</label>
+                                <input type="text" id="ctaUrl" maxlength="200" placeholder="./dispositivo.html"
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 font-mono">
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-4 space-y-3">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Destinatarios</p>
+                            <p class="text-[10px] text-slate-500">Si no marcas nada, se muestra a todos.</p>
+
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-300 mb-1.5">Roles:</p>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                                        <input type="checkbox" class="target-role accent-brand-500" value="admin"> <span>Admin</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                                        <input type="checkbox" class="target-role accent-brand-500" value="viewer"> <span>Viewer</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-300 mb-1.5">Módulos:</p>
+                                <div class="flex flex-wrap gap-3">
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="mapa"> <span>Mapa</span></label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="cercana"> <span>Cercana</span></label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="bitacora"> <span>Bitácora</span></label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="dispositivos"> <span>Dispositivos</span></label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="configuracion"> <span>Configuración</span></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                            <input type="checkbox" id="enabled" checked class="accent-brand-500">
+                            <span>Activo (visible para usuarios)</span>
+                        </label>
+
+                        <div class="flex gap-2">
+                            <button type="submit" id="btnSave" class="flex-1 bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-solid fa-plus text-xs" id="btnSaveIcon"></i>
+                                <span id="btnSaveText">Crear Anuncio</span>
+                            </button>
+                            <button type="button" id="btnPreview" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button type="button" id="btnCancelEdit" class="hidden px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- LISTA -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-slate-400 font-semibold">
+                            <i class="fa-solid fa-list mr-1 text-brand-400"></i>
+                            Anuncios configurados
+                        </p>
+                        <span id="countBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-500/10 text-brand-400 border border-brand-500/20">0</span>
+                    </div>
+                    <div id="list" class="space-y-3 custom-scroll max-h-[700px] overflow-y-auto pr-1"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        import { initSidebar } from "./js/sidebar.js";
+        initSidebar("sidebar-container");
+
+        import { db, auth } from "./js/firebase/firebase.init.js";
+        import {
+            collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc,
+            onSnapshot, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { previewAnuncio, resetAnunciosVistos, isVisto, getVistosCount } from "./js/anuncios.js";
+
+        const bootOverlay = document.getElementById("bootOverlay");
+        const mainContent = document.getElementById("mainContent");
+        const form = document.getElementById("anuncioForm");
+        const editId = document.getElementById("editId");
+        const titulo = document.getElementById("titulo");
+        const mensaje = document.getElementById("mensaje");
+        const tipo = document.getElementById("tipo");
+        const icono = document.getElementById("icono");
+        const version = document.getElementById("version");
+        const ctaTexto = document.getElementById("ctaTexto");
+        const ctaUrl = document.getElementById("ctaUrl");
+        const enabled = document.getElementById("enabled");
+        const btnSave = document.getElementById("btnSave");
+        const btnSaveIcon = document.getElementById("btnSaveIcon");
+        const btnSaveText = document.getElementById("btnSaveText");
+        const btnCancelEdit = document.getElementById("btnCancelEdit");
+        const btnPreview = document.getElementById("btnPreview");
+        const formTitle = document.getElementById("formTitle");
+        const list = document.getElementById("list");
+        const countBadge = document.getElementById("countBadge");
+        const btnResetVistos = document.getElementById("btnResetVistos");
+
+        let allAnuncios = [];
+        let unsub = null;
+        let currentUser = null;
+
+        const COLOR_MAP = {
+            info:    { badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",  icon: "fa-circle-info" },
+            success: { badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20", icon: "fa-circle-check" },
+            warning: { badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",     icon: "fa-triangle-exclamation" },
+            update:  { badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",        icon: "fa-rocket" },
+        };
+        const getStyle = (t) => COLOR_MAP[t] || COLOR_MAP.info;
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.replace("login.html"); return; }
+            currentUser = user;
+
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userSnap.exists() || userSnap.data().enabled === false) {
+                    await Swal.fire("Acceso denegado", "Tu cuenta no está autorizada.", "error");
+                    window.location.replace("login.html"); return;
+                }
+                if (userSnap.data().role !== "admin") {
+                    await Swal.fire("Acceso denegado", "Solo administradores pueden gestionar anuncios.", "error");
+                    window.location.replace("index.html"); return;
+                }
+
+                bootOverlay.classList.add("hidden");
+                mainContent.classList.remove("hidden");
+
+                subscribe();
+                bindEvents();
+            } catch (err) {
+                console.error(err);
+                window.location.replace("index.html");
+            }
+        });
+
+        function subscribe() {
+            if (unsub) unsub();
+            unsub = onSnapshot(collection(db, "anuncios"), (snap) => {
+                allAnuncios = [];
+                snap.forEach(d => allAnuncios.push({ id: d.id, ...d.data() }));
+                allAnuncios.sort((a, b) => {
+                    const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+                    const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+                    return tb - ta;
+                });
+                render();
+            }, (err) => console.error("Error escuchando anuncios:", err));
+        }
+
+        function bindEvents() {
+            form.addEventListener("submit", handleSubmit);
+            btnCancelEdit.addEventListener("click", resetForm);
+            btnPreview.addEventListener("click", handlePreview);
+            btnResetVistos.addEventListener("click", () => {
+                resetAnunciosVistos();
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Vistos reseteados", showConfirmButton: false, timer: 1800 });
+                render();
+            });
+        }
+
+        function handlePreview() {
+            const data = collectForm();
+            if (!data.titulo || !data.mensaje) {
+                Swal.fire("Faltan datos", "Título y mensaje son requeridos para previsualizar.", "warning");
+                return;
+            }
+            previewAnuncio({ ...data, id: "__preview__" });
+        }
+
+        function collectForm() {
+            return {
+                titulo: titulo.value.trim(),
+                mensaje: mensaje.value.trim(),
+                tipo: tipo.value,
+                icono: icono.value.trim(),
+                version: version.value.trim(),
+                ctaTexto: ctaTexto.value.trim(),
+                ctaUrl: ctaUrl.value.trim(),
+                targetRoles: Array.from(document.querySelectorAll(".target-role:checked")).map(c => c.value),
+                targetModulos: Array.from(document.querySelectorAll(".target-modulo:checked")).map(c => c.value),
+                enabled: enabled.checked,
+            };
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const data = collectForm();
+
+            if (!data.titulo) { Swal.fire("Falta título", "Escribe un título.", "warning"); return; }
+            if (!data.mensaje) { Swal.fire("Falta mensaje", "Escribe el mensaje.", "warning"); return; }
+
+            btnSave.disabled = true;
+            btnSaveIcon.className = "fa-solid fa-spinner fa-spin";
+            btnSaveText.textContent = "Guardando...";
+
+            try {
+                if (editId.value) {
+                    await updateDoc(doc(db, "anuncios", editId.value), {
+                        ...data,
+                        updatedAt: serverTimestamp(),
+                    });
+                    Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Anuncio actualizado", showConfirmButton: false, timer: 1800 });
+                } else {
+                    await addDoc(collection(db, "anuncios"), {
+                        ...data,
+                        createdBy: currentUser.uid,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp(),
+                    });
+                    Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Anuncio creado", showConfirmButton: false, timer: 1800 });
+                }
+                resetForm();
+            } catch (err) {
+                console.error(err);
+                Swal.fire("Error", "No se pudo guardar el anuncio.", "error");
+            } finally {
+                btnSave.disabled = false;
+                btnSaveIcon.className = editId.value ? "fa-solid fa-floppy-disk" : "fa-solid fa-plus";
+                btnSaveText.textContent = editId.value ? "Guardar Cambios" : "Crear Anuncio";
+            }
+        }
+
+        function resetForm() {
+            form.reset();
+            editId.value = "";
+            enabled.checked = true;
+            formTitle.textContent = "Nuevo Anuncio";
+            btnSaveText.textContent = "Crear Anuncio";
+            btnSaveIcon.className = "fa-solid fa-plus";
+            btnCancelEdit.classList.add("hidden");
+        }
+
+        function editAnuncio(id) {
+            const a = allAnuncios.find(x => x.id === id);
+            if (!a) return;
+            editId.value = id;
+            titulo.value = a.titulo || "";
+            mensaje.value = a.mensaje || "";
+            tipo.value = a.tipo || "info";
+            icono.value = a.icono || "";
+            version.value = a.version || "";
+            ctaTexto.value = a.ctaTexto || "";
+            ctaUrl.value = a.ctaUrl || "";
+            enabled.checked = a.enabled !== false;
+
+            document.querySelectorAll(".target-role").forEach(c => {
+                c.checked = Array.isArray(a.targetRoles) && a.targetRoles.includes(c.value);
+            });
+            document.querySelectorAll(".target-modulo").forEach(c => {
+                c.checked = Array.isArray(a.targetModulos) && a.targetModulos.includes(c.value);
+            });
+
+            formTitle.textContent = "Editar Anuncio";
+            btnSaveText.textContent = "Guardar Cambios";
+            btnSaveIcon.className = "fa-solid fa-floppy-disk";
+            btnCancelEdit.classList.remove("hidden");
+            titulo.focus();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        async function toggleAnuncio(id) {
+            const a = allAnuncios.find(x => x.id === id);
+            if (!a) return;
+            try {
+                await updateDoc(doc(db, "anuncios", id), {
+                    enabled: a.enabled === false,
+                    updatedAt: serverTimestamp(),
+                });
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: a.enabled === false ? "Anuncio activado" : "Anuncio desactivado", showConfirmButton: false, timer: 1500 });
+            } catch (err) { console.error(err); }
+        }
+
+        async function deleteAnuncio(id) {
+            const res = await Swal.fire({
+                title: "¿Eliminar anuncio?",
+                text: "Esta acción no se puede deshacer.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#e11d48",
+                cancelButtonColor: "#475569",
+                background: "#0f172a",
+                color: "#f1f5f9",
+            });
+            if (!res.isConfirmed) return;
+            try {
+                await deleteDoc(doc(db, "anuncios", id));
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Anuncio eliminado", showConfirmButton: false, timer: 1500 });
+            } catch (err) { console.error(err); }
+        }
+
+        function render() {
+            countBadge.textContent = allAnuncios.length;
+
+            if (allAnuncios.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-12 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+                        <i class="fa-solid fa-bullhorn text-3xl text-slate-600 mb-2 block"></i>
+                        <p class="text-slate-400 text-sm font-bold">Sin anuncios</p>
+                        <p class="text-slate-500 text-xs mt-1">Crea el primero con el formulario.</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = "";
+            allAnuncios.forEach(a => list.appendChild(buildCard(a)));
+        }
+
+        function buildCard(a) {
+            const style = getStyle(a.tipo);
+            const iconClass = (/^fa-[a-z0-9-]+$/.test(a.icono || "")) ? a.icono : style.icon;
+            const isEnabled = a.enabled !== false;
+            const seenLocal = isVisto(a);
+
+            const targets = [];
+            if (Array.isArray(a.targetRoles) && a.targetRoles.length > 0) targets.push("Roles: " + a.targetRoles.join(", "));
+            if (Array.isArray(a.targetModulos) && a.targetModulos.length > 0) targets.push("Módulos: " + a.targetModulos.join(", "));
+            const targetText = targets.length > 0 ? targets.join(" · ") : "Todos los usuarios";
+
+            const fecha = a.createdAt?.toDate ? a.createdAt.toDate().toLocaleString("es-DO") : "—";
+
+            const card = document.createElement("div");
+            card.className = `fade-in bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 transition ${isEnabled ? "hover:border-slate-700" : "opacity-60"}`;
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap mb-2">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border ${style.badge} text-[10px] font-bold uppercase tracking-wider">
+                                <i class="fa-solid ${iconClass} text-[10px]"></i>
+                                ${escapeHtml(a.tipo || "info")}
+                            </span>
+                            ${a.version ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-bold font-mono">v${escapeHtml(a.version)}</span>` : ""}
+                            ${isEnabled ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">Activo</span>` : `<span class="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold">Inactivo</span>`}
+                            ${seenLocal ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-bold">Ya visto aquí</span>` : ""}
+                        </div>
+                        <h3 class="text-sm font-bold text-white">${escapeHtml(a.titulo || "Sin título")}</h3>
+                        <p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHtml(a.mensaje || "")}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button data-edit="${a.id}" class="p-1.5 text-slate-500 hover:text-brand-400 rounded-lg transition" title="Editar">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button data-toggle="${a.id}" class="p-1.5 text-slate-500 hover:text-amber-400 rounded-lg transition" title="${isEnabled ? "Desactivar" : "Activar"}">
+                            <i class="fa-solid ${isEnabled ? "fa-toggle-on" : "fa-toggle-off"}"></i>
+                        </button>
+                        <button data-delete="${a.id}" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg transition" title="Eliminar">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/60 text-[11px] text-slate-500">
+                    <div class="flex flex-col gap-1 min-w-0">
+                        <span class="truncate"><i class="fa-solid fa-users mr-1"></i>${escapeHtml(targetText)}</span>
+                        ${a.ctaTexto && a.ctaUrl ? `<span class="truncate"><i class="fa-solid fa-link mr-1"></i>CTA: ${escapeHtml(a.ctaTexto)} → ${escapeHtml(a.ctaUrl)}</span>` : ""}
+                    </div>
+                    <span class="shrink-0 font-mono">${fecha}</span>
+                </div>
+            `;
+
+            card.querySelector("[data-edit]").addEventListener("click", () => editAnuncio(a.id));
+            card.querySelector("[data-toggle]").addEventListener("click", () => toggleAnuncio(a.id));
+            card.querySelector("[data-delete]").addEventListener("click", () => deleteAnuncio(a.id));
+            return card;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+    </script>
+</body>
+</html>

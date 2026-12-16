@@ -30,18 +30,32 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
+
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
 
         /* Patrón de puntos de fondo (Estilo Linear/Vercel) */
         .bg-dots {
@@ -54,12 +68,17 @@
 <body class="h-full bg-[#09090b] text-slate-100 flex overflow-hidden antialiased relative">
 
     <!-- EFECTOS DE FONDO (Destellos y Grid) -->
-    <div class="fixed top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none"></div>
-    <div class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-teal-600/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div
+        class="fixed top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none">
+    </div>
+    <div
+        class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-teal-600/5 rounded-full blur-[100px] pointer-events-none">
+    </div>
     <div class="fixed inset-0 bg-dots pointer-events-none"></div>
 
     <!-- OVERLAY DE VERIFICACIÓN INICIAL -->
-    <div id="bootOverlay" class="fixed inset-0 bg-[#09090b] z-[100] flex flex-col items-center justify-center space-y-3">
+    <div id="bootOverlay"
+        class="fixed inset-0 bg-[#09090b] z-[100] flex flex-col items-center justify-center space-y-3">
         <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Cargando Panel...</p>
     </div>
@@ -70,9 +89,11 @@
     <!-- ÁREA PRINCIPAL -->
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
 
-        <header class="h-16 bg-[#09090b]/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
+        <header
+            class="h-16 bg-[#09090b]/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
             <div class="flex items-center gap-4">
-                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base" aria-label="Abrir menú">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base"
+                    aria-label="Abrir menú">
                     <i class="fa fa-bars"></i>
                 </button>
                 <div class="hidden sm:block">
@@ -83,7 +104,8 @@
 
             <div class="flex-1 max-w-md">
                 <div class="relative group">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs transition-colors group-focus-within:text-emerald-400">
+                    <span
+                        class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs transition-colors group-focus-within:text-emerald-400">
                         <i class="fa fa-magnifying-glass"></i>
                     </span>
                     <input id="searchInput" type="text" placeholder="Buscar por código, zona o dirección..."
@@ -103,7 +125,8 @@
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Agencias</p>
                         <h3 class="text-2xl font-black text-white mt-0.5" id="totalBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                         <i class="fa fa-store text-base"></i>
                     </div>
                 </div>
@@ -114,7 +137,8 @@
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Activas</p>
                         <h3 class="text-2xl font-black text-emerald-400 mt-0.5" id="activeBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                         <i class="fa fa-circle-check text-base"></i>
                     </div>
                 </div>
@@ -125,7 +149,8 @@
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Inactivas</p>
                         <h3 class="text-2xl font-black text-rose-400 mt-0.5" id="inactiveBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
                         <i class="fa fa-circle-xmark text-base"></i>
                     </div>
                 </div>
@@ -144,27 +169,34 @@
             <!-- LOADING -->
             <div id="loading" class="text-center py-16">
                 <i class="fa fa-circle-notch animate-spin text-3xl text-emerald-500 mb-3"></i>
-                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos Firestore...</p>
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos
+                    Firestore...</p>
             </div>
 
             <!-- GRID DE AGENCIAS -->
-            <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12"></div>
+            <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12">
+            </div>
 
         </main>
     </div>
 
     <!-- MODAL EDITAR AGENCIA -->
-    <div id="editModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
-        <div class="bg-[#111113] border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl relative overflow-hidden">
+    <div id="editModal"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
+        <div
+            class="bg-[#111113] border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl relative overflow-hidden">
             <!-- Brillo superior del modal -->
-            <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
+            <div
+                class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent">
+            </div>
 
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i class="fa fa-pen-to-square text-emerald-400"></i>
                     Editar Agencia
                 </h3>
-                <button id="btnCloseEditModal" class="text-slate-400 hover:text-white transition-colors" aria-label="Cerrar">
+                <button id="btnCloseEditModal" class="text-slate-400 hover:text-white transition-colors"
+                    aria-label="Cerrar">
                     <i class="fa fa-xmark"></i>
                 </button>
             </div>
@@ -224,9 +256,12 @@
         import { initSidebar } from "./js/sidebar.js";
         initSidebar("sidebar-container");
         import { db, auth } from "./js/firebase/firebase.init.js";
-        import {collection, doc, getDoc, getDocs, updateDoc, deleteDoc, serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-        import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { collection, doc, getDoc, getDocs, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+
+        import { initAnuncios } from "./js/anuncios.js";
+        
         // ────────────────────────────────────────────────
         // DOM
         // ────────────────────────────────────────────────
@@ -906,6 +941,10 @@
                 "'": "&#39;"
             }[c]));
         }
+
+        // al final del script:
+        initAnuncios();
     </script>
 </body>
+
 </html>

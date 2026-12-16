@@ -281,6 +281,7 @@ export const AVAILABLE_MODULES = [
     { key: "configuracion",label: "Configuracion",icon: "fa-gear" },
     { key: "dispositivos",label: "dispositivos",icon: "fa-microchip" },
     { key: "zonas",label: "Zonas",icon: "fa-map" },
+    { key: "anuncios",label: "anuncios",icon: "fa-bullhorn" },
 ];
 
 export const DEFAULT_VIEWER_MODULES = ["index"];
