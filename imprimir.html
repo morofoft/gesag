@@ -29,13 +29,28 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
 
         /* Ocultar la flecha por defecto de <details> */
-        details>summary { list-style: none; }
-        details>summary::-webkit-details-marker { display: none; }
+        details>summary {
+            list-style: none;
+        }
+
+        details>summary::-webkit-details-marker {
+            display: none;
+        }
 
         /* ══════════════════════════════════════════════════════════════
            VARIABLES DE IMPRESIÓN
@@ -75,9 +90,20 @@
         }
 
         /* Tamaños estándar simulados en pantalla */
-        .paper-a4 { width: 210mm; min-height: 297mm; }
-        .paper-letter { width: 8.5in; min-height: 11in; }
-        .paper-legal { width: 8.5in; min-height: 14in; }
+        .paper-a4 {
+            width: 210mm;
+            min-height: 297mm;
+        }
+
+        .paper-letter {
+            width: 8.5in;
+            min-height: 11in;
+        }
+
+        .paper-legal {
+            width: 8.5in;
+            min-height: 14in;
+        }
 
         .print-header-block {
             border: 1px solid #999;
@@ -86,8 +112,16 @@
             margin-bottom: 12px;
             transition: padding 0.15s ease, margin 0.15s ease;
         }
-        :root[data-density="compact"] .print-header-block { padding: 8px; margin-bottom: 8px; }
-        :root[data-density="ultra"] .print-header-block { padding: 5px 8px; margin-bottom: 5px; }
+
+        :root[data-density="compact"] .print-header-block {
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+
+        :root[data-density="ultra"] .print-header-block {
+            padding: 5px 8px;
+            margin-bottom: 5px;
+        }
 
         .header-inner {
             margin-top: 12px;
@@ -95,8 +129,16 @@
             border-top: 1px dashed #999;
             transition: margin-top 0.15s ease, padding-top 0.15s ease;
         }
-        :root[data-density="compact"] .header-inner { margin-top: 6px; padding-top: 6px; }
-        :root[data-density="ultra"] .header-inner { margin-top: 4px; padding-top: 4px; }
+
+        :root[data-density="compact"] .header-inner {
+            margin-top: 6px;
+            padding-top: 6px;
+        }
+
+        :root[data-density="ultra"] .header-inner {
+            margin-top: 4px;
+            padding-top: 4px;
+        }
 
         /* TABLA */
         #printTable {
@@ -112,9 +154,12 @@
             padding: var(--print-cell-pad-y) var(--print-cell-pad-x);
             line-height: var(--print-row-line-height);
             vertical-align: middle;
+            box-sizing: border-box;
         }
 
-        #printTable tbody td { height: var(--print-row-height); }
+        #printTable tbody td {
+            height: var(--print-row-height);
+        }
 
         #printTable thead th {
             background: #e5e7eb;
@@ -126,13 +171,46 @@
         }
 
         /* Clases para celdas */
-        .cell-num { text-align: center; font-family: monospace; }
-        .cell-id { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-        .cell-zona { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-        .cell-dir { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
-        .cell-obs { text-align: left; }
-        .cell-custom { text-align: left; }
-        .cell-firma { text-align: center; padding: 0 !important; overflow: hidden; }
+        .cell-num {
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .cell-id {
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+        }
+
+        .cell-zona {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+        }
+
+        .cell-dir {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+        }
+
+        .cell-obs {
+            text-align: left;
+        }
+
+        .cell-custom {
+            text-align: left;
+        }
+
+        .cell-firma {
+            text-align: center;
+            padding: 0 !important;
+            overflow: hidden;
+        }
 
         .firma-box {
             height: var(--print-row-height);
@@ -140,7 +218,7 @@
             flex-direction: column;
             justify-content: flex-end;
             align-items: center;
-            padding: 1px 0;
+            padding: 0;
             overflow: hidden;
         }
 
@@ -160,7 +238,9 @@
         }
 
         @media print {
-            html, body {
+
+            html,
+            body {
                 height: auto !important;
                 min-height: 0 !important;
                 max-height: none !important;
@@ -232,7 +312,9 @@
                 vertical-align: middle !important;
             }
 
-            #printTable .cell-firma { padding: 0 !important; }
+            #printTable .cell-firma {
+                padding: 0 !important;
+            }
 
             #printTable thead {
                 display: table-header-group;
@@ -243,15 +325,26 @@
                 display: table-footer-group;
             }
 
-            #printTable tr {
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
-            }
-
+            #printTable tr,
             #printTable td,
             #printTable th {
-                page-break-inside: auto !important;
-                break-inside: auto !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                -webkit-column-break-inside: avoid !important;
+            }
+
+            #printTable tbody tr {
+                overflow: hidden !important;
+                display: table-row !important;
+            }
+
+            #printTable tbody {
+                display: table-row-group !important;
+            }
+
+            .print-header-block {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
 
             .print-header-block {
@@ -274,13 +367,20 @@
             font-weight: 600;
             color: #cbd5e1;
         }
-        .zone-chip:hover { border-color: #6366f1; }
+
+        .zone-chip:hover {
+            border-color: #6366f1;
+        }
+
         .zone-chip.selected {
             background: rgba(99, 102, 241, 0.15);
             border-color: #6366f1;
             color: #a5b4fc;
         }
-        .zone-chip input { accent-color: #6366f1; }
+
+        .zone-chip input {
+            accent-color: #6366f1;
+        }
 
         .col-chip {
             display: flex;
@@ -296,13 +396,22 @@
             font-weight: 600;
             color: #cbd5e1;
         }
-        .col-chip:hover { border-color: #6366f1; }
+
+        .col-chip:hover {
+            border-color: #6366f1;
+        }
+
         .col-chip:has(input:checked) {
             background: rgba(99, 102, 241, 0.12);
             border-color: rgba(99, 102, 241, 0.5);
             color: #a5b4fc;
         }
-        .col-chip input { accent-color: #6366f1; width: 14px; height: 14px; }
+
+        .col-chip input {
+            accent-color: #6366f1;
+            width: 14px;
+            height: 14px;
+        }
     </style>
 </head>
 
@@ -312,9 +421,11 @@
 
     <div class="flex-1 flex flex-col min-h-screen overflow-hidden">
 
-        <header class="no-print h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 backdrop-blur-md">
+        <header
+            class="no-print h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 backdrop-blur-md">
             <div class="flex items-center gap-3 min-w-0">
-                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0" aria-label="Abrir menú">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0"
+                    aria-label="Abrir menú">
                     <i class="fa fa-bars"></i>
                 </button>
                 <div class="min-w-0">
@@ -322,7 +433,8 @@
                     <p class="text-[11px] text-slate-400 truncate">Zonas, columnas y formato configurables</p>
                 </div>
             </div>
-            <button id="btnPrint" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/20 transition">
+            <button id="btnPrint"
+                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/20 transition">
                 <i class="fa-solid fa-print"></i>
                 <span class="hidden sm:inline">Imprimir</span>
             </button>
@@ -331,7 +443,8 @@
         <main class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-8 space-y-6 bg-slate-950">
 
             <!-- PANEL DE CONTROLES -->
-            <div class="no-print bg-slate-900/70 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-xl backdrop-blur-xl">
+            <div
+                class="no-print bg-slate-900/70 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-xl backdrop-blur-xl">
                 <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
                     <i class="fa-solid fa-sliders text-brand-500"></i>
                     Configuración del Reporte
@@ -343,14 +456,16 @@
                         ¿Qué deseas imprimir?
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="cursor-pointer bg-slate-950 border-2 border-slate-800 rounded-xl p-4 flex items-center gap-3 hover:border-brand-500/50 transition">
+                        <label
+                            class="cursor-pointer bg-slate-950 border-2 border-slate-800 rounded-xl p-4 flex items-center gap-3 hover:border-brand-500/50 transition">
                             <input type="radio" name="printMode" value="all" checked class="accent-brand-500 w-4 h-4">
                             <div>
                                 <div class="text-sm font-bold text-slate-100">Todas las agencias</div>
                                 <div class="text-[11px] text-slate-500">Reporte completo</div>
                             </div>
                         </label>
-                        <label class="cursor-pointer bg-slate-950 border-2 border-slate-800 rounded-xl p-4 flex items-center gap-3 hover:border-brand-500/50 transition">
+                        <label
+                            class="cursor-pointer bg-slate-950 border-2 border-slate-800 rounded-xl p-4 flex items-center gap-3 hover:border-brand-500/50 transition">
                             <input type="radio" name="printMode" value="zones" class="accent-brand-500 w-4 h-4">
                             <div>
                                 <div class="text-sm font-bold text-slate-100">Solo zonas específicas</div>
@@ -375,7 +490,8 @@
                             </button>
                         </div>
                     </div>
-                    <div id="zonesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 bg-slate-950/60 border border-slate-800 rounded-2xl p-3 max-h-72 overflow-y-auto custom-scroll">
+                    <div id="zonesGrid"
+                        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 bg-slate-950/60 border border-slate-800 rounded-2xl p-3 max-h-72 overflow-y-auto custom-scroll">
                         <!-- Dinámico -->
                     </div>
                 </div>
@@ -386,26 +502,28 @@
                         <label for="printName" class="block text-xs font-bold text-slate-400 uppercase tracking-wider">
                             Nombre o Motivo en el encabezado
                         </label>
-                        <select id="headerTemplateSelect" class="bg-slate-900 border border-slate-800 text-slate-300 text-[11px] rounded-lg px-2 py-1 focus:outline-none focus:border-brand-500 cursor-pointer">
+                        <select id="headerTemplateSelect"
+                            class="bg-slate-900 border border-slate-800 text-slate-300 text-[11px] rounded-lg px-2 py-1 focus:outline-none focus:border-brand-500 cursor-pointer">
                             <option value="">-- Plantillas rápidas --</option>
-                            <option value="Auditoría Interna de Rutas">Auditoría Interna</option>
-                            <option value="Control de Ruta Ordinario">Control Ordinario</option>
-                            <option value="Supervisión y Monitoreo de Agencias">Supervisión de Agencias</option>
-                            <option value="Levantamiento de Zona">Levantamiento de Zona</option>
+                            <option value="Auditoría Interna de Rutas">Dep. Operaciones</option>
                         </select>
                     </div>
-                    <input type="text" id="printName" maxlength="80" placeholder="Ej. Juan Pérez" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
+                    <input type="text" id="printName" maxlength="80" placeholder="Ej. Juan Pérez"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
                 </div>
 
                 <!-- ACORDEÓN: COLUMNAS VISIBLES -->
                 <details class="bg-slate-950/60 border border-slate-800 rounded-2xl group">
-                    <summary class="flex items-center justify-between p-4 cursor-pointer select-none hover:bg-slate-900/50 rounded-2xl transition">
+                    <summary
+                        class="flex items-center justify-between p-4 cursor-pointer select-none hover:bg-slate-900/50 rounded-2xl transition">
                         <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                             <i class="fa-solid fa-table-columns text-brand-400"></i>
                             Columnas Visibles
-                            <span id="columnsCount" class="text-[10px] bg-brand-500/15 text-brand-400 border border-brand-500/30 px-2 py-0.5 rounded-full font-bold">5/7</span>
+                            <span id="columnsCount"
+                                class="text-[10px] bg-brand-500/15 text-brand-400 border border-brand-500/30 px-2 py-0.5 rounded-full font-bold">5/7</span>
                         </h3>
-                        <i class="fa-solid fa-chevron-down text-slate-500 transition-transform group-open:rotate-180"></i>
+                        <i
+                            class="fa-solid fa-chevron-down text-slate-500 transition-transform group-open:rotate-180"></i>
                     </summary>
 
                     <div class="p-4 border-t border-slate-800/80 space-y-3">
@@ -423,17 +541,20 @@
 
                 <!-- ACORDEÓN: FORMATO DE IMPRESIÓN -->
                 <details class="bg-slate-950/60 border border-slate-800 rounded-2xl group">
-                    <summary class="flex items-center justify-between p-4 cursor-pointer select-none hover:bg-slate-900/50 rounded-2xl transition">
+                    <summary
+                        class="flex items-center justify-between p-4 cursor-pointer select-none hover:bg-slate-900/50 rounded-2xl transition">
                         <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                             <i class="fa-solid fa-text-height text-brand-400"></i>
                             Formato de Impresión
                         </h3>
-                        <i class="fa-solid fa-chevron-down text-slate-500 transition-transform group-open:rotate-180"></i>
+                        <i
+                            class="fa-solid fa-chevron-down text-slate-500 transition-transform group-open:rotate-180"></i>
                     </summary>
 
                     <div class="p-4 border-t border-slate-800/80 space-y-4">
                         <div class="flex justify-end">
-                            <button id="btnResetPrintSettings" class="text-[11px] font-bold text-slate-400 hover:text-amber-400 transition-colors flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-amber-500/10">
+                            <button id="btnResetPrintSettings"
+                                class="text-[11px] font-bold text-slate-400 hover:text-amber-400 transition-colors flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-amber-500/10">
                                 <i class="fa-solid fa-arrow-rotate-left text-[10px]"></i>
                                 Restablecer todo
                             </button>
@@ -444,13 +565,16 @@
                                 Preset rápido (ahorro de hojas)
                             </label>
                             <div class="grid grid-cols-3 gap-2">
-                                <button type="button" data-preset="normal" class="preset-btn px-2 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-brand-500 text-slate-300 text-[11px] font-bold rounded-lg transition-all flex flex-col items-center gap-1">
+                                <button type="button" data-preset="normal"
+                                    class="preset-btn px-2 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-brand-500 text-slate-300 text-[11px] font-bold rounded-lg transition-all flex flex-col items-center gap-1">
                                     <i class="fa-solid fa-expand text-sm"></i> Normal
                                 </button>
-                                <button type="button" data-preset="compact" class="preset-btn px-2 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-brand-500 text-slate-300 text-[11px] font-bold rounded-lg transition-all flex flex-col items-center gap-1">
+                                <button type="button" data-preset="compact"
+                                    class="preset-btn px-2 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-brand-500 text-slate-300 text-[11px] font-bold rounded-lg transition-all flex flex-col items-center gap-1">
                                     <i class="fa-solid fa-compress text-sm"></i> Compacto
                                 </button>
-                                <button type="button" data-preset="ultra" class="preset-btn px-2 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-brand-500 text-slate-300 text-[11px] font-bold rounded-lg transition-all flex flex-col items-center gap-1">
+                                <button type="button" data-preset="ultra"
+                                    class="preset-btn px-2 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-brand-500 text-slate-300 text-[11px] font-bold rounded-lg transition-all flex flex-col items-center gap-1">
                                     <i class="fa-solid fa-minimize text-sm"></i> Ultra
                                 </button>
                             </div>
@@ -458,16 +582,22 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                             <div>
-                                <label for="paperSizeSelect" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tamaño de Papel</label>
-                                <select id="paperSizeSelect" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
+                                <label for="paperSizeSelect"
+                                    class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tamaño
+                                    de Papel</label>
+                                <select id="paperSizeSelect"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
                                     <option value="a4" selected>A4 (210 × 297 mm)</option>
                                     <option value="letter">Carta / Letter (8.5 × 11 in)</option>
                                     <option value="legal">Oficio / Legal (8.5 × 14 in)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Altura de fila</label>
-                                <select id="printRowHeight" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
+                                <label
+                                    class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Altura
+                                    de fila</label>
+                                <select id="printRowHeight"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
                                     <option value="14">Mínima (14px)</option>
                                     <option value="16">Muy compacta (16px)</option>
                                     <option value="18">Compacta (18px)</option>
@@ -481,8 +611,11 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tamaño de texto</label>
-                                <select id="printFontSize" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
+                                <label
+                                    class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tamaño
+                                    de texto</label>
+                                <select id="printFontSize"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
                                     <option value="6">Mínimo (6pt)</option>
                                     <option value="6.5">Muy pequeño (6.5pt)</option>
                                     <option value="7">Pequeño (7pt)</option>
@@ -496,8 +629,11 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Escala columnas fijas</label>
-                                <select id="printColScale" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
+                                <label
+                                    class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Escala
+                                    columnas fijas</label>
+                                <select id="printColScale"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
                                     <option value="70">Muy estrechas (70%)</option>
                                     <option value="85">Estrechas (85%)</option>
                                     <option value="100" selected>Normales (100%)</option>
@@ -506,8 +642,11 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ancho de Firma</label>
-                                <select id="printFirmaWidth" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
+                                <label
+                                    class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ancho
+                                    de Firma</label>
+                                <select id="printFirmaWidth"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold cursor-pointer">
                                     <option value="110">Compacto (110px)</option>
                                     <option value="140">Reducido (140px)</option>
                                     <option value="180" selected>Normal (180px)</option>
@@ -525,8 +664,10 @@
                         Agencias a imprimir: <span id="countPrint" class="font-black text-white">0</span>
                     </p>
                     <div class="flex items-center gap-3">
-                        <span id="saveStatus" class="text-[10px] text-emerald-400 opacity-0 transition-opacity duration-300">Guardado</span>
-                        <button id="btnPreviewRefresh" class="text-xs font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-brand-500/10">
+                        <span id="saveStatus"
+                            class="text-[10px] text-emerald-400 opacity-0 transition-opacity duration-300">Guardado</span>
+                        <button id="btnPreviewRefresh"
+                            class="text-xs font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-brand-500/10">
                             <i class="fa-solid fa-rotate-right"></i> Refrescar
                         </button>
                     </div>
@@ -541,7 +682,8 @@
                     <div class="print-header-block">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <svg style="width: 32px; height: 42px; fill: #4f46e5;" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <svg style="width: 32px; height: 42px; fill: #4f46e5;" viewBox="0 0 100 130"
+                                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                     <g>
                                         <rect x="0" y="0" width="18" height="130" rx="4" />
                                         <rect x="26" y="0" width="18" height="70" rx="4" />
@@ -565,7 +707,8 @@
                         <div class="header-inner">
                             <div style="font-size: 10.5pt; margin-bottom: 6px;">
                                 <b>Nombre:</b>
-                                <span id="printNameDisplay" style="display: inline-block; min-width: 280px; border-bottom: 1px solid #000; padding: 0 6px 2px;"></span>
+                                <span id="printNameDisplay"
+                                    style="display: inline-block; min-width: 280px; border-bottom: 1px solid #000; padding: 0 6px 2px;"></span>
                             </div>
                             <div style="font-size: 10pt;">
                                 <b>Filtro aplicado:</b>
@@ -582,12 +725,14 @@
                         <thead id="printTableHead"></thead>
                         <tbody id="printTableBody">
                             <tr>
-                                <td colspan="5" style="text-align: center; padding: 24px; color: #666;">Cargando agencias...</td>
+                                <td colspan="5" style="text-align: center; padding: 24px; color: #666;">Cargando
+                                    agencias...</td>
                             </tr>
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="5" style="border: none !important; padding-top: 15px !important; text-align: center; font-size: 8pt; color: #666;">
+                                <td colspan="5"
+                                    style="border: none !important; padding-top: 15px !important; text-align: center; font-size: 8pt; color: #666;">
                                     Generado por <b>Gesag Dev Pedro Garcia</b> · GesagPro © 2026
                                 </td>
                             </tr>
