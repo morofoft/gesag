@@ -237,6 +237,516 @@ ARCHIVO: acerca.html
 
 
 ================================================================================
+ARCHIVO: anuncios.html
+================================================================================
+
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anuncios | GesagPro</title>
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' } } } }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex antialiased">
+
+    <div id="bootOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Verificando Permisos...</p>
+    </div>
+
+    <div id="sidebar-container" class="h-full flex shrink-0"></div>
+
+    <div id="mainContent" class="flex-1 flex flex-col min-h-screen overflow-hidden hidden">
+        <header class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 backdrop-blur-md">
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0" aria-label="Abrir menú">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="text-base font-bold text-slate-100 truncate">Centro de Anuncios</h1>
+                    <p class="text-[11px] text-slate-400 truncate">Notificaciones y mensajes globales</p>
+                </div>
+            </div>
+            <button id="btnResetVistos" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                Resetear vistos
+            </button>
+        </header>
+
+        <main class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-8 space-y-6 bg-slate-950">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- FORMULARIO -->
+                <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 p-6 rounded-3xl shadow-xl backdrop-blur-xl space-y-5">
+                    <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-bullhorn text-brand-500"></i>
+                        <span id="formTitle">Nuevo Anuncio</span>
+                    </h2>
+
+                    <form id="anuncioForm" class="space-y-4" novalidate>
+                        <input type="hidden" id="editId" value="">
+
+                        <div>
+                            <label for="titulo" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                Título <span class="text-rose-400">*</span>
+                            </label>
+                            <input type="text" id="titulo" required maxlength="120"
+                                placeholder="Ej: Nueva actualización v3.1"
+                                class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                        </div>
+
+                        <div>
+                            <label for="mensaje" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                Mensaje <span class="text-rose-400">*</span>
+                            </label>
+                            <textarea id="mensaje" required rows="4" maxlength="2000"
+                                placeholder="Describe la nueva funcionalidad o lo que quieras comunicar..."
+                                class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-4 text-sm focus:outline-none focus:border-brand-500 custom-scroll resize-none"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="tipo" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Tipo</label>
+                                <select id="tipo" class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                    <option value="info">Info</option>
+                                    <option value="success">Éxito</option>
+                                    <option value="warning">Advertencia</option>
+                                    <option value="update">Actualización</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="icono" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Icono (opc.)</label>
+                                <select id="icono" class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                    <option value="">Por defecto</option>
+                                    <option value="fa-rocket">🚀 Cohete</option>
+                                    <option value="fa-star">⭐ Estrella</option>
+                                    <option value="fa-bell">🔔 Campana</option>
+                                    <option value="fa-gift">🎁 Regalo</option>
+                                    <option value="fa-wrench">🔧 Llave</option>
+                                    <option value="fa-shield-halved">🛡️ Escudo</option>
+                                    <option value="fa-bolt">⚡ Rayo</option>
+                                    <option value="fa-fire">🔥 Fuego</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="version" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Versión (opc.)</label>
+                            <input type="text" id="version" maxlength="20" placeholder="Ej: 3.1.0"
+                                class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 font-mono">
+                            <p class="text-[10px] text-slate-500 mt-1">Si editas y cambias la versión, el anuncio se re-muestra a todos.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="ctaTexto" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Texto botón (opc.)</label>
+                                <input type="text" id="ctaTexto" maxlength="40" placeholder="Ej: Ir a Dispositivos"
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label for="ctaUrl" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">URL destino (opc.)</label>
+                                <input type="text" id="ctaUrl" maxlength="200" placeholder="./dispositivo.html"
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 font-mono">
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-4 space-y-3">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Destinatarios</p>
+                            <p class="text-[10px] text-slate-500">Si no marcas nada, se muestra a todos.</p>
+
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-300 mb-1.5">Roles:</p>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                                        <input type="checkbox" class="target-role accent-brand-500" value="admin"> <span>Admin</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                                        <input type="checkbox" class="target-role accent-brand-500" value="viewer"> <span>Viewer</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-300 mb-1.5">Módulos:</p>
+                                <div class="flex flex-wrap gap-3">
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="mapa"> <span>Mapa</span></label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="cercana"> <span>Cercana</span></label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="bitacora"> <span>Bitácora</span></label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="dispositivos"> <span>Dispositivos</span></label>
+                                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" class="target-modulo accent-brand-500" value="configuracion"> <span>Configuración</span></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                            <input type="checkbox" id="enabled" checked class="accent-brand-500">
+                            <span>Activo (visible para usuarios)</span>
+                        </label>
+
+                        <div class="flex gap-2">
+                            <button type="submit" id="btnSave" class="flex-1 bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-solid fa-plus text-xs" id="btnSaveIcon"></i>
+                                <span id="btnSaveText">Crear Anuncio</span>
+                            </button>
+                            <button type="button" id="btnPreview" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button type="button" id="btnCancelEdit" class="hidden px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- LISTA -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-slate-400 font-semibold">
+                            <i class="fa-solid fa-list mr-1 text-brand-400"></i>
+                            Anuncios configurados
+                        </p>
+                        <span id="countBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-500/10 text-brand-400 border border-brand-500/20">0</span>
+                    </div>
+                    <div id="list" class="space-y-3 custom-scroll max-h-[700px] overflow-y-auto pr-1"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        import { initSidebar } from "./js/sidebar.js";
+        initSidebar("sidebar-container");
+
+        import { db, auth } from "./js/firebase/firebase.init.js";
+        import {
+            collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc,
+            onSnapshot, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { previewAnuncio, resetAnunciosVistos, isVisto, getVistosCount } from "./js/anuncios.js";
+
+        const bootOverlay = document.getElementById("bootOverlay");
+        const mainContent = document.getElementById("mainContent");
+        const form = document.getElementById("anuncioForm");
+        const editId = document.getElementById("editId");
+        const titulo = document.getElementById("titulo");
+        const mensaje = document.getElementById("mensaje");
+        const tipo = document.getElementById("tipo");
+        const icono = document.getElementById("icono");
+        const version = document.getElementById("version");
+        const ctaTexto = document.getElementById("ctaTexto");
+        const ctaUrl = document.getElementById("ctaUrl");
+        const enabled = document.getElementById("enabled");
+        const btnSave = document.getElementById("btnSave");
+        const btnSaveIcon = document.getElementById("btnSaveIcon");
+        const btnSaveText = document.getElementById("btnSaveText");
+        const btnCancelEdit = document.getElementById("btnCancelEdit");
+        const btnPreview = document.getElementById("btnPreview");
+        const formTitle = document.getElementById("formTitle");
+        const list = document.getElementById("list");
+        const countBadge = document.getElementById("countBadge");
+        const btnResetVistos = document.getElementById("btnResetVistos");
+
+        let allAnuncios = [];
+        let unsub = null;
+        let currentUser = null;
+
+        const COLOR_MAP = {
+            info:    { badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",  icon: "fa-circle-info" },
+            success: { badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20", icon: "fa-circle-check" },
+            warning: { badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",     icon: "fa-triangle-exclamation" },
+            update:  { badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",        icon: "fa-rocket" },
+        };
+        const getStyle = (t) => COLOR_MAP[t] || COLOR_MAP.info;
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.replace("login.html"); return; }
+            currentUser = user;
+
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userSnap.exists() || userSnap.data().enabled === false) {
+                    await Swal.fire("Acceso denegado", "Tu cuenta no está autorizada.", "error");
+                    window.location.replace("login.html"); return;
+                }
+                if (userSnap.data().role !== "admin") {
+                    await Swal.fire("Acceso denegado", "Solo administradores pueden gestionar anuncios.", "error");
+                    window.location.replace("index.html"); return;
+                }
+
+                bootOverlay.classList.add("hidden");
+                mainContent.classList.remove("hidden");
+
+                subscribe();
+                bindEvents();
+            } catch (err) {
+                console.error(err);
+                window.location.replace("index.html");
+            }
+        });
+
+        function subscribe() {
+            if (unsub) unsub();
+            unsub = onSnapshot(collection(db, "anuncios"), (snap) => {
+                allAnuncios = [];
+                snap.forEach(d => allAnuncios.push({ id: d.id, ...d.data() }));
+                allAnuncios.sort((a, b) => {
+                    const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+                    const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+                    return tb - ta;
+                });
+                render();
+            }, (err) => console.error("Error escuchando anuncios:", err));
+        }
+
+        function bindEvents() {
+            form.addEventListener("submit", handleSubmit);
+            btnCancelEdit.addEventListener("click", resetForm);
+            btnPreview.addEventListener("click", handlePreview);
+            btnResetVistos.addEventListener("click", () => {
+                resetAnunciosVistos();
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Vistos reseteados", showConfirmButton: false, timer: 1800 });
+                render();
+            });
+        }
+
+        function handlePreview() {
+            const data = collectForm();
+            if (!data.titulo || !data.mensaje) {
+                Swal.fire("Faltan datos", "Título y mensaje son requeridos para previsualizar.", "warning");
+                return;
+            }
+            previewAnuncio({ ...data, id: "__preview__" });
+        }
+
+        function collectForm() {
+            return {
+                titulo: titulo.value.trim(),
+                mensaje: mensaje.value.trim(),
+                tipo: tipo.value,
+                icono: icono.value.trim(),
+                version: version.value.trim(),
+                ctaTexto: ctaTexto.value.trim(),
+                ctaUrl: ctaUrl.value.trim(),
+                targetRoles: Array.from(document.querySelectorAll(".target-role:checked")).map(c => c.value),
+                targetModulos: Array.from(document.querySelectorAll(".target-modulo:checked")).map(c => c.value),
+                enabled: enabled.checked,
+            };
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const data = collectForm();
+
+            if (!data.titulo) { Swal.fire("Falta título", "Escribe un título.", "warning"); return; }
+            if (!data.mensaje) { Swal.fire("Falta mensaje", "Escribe el mensaje.", "warning"); return; }
+
+            btnSave.disabled = true;
+            btnSaveIcon.className = "fa-solid fa-spinner fa-spin";
+            btnSaveText.textContent = "Guardando...";
+
+            try {
+                if (editId.value) {
+                    await updateDoc(doc(db, "anuncios", editId.value), {
+                        ...data,
+                        updatedAt: serverTimestamp(),
+                    });
+                    Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Anuncio actualizado", showConfirmButton: false, timer: 1800 });
+                } else {
+                    await addDoc(collection(db, "anuncios"), {
+                        ...data,
+                        createdBy: currentUser.uid,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp(),
+                    });
+                    Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Anuncio creado", showConfirmButton: false, timer: 1800 });
+                }
+                resetForm();
+            } catch (err) {
+                console.error(err);
+                Swal.fire("Error", "No se pudo guardar el anuncio.", "error");
+            } finally {
+                btnSave.disabled = false;
+                btnSaveIcon.className = editId.value ? "fa-solid fa-floppy-disk" : "fa-solid fa-plus";
+                btnSaveText.textContent = editId.value ? "Guardar Cambios" : "Crear Anuncio";
+            }
+        }
+
+        function resetForm() {
+            form.reset();
+            editId.value = "";
+            enabled.checked = true;
+            formTitle.textContent = "Nuevo Anuncio";
+            btnSaveText.textContent = "Crear Anuncio";
+            btnSaveIcon.className = "fa-solid fa-plus";
+            btnCancelEdit.classList.add("hidden");
+        }
+
+        function editAnuncio(id) {
+            const a = allAnuncios.find(x => x.id === id);
+            if (!a) return;
+            editId.value = id;
+            titulo.value = a.titulo || "";
+            mensaje.value = a.mensaje || "";
+            tipo.value = a.tipo || "info";
+            icono.value = a.icono || "";
+            version.value = a.version || "";
+            ctaTexto.value = a.ctaTexto || "";
+            ctaUrl.value = a.ctaUrl || "";
+            enabled.checked = a.enabled !== false;
+
+            document.querySelectorAll(".target-role").forEach(c => {
+                c.checked = Array.isArray(a.targetRoles) && a.targetRoles.includes(c.value);
+            });
+            document.querySelectorAll(".target-modulo").forEach(c => {
+                c.checked = Array.isArray(a.targetModulos) && a.targetModulos.includes(c.value);
+            });
+
+            formTitle.textContent = "Editar Anuncio";
+            btnSaveText.textContent = "Guardar Cambios";
+            btnSaveIcon.className = "fa-solid fa-floppy-disk";
+            btnCancelEdit.classList.remove("hidden");
+            titulo.focus();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        async function toggleAnuncio(id) {
+            const a = allAnuncios.find(x => x.id === id);
+            if (!a) return;
+            try {
+                await updateDoc(doc(db, "anuncios", id), {
+                    enabled: a.enabled === false,
+                    updatedAt: serverTimestamp(),
+                });
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: a.enabled === false ? "Anuncio activado" : "Anuncio desactivado", showConfirmButton: false, timer: 1500 });
+            } catch (err) { console.error(err); }
+        }
+
+        async function deleteAnuncio(id) {
+            const res = await Swal.fire({
+                title: "¿Eliminar anuncio?",
+                text: "Esta acción no se puede deshacer.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#e11d48",
+                cancelButtonColor: "#475569",
+                background: "#0f172a",
+                color: "#f1f5f9",
+            });
+            if (!res.isConfirmed) return;
+            try {
+                await deleteDoc(doc(db, "anuncios", id));
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Anuncio eliminado", showConfirmButton: false, timer: 1500 });
+            } catch (err) { console.error(err); }
+        }
+
+        function render() {
+            countBadge.textContent = allAnuncios.length;
+
+            if (allAnuncios.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-12 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+                        <i class="fa-solid fa-bullhorn text-3xl text-slate-600 mb-2 block"></i>
+                        <p class="text-slate-400 text-sm font-bold">Sin anuncios</p>
+                        <p class="text-slate-500 text-xs mt-1">Crea el primero con el formulario.</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = "";
+            allAnuncios.forEach(a => list.appendChild(buildCard(a)));
+        }
+
+        function buildCard(a) {
+            const style = getStyle(a.tipo);
+            const iconClass = (/^fa-[a-z0-9-]+$/.test(a.icono || "")) ? a.icono : style.icon;
+            const isEnabled = a.enabled !== false;
+            const seenLocal = isVisto(a);
+
+            const targets = [];
+            if (Array.isArray(a.targetRoles) && a.targetRoles.length > 0) targets.push("Roles: " + a.targetRoles.join(", "));
+            if (Array.isArray(a.targetModulos) && a.targetModulos.length > 0) targets.push("Módulos: " + a.targetModulos.join(", "));
+            const targetText = targets.length > 0 ? targets.join(" · ") : "Todos los usuarios";
+
+            const fecha = a.createdAt?.toDate ? a.createdAt.toDate().toLocaleString("es-DO") : "—";
+
+            const card = document.createElement("div");
+            card.className = `fade-in bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 transition ${isEnabled ? "hover:border-slate-700" : "opacity-60"}`;
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap mb-2">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border ${style.badge} text-[10px] font-bold uppercase tracking-wider">
+                                <i class="fa-solid ${iconClass} text-[10px]"></i>
+                                ${escapeHtml(a.tipo || "info")}
+                            </span>
+                            ${a.version ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-bold font-mono">v${escapeHtml(a.version)}</span>` : ""}
+                            ${isEnabled ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">Activo</span>` : `<span class="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold">Inactivo</span>`}
+                            ${seenLocal ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-bold">Ya visto aquí</span>` : ""}
+                        </div>
+                        <h3 class="text-sm font-bold text-white">${escapeHtml(a.titulo || "Sin título")}</h3>
+                        <p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHtml(a.mensaje || "")}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button data-edit="${a.id}" class="p-1.5 text-slate-500 hover:text-brand-400 rounded-lg transition" title="Editar">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button data-toggle="${a.id}" class="p-1.5 text-slate-500 hover:text-amber-400 rounded-lg transition" title="${isEnabled ? "Desactivar" : "Activar"}">
+                            <i class="fa-solid ${isEnabled ? "fa-toggle-on" : "fa-toggle-off"}"></i>
+                        </button>
+                        <button data-delete="${a.id}" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg transition" title="Eliminar">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/60 text-[11px] text-slate-500">
+                    <div class="flex flex-col gap-1 min-w-0">
+                        <span class="truncate"><i class="fa-solid fa-users mr-1"></i>${escapeHtml(targetText)}</span>
+                        ${a.ctaTexto && a.ctaUrl ? `<span class="truncate"><i class="fa-solid fa-link mr-1"></i>CTA: ${escapeHtml(a.ctaTexto)} → ${escapeHtml(a.ctaUrl)}</span>` : ""}
+                    </div>
+                    <span class="shrink-0 font-mono">${fecha}</span>
+                </div>
+            `;
+
+            card.querySelector("[data-edit]").addEventListener("click", () => editAnuncio(a.id));
+            card.querySelector("[data-toggle]").addEventListener("click", () => toggleAnuncio(a.id));
+            card.querySelector("[data-delete]").addEventListener("click", () => deleteAnuncio(a.id));
+            return card;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+    </script>
+</body>
+</html>
+
+
+================================================================================
 ARCHIVO: bitacora.html
 ================================================================================
 
@@ -2724,6 +3234,1358 @@ ARCHIVO: construccion.html
 
 
 ================================================================================
+ARCHIVO: dispositivo.html
+================================================================================
+
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dispositivos | GesagPro</title>
+
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex antialiased">
+
+    <!-- OVERLAY DE VERIFICACIÓN -->
+    <div id="bootOverlay" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Verificando Sesión...</p>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar-container" class="h-full flex shrink-0"></div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="mainContent" class="flex-1 flex flex-col min-h-screen overflow-hidden hidden">
+
+        <!-- HEADER -->
+        <header class="h-16 bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 backdrop-blur-md">
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0" aria-label="Abrir menú">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="text-base font-bold text-slate-100 truncate">Gestión de Dispositivos</h1>
+                    <p class="text-[11px] text-slate-400 truncate">Catálogo de tipos y asignación por agencia</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                    <i class="fa-solid fa-microchip text-xs"></i>
+                    <span id="roleBadgeText">Usuario</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-8 space-y-6 bg-slate-950">
+
+            <!-- TABS -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-1.5 flex gap-1 max-w-2xl">
+                <button data-tab="porAgencia" class="tab-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition bg-brand-600 text-white">
+                    <i class="fa-solid fa-building mr-1"></i> Por Agencia
+                </button>
+                <button data-tab="global" class="tab-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-globe mr-1"></i> Global
+                </button>
+                <button data-tab="catalogo" id="tabCatalogoBtn" class="tab-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white hidden">
+                    <i class="fa-solid fa-tags mr-1"></i> Catálogo
+                </button>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <!-- TAB 1: POR AGENCIA                                              -->
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <div id="tab-porAgencia" class="space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                    <!-- COLUMNA IZQUIERDA: Selector + Formulario -->
+                    <div class="lg:col-span-5 space-y-6">
+
+                        <!-- Selector de Agencia -->
+                        <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-3xl shadow-xl backdrop-blur-xl space-y-4">
+                            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-building text-brand-500"></i>
+                                Seleccionar Agencia
+                            </h2>
+
+                            <div class="relative">
+                                <input type="text" id="searchAgencyInput" placeholder="🔍 Buscar agencia, zona o ID..."
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                                <input type="hidden" id="selectedAgencyId" value="">
+                                <div id="agencyDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl max-h-56 overflow-y-auto custom-scroll z-50"></div>
+                            </div>
+
+                            <!-- Info de agencia seleccionada -->
+                            <div id="selectedAgencyInfo" class="hidden bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-white text-sm" id="infoAgencyName">--</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold" id="infoAgencyZone">--</span>
+                                </div>
+                                <p class="text-slate-400 flex items-start gap-1.5">
+                                    <i class="fa-solid fa-location-dot mt-0.5 text-slate-500"></i>
+                                    <span id="infoAgencyAddress">--</span>
+                                </p>
+                                <p class="text-slate-500 font-semibold">
+                                    <i class="fa-solid fa-microchip mr-1"></i>
+                                    <span id="infoAgencyDeviceCount">0</span> dispositivos registrados
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Formulario de Dispositivo -->
+                        <div id="deviceFormCard" class="bg-slate-900/80 border border-slate-800 p-6 rounded-3xl shadow-xl backdrop-blur-xl space-y-4 hidden">
+                            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-plus text-brand-500"></i>
+                                Agregar Dispositivo
+                            </h2>
+
+                            <form id="deviceForm" class="space-y-4" novalidate>
+                                <div>
+                                    <label for="deviceTipo" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                        Tipo de Dispositivo <span class="text-rose-400">*</span>
+                                    </label>
+                                    <select id="deviceTipo" required
+                                        class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                        <option value="">-- Seleccionar tipo --</option>
+                                    </select>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="deviceSerial" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                            Serial
+                                        </label>
+                                        <input type="text" id="deviceSerial" maxlength="60" placeholder="Ej: TBX-001234"
+                                            class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 font-mono">
+                                    </div>
+                                    <div>
+                                        <label for="deviceCantidad" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                            Cantidad
+                                        </label>
+                                        <input type="number" id="deviceCantidad" min="1" step="1" value="1"
+                                            class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 font-mono">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="deviceStatus" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                        Estado
+                                    </label>
+                                    <select id="deviceStatus"
+                                        class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                        <option value="activo">Activo</option>
+                                        <option value="mantenimiento">En Mantenimiento</option>
+                                        <option value="retirado">Retirado</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="deviceNotas" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                        Notas
+                                    </label>
+                                    <textarea id="deviceNotas" rows="2" maxlength="300" placeholder="Ej: Instalado en mostrador principal..."
+                                        class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-3 text-sm focus:outline-none focus:border-brand-500 custom-scroll resize-none"></textarea>
+                                </div>
+
+                                <button type="submit" id="btnSaveDevice"
+                                    class="w-full bg-brand-600 hover:bg-brand-500 text-white font-bold py-3.5 px-6 rounded-xl transition shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 text-sm">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                    Guardar Dispositivo
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                    <!-- COLUMNA DERECHA: Lista de Dispositivos -->
+                    <div class="lg:col-span-7 space-y-4">
+
+                        <!-- Empty state: no agency selected -->
+                        <div id="noAgencySelected" class="text-center py-16 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+                            <i class="fa-solid fa-hand-pointer text-4xl text-slate-600 mb-3 block"></i>
+                            <p class="text-slate-400 text-sm font-bold">Selecciona una agencia</p>
+                            <p class="text-slate-500 text-xs mt-1">Busca en el panel izquierdo para ver sus dispositivos.</p>
+                        </div>
+
+                        <!-- Contenido cuando hay agencia -->
+                        <div id="agencyContent" class="hidden space-y-4">
+
+                            <!-- Resumen de tipos -->
+                            <div id="agencySummary" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Resumen por tipo</p>
+                                <div id="agencySummaryBadges" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <!-- Filtros -->
+                            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row gap-2">
+                                <select id="agencyFilterType" class="flex-1 bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500 cursor-pointer">
+                                    <option value="">Todos los tipos</option>
+                                </select>
+                                <div class="flex gap-1 flex-1">
+                                    <button data-astatus="ALL" class="astatus-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition bg-brand-600 text-white">Todos</button>
+                                    <button data-astatus="activo" class="astatus-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">Activo</button>
+                                    <button data-astatus="mantenimiento" class="astatus-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">Mant.</button>
+                                    <button data-astatus="retirado" class="astatus-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">Ret.</button>
+                                </div>
+                            </div>
+
+                            <!-- Lista -->
+                            <div id="agencyDevicesList" class="space-y-3 custom-scroll max-h-[600px] overflow-y-auto pr-1"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <!-- TAB 2: GLOBAL                                                    -->
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <div id="tab-global" class="space-y-6 hidden">
+
+                <!-- Filtros -->
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input type="text" id="globalSearch" placeholder="🔍 Buscar agencia, serial, tipo..."
+                        class="bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500">
+                    <select id="globalTypeFilter" class="bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="">Todos los tipos</option>
+                    </select>
+                    <select id="globalStatusFilter" class="bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="">Todos los estados</option>
+                        <option value="activo">Activo</option>
+                        <option value="mantenimiento">En Mantenimiento</option>
+                        <option value="retirado">Retirado</option>
+                    </select>
+                    <select id="globalZoneFilter" class="bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="">Todas las zonas</option>
+                    </select>
+                </div>
+
+                <!-- Contador -->
+                <div class="flex items-center justify-between">
+                    <p class="text-xs text-slate-400 font-semibold">
+                        <i class="fa-solid fa-filter mr-1 text-brand-400"></i>
+                        <span id="globalCount">0</span> dispositivos encontrados
+                    </p>
+                </div>
+
+                <!-- Lista global -->
+                <div id="globalDevicesList" class="space-y-3 custom-scroll max-h-[700px] overflow-y-auto pr-1"></div>
+
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <!-- TAB 3: CATÁLOGO (solo admin)                                     -->
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <div id="tab-catalogo" class="space-y-6 hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                    <!-- Formulario de tipo -->
+                    <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 p-6 rounded-3xl shadow-xl backdrop-blur-xl space-y-5">
+                        <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-tags text-brand-500"></i>
+                            <span id="catalogFormTitle">Nuevo Tipo de Dispositivo</span>
+                        </h2>
+
+                        <form id="typeForm" class="space-y-4" novalidate>
+                            <input type="hidden" id="typeEditId" value="">
+
+                            <div>
+                                <label for="typeNombre" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                    Nombre <span class="text-rose-400">*</span>
+                                </label>
+                                <input type="text" id="typeNombre" required maxlength="60" placeholder="Ej: Tv Box Vertical"
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+
+                            <div>
+                                <label for="typeCategoria" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                    Categoría (opcional)
+                                </label>
+                                <input type="text" id="typeCategoria" maxlength="40" placeholder="Ej: TV Box, Receptor, Software" list="categoryDatalist"
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                                <datalist id="categoryDatalist"></datalist>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="typeIcono" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                        Icono
+                                    </label>
+                                    <select id="typeIcono"
+                                        class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                        <option value="fa-tv">📺 TV</option>
+                                        <option value="fa-microchip">🔲 Microchip</option>
+                                        <option value="fa-server">🗄️ Servidor</option>
+                                        <option value="fa-hard-drive">💾 Disco</option>
+                                        <option value="fa-box">📦 Caja</option>
+                                        <option value="fa-satellite-dish">📡 Satélite</option>
+                                        <option value="fa-tower-broadcast">📶 Software</option>
+                                        <option value="fa-router">🌐 Router</option>
+                                        <option value="fa-mobile-screen">📱 Móvil</option>
+                                        <option value="fa-plug">🔌 Plug</option>
+                                        <option value="fa-bolt">⚡ Rayo</option>
+                                        <option value="fa-circle-nodes">🔗 Nodos</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="typeColor" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                        Color
+                                    </label>
+                                    <select id="typeColor"
+                                        class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 cursor-pointer">
+                                        <option value="indigo">🔵 Índigo</option>
+                                        <option value="emerald">🟢 Verde</option>
+                                        <option value="amber">🟡 Ámbar</option>
+                                        <option value="rose">🔴 Rojo</option>
+                                        <option value="cyan">🩵 Cian</option>
+                                        <option value="purple">🟣 Púrpura</option>
+                                        <option value="slate">⚫ Gris</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <button type="submit" id="btnSaveType"
+                                    class="flex-1 bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 px-6 rounded-xl transition shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 text-sm">
+                                    <i class="fa-solid fa-plus text-xs" id="btnSaveTypeIcon"></i>
+                                    <span id="btnSaveTypeText">Guardar Tipo</span>
+                                </button>
+                                <button type="button" id="btnCancelTypeEdit"
+                                    class="hidden px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Lista de tipos -->
+                    <div class="lg:col-span-7 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs text-slate-400 font-semibold">
+                                <i class="fa-solid fa-list mr-1 text-brand-400"></i>
+                                Catálogo actual
+                            </p>
+                            <span id="typesCountBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-500/10 text-brand-400 border border-brand-500/20">0 tipos</span>
+                        </div>
+                        <div id="typesList" class="space-y-3 custom-scroll max-h-[600px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SCRIPT DE LÓGICA                                                -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <script type="module">
+        import { initSidebar } from "./js/sidebar.js";
+        initSidebar("sidebar-container");
+
+        import { db, auth } from "./js/firebase/firebase.init.js";
+        import {
+            collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc,
+            query, orderBy, onSnapshot, serverTimestamp, limit
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // ════════════════════════════════════════════════════════════
+        // ESTADO GLOBAL
+        // ════════════════════════════════════════════════════════════
+        let currentUser = null;
+        let isAdmin = false;
+        let allAgencies = [];
+        let allTypes = [];
+        let typesById = {};
+        let allDevices = [];
+        let currentAgency = null;
+        let activeTab = "porAgencia";
+
+        let agencyFilters = { tipoId: "", status: "ALL" };
+        let globalFilters = { search: "", tipoId: "", status: "", zone: "" };
+
+        let unsubTypes = null;
+        let unsubDevices = null;
+
+        // ════════════════════════════════════════════════════════════
+        // PRESETS DE COLOR
+        // ════════════════════════════════════════════════════════════
+        const COLOR_MAP = {
+            indigo:  { badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",  dot: "bg-indigo-500"  },
+            emerald: { badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20", dot: "bg-emerald-500" },
+            amber:   { badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",     dot: "bg-amber-500"   },
+            rose:    { badge: "bg-rose-500/10 text-rose-400 border-rose-500/20",        dot: "bg-rose-500"    },
+            cyan:    { badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",        dot: "bg-cyan-500"    },
+            purple:  { badge: "bg-purple-500/10 text-purple-400 border-purple-500/20",  dot: "bg-purple-500"  },
+            slate:   { badge: "bg-slate-700 text-slate-300 border-slate-700",          dot: "bg-slate-500"   },
+        };
+        const getColor = (name) => COLOR_MAP[name] || COLOR_MAP.slate;
+
+        // ════════════════════════════════════════════════════════════
+        // DOM ELEMENTS
+        // ════════════════════════════════════════════════════════════
+        const bootOverlay = document.getElementById("bootOverlay");
+        const mainContent = document.getElementById("mainContent");
+        const roleBadgeText = document.getElementById("roleBadgeText");
+        const tabCatalogoBtn = document.getElementById("tabCatalogoBtn");
+
+        // Por Agencia
+        const searchAgencyInput = document.getElementById("searchAgencyInput");
+        const selectedAgencyId = document.getElementById("selectedAgencyId");
+        const agencyDropdown = document.getElementById("agencyDropdown");
+        const selectedAgencyInfo = document.getElementById("selectedAgencyInfo");
+        const infoAgencyName = document.getElementById("infoAgencyName");
+        const infoAgencyZone = document.getElementById("infoAgencyZone");
+        const infoAgencyAddress = document.getElementById("infoAgencyAddress");
+        const infoAgencyDeviceCount = document.getElementById("infoAgencyDeviceCount");
+        const deviceFormCard = document.getElementById("deviceFormCard");
+        const deviceForm = document.getElementById("deviceForm");
+        const deviceTipo = document.getElementById("deviceTipo");
+        const deviceSerial = document.getElementById("deviceSerial");
+        const deviceCantidad = document.getElementById("deviceCantidad");
+        const deviceStatus = document.getElementById("deviceStatus");
+        const deviceNotas = document.getElementById("deviceNotas");
+        const noAgencySelected = document.getElementById("noAgencySelected");
+        const agencyContent = document.getElementById("agencyContent");
+        const agencySummaryBadges = document.getElementById("agencySummaryBadges");
+        const agencyFilterType = document.getElementById("agencyFilterType");
+        const agencyDevicesList = document.getElementById("agencyDevicesList");
+
+        // Global
+        const globalSearch = document.getElementById("globalSearch");
+        const globalTypeFilter = document.getElementById("globalTypeFilter");
+        const globalStatusFilter = document.getElementById("globalStatusFilter");
+        const globalZoneFilter = document.getElementById("globalZoneFilter");
+        const globalCount = document.getElementById("globalCount");
+        const globalDevicesList = document.getElementById("globalDevicesList");
+
+        // Catálogo
+        const typeForm = document.getElementById("typeForm");
+        const typeEditId = document.getElementById("typeEditId");
+        const typeNombre = document.getElementById("typeNombre");
+        const typeCategoria = document.getElementById("typeCategoria");
+        const typeIcono = document.getElementById("typeIcono");
+        const typeColor = document.getElementById("typeColor");
+        const btnSaveType = document.getElementById("btnSaveType");
+        const btnSaveTypeIcon = document.getElementById("btnSaveTypeIcon");
+        const btnSaveTypeText = document.getElementById("btnSaveTypeText");
+        const btnCancelTypeEdit = document.getElementById("btnCancelTypeEdit");
+        const catalogFormTitle = document.getElementById("catalogFormTitle");
+        const categoryDatalist = document.getElementById("categoryDatalist");
+        const typesList = document.getElementById("typesList");
+        const typesCountBadge = document.getElementById("typesCountBadge");
+
+        // ════════════════════════════════════════════════════════════
+        // AUTH
+        // ════════════════════════════════════════════════════════════
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.replace("login.html"); return; }
+            currentUser = user;
+
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userSnap.exists() || userSnap.data().enabled === false) {
+                    await Swal.fire("Acceso denegado", "Tu cuenta no está autorizada.", "error");
+                    window.location.replace("login.html"); return;
+                }
+
+                const userData = userSnap.data();
+                isAdmin = userData.role === "admin";
+                const modulos = Array.isArray(userData.modulos) ? userData.modulos : [];
+
+                if (!isAdmin && !modulos.includes("dispositivos")) {
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Acceso denegado",
+                        text: "No tienes permiso para acceder al módulo de dispositivos.",
+                        confirmButtonText: "Aceptar"
+                    });
+                    window.location.replace("index.html");
+                    return;
+                }
+
+                roleBadgeText.textContent = isAdmin ? "Admin" : "Usuario";
+                if (isAdmin) tabCatalogoBtn.classList.remove("hidden");
+
+                bootOverlay.classList.add("hidden");
+                mainContent.classList.remove("hidden");
+
+                await loadAgencies();
+                subscribeTypes();
+                subscribeDevices();
+                bindEvents();
+
+            } catch (err) {
+                console.error("Error al iniciar dispositivos:", err);
+                window.location.replace("index.html");
+            }
+        });
+
+        // ════════════════════════════════════════════════════════════
+        // CARGA DE AGENCIAS (una vez)
+        // ════════════════════════════════════════════════════════════
+        async function loadAgencies() {
+            try {
+                const snap = await getDocs(collection(db, "agencias"));
+                allAgencies = [];
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.enabled === false) return;
+                    const realId = data.idReal ?? data.codigo ?? "";
+                    const zona = data.zona ? String(data.zona).toUpperCase() : "SIN ZONA";
+                    const name = data.nombre || `Agencia ${realId}`;
+                    const direccion = data.direccion || "Sin dirección";
+                    allAgencies.push({ id: d.id, name, zona, realId, direccion });
+                });
+                allAgencies.sort((a, b) => a.name.localeCompare(b.name));
+            } catch (err) {
+                console.error("Error cargando agencias:", err);
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // SUSCRIPCIÓN A TIPOS (catálogo)
+        // ════════════════════════════════════════════════════════════
+        function subscribeTypes() {
+            if (unsubTypes) unsubTypes();
+            unsubTypes = onSnapshot(collection(db, "dispositivos_tipos"), (snap) => {
+                allTypes = [];
+                snap.forEach(d => allTypes.push({ id: d.id, ...d.data() }));
+                allTypes.sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
+                typesById = {};
+                allTypes.forEach(t => typesById[t.id] = t);
+
+                refreshTypeSelects();
+                renderTypesList();
+                renderAgencySummary();
+                renderAgencyDevices();
+                renderGlobalDevices();
+            }, (err) => console.error("Error escuchando tipos:", err));
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // SUSCRIPCIÓN A DISPOSITIVOS (flat, limit 500)
+        // ════════════════════════════════════════════════════════════
+        function subscribeDevices() {
+            if (unsubDevices) unsubDevices();
+            const q = query(collection(db, "dispositivos"), limit(500));
+            unsubDevices = onSnapshot(q, (snap) => {
+                allDevices = [];
+                snap.forEach(d => allDevices.push({ id: d.id, ...d.data() }));
+                // Ordenar client-side por createdAt desc
+                allDevices.sort((a, b) => {
+                    const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+                    const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+                    return tb - ta;
+                });
+
+                renderAgencyDevices();
+                renderGlobalDevices();
+                updateAgencyCount();
+            }, (err) => console.error("Error escuchando dispositivos:", err));
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // SELECTS DINÁMICOS
+        // ════════════════════════════════════════════════════════════
+        function refreshTypeSelects() {
+            const enabledTypes = allTypes.filter(t => t.enabled !== false);
+
+            // Select del formulario (solo habilitados)
+            const prevVal = deviceTipo.value;
+            deviceTipo.innerHTML = `<option value="">-- Seleccionar tipo --</option>`;
+            enabledTypes.forEach(t => {
+                deviceTipo.innerHTML += `<option value="${t.id}">${escapeHtml(t.nombre)}</option>`;
+            });
+            if (prevVal && enabledTypes.some(t => t.id === prevVal)) deviceTipo.value = prevVal;
+
+            // Filtro por tipo en "Por Agencia"
+            const prevAgencyFilter = agencyFilterType.value;
+            agencyFilterType.innerHTML = `<option value="">Todos los tipos</option>`;
+            enabledTypes.forEach(t => {
+                agencyFilterType.innerHTML += `<option value="${t.id}">${escapeHtml(t.nombre)}</option>`;
+            });
+            if (prevAgencyFilter && enabledTypes.some(t => t.id === prevAgencyFilter)) {
+                agencyFilterType.value = prevAgencyFilter;
+            }
+
+            // Filtro por tipo en "Global"
+            const prevGlobalFilter = globalTypeFilter.value;
+            globalTypeFilter.innerHTML = `<option value="">Todos los tipos</option>`;
+            enabledTypes.forEach(t => {
+                globalTypeFilter.innerHTML += `<option value="${t.id}">${escapeHtml(t.nombre)}</option>`;
+            });
+            if (prevGlobalFilter && enabledTypes.some(t => t.id === prevGlobalFilter)) {
+                globalTypeFilter.value = prevGlobalFilter;
+            }
+
+            // Datalist de categorías
+            const cats = new Set();
+            allTypes.forEach(t => { if (t.categoria) cats.add(t.categoria); });
+            categoryDatalist.innerHTML = "";
+            Array.from(cats).sort().forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c;
+                categoryDatalist.appendChild(opt);
+            });
+
+            // Zonas en filtro global (de agencias + dispositivos)
+            const zones = new Set();
+            allAgencies.forEach(a => { if (a.zona) zones.add(a.zona); });
+            allDevices.forEach(d => { if (d.agencyZone) zones.add(d.agencyZone); });
+            const prevZone = globalZoneFilter.value;
+            globalZoneFilter.innerHTML = `<option value="">Todas las zonas</option>`;
+            Array.from(zones).sort().forEach(z => {
+                globalZoneFilter.innerHTML += `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`;
+            });
+            if (prevZone && zones.has(prevZone)) globalZoneFilter.value = prevZone;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // TABS
+        // ════════════════════════════════════════════════════════════
+        function setActiveTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                const isActive = btn.dataset.tab === tab;
+                btn.className = isActive
+                    ? "tab-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition bg-brand-600 text-white"
+                    : "tab-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
+            });
+            document.getElementById("tab-porAgencia").classList.toggle("hidden", tab !== "porAgencia");
+            document.getElementById("tab-global").classList.toggle("hidden", tab !== "global");
+            document.getElementById("tab-catalogo").classList.toggle("hidden", tab !== "catalogo");
+
+            if (tab === "global") renderGlobalDevices();
+            if (tab === "catalogo") renderTypesList();
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // EVENTOS
+        // ════════════════════════════════════════════════════════════
+        function bindEvents() {
+            // Tabs
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+            });
+
+            // Buscador de agencias
+            searchAgencyInput.addEventListener("input", handleAgencySearch);
+            document.addEventListener("click", (e) => {
+                if (!searchAgencyInput.contains(e.target) && !agencyDropdown.contains(e.target)) {
+                    agencyDropdown.classList.add("hidden");
+                }
+            });
+
+            // Form de dispositivo
+            deviceForm.addEventListener("submit", handleDeviceSubmit);
+
+            // Filtros de agencia
+            agencyFilterType.addEventListener("change", () => {
+                agencyFilters.tipoId = agencyFilterType.value;
+                renderAgencyDevices();
+            });
+            document.querySelectorAll(".astatus-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    agencyFilters.status = btn.dataset.astatus;
+                    document.querySelectorAll(".astatus-btn").forEach(b => {
+                        b.className = b.dataset.astatus === agencyFilters.status
+                            ? "astatus-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition bg-brand-600 text-white"
+                            : "astatus-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
+                    });
+                    renderAgencyDevices();
+                });
+            });
+
+            // Filtros globales
+            globalSearch.addEventListener("input", debounce(() => {
+                globalFilters.search = globalSearch.value.toLowerCase().trim();
+                renderGlobalDevices();
+            }, 200));
+            globalTypeFilter.addEventListener("change", () => {
+                globalFilters.tipoId = globalTypeFilter.value;
+                renderGlobalDevices();
+            });
+            globalStatusFilter.addEventListener("change", () => {
+                globalFilters.status = globalStatusFilter.value;
+                renderGlobalDevices();
+            });
+            globalZoneFilter.addEventListener("change", () => {
+                globalFilters.zone = globalZoneFilter.value;
+                renderGlobalDevices();
+            });
+
+            // Form de tipo (catálogo)
+            typeForm.addEventListener("submit", handleTypeSubmit);
+            btnCancelTypeEdit.addEventListener("click", resetTypeForm);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // BUSCADOR DE AGENCIAS
+        // ════════════════════════════════════════════════════════════
+        function handleAgencySearch() {
+            const q = searchAgencyInput.value.toLowerCase().trim();
+            selectedAgencyId.value = "";
+            if (!q) { agencyDropdown.classList.add("hidden"); return; }
+
+            const filtered = allAgencies.filter(ag =>
+                ag.name.toLowerCase().includes(q) ||
+                ag.zona.toLowerCase().includes(q) ||
+                ag.realId.toLowerCase().includes(q)
+            );
+
+            agencyDropdown.innerHTML = "";
+            if (filtered.length === 0) {
+                agencyDropdown.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">No se encontraron agencias.</div>`;
+            } else {
+                filtered.slice(0, 20).forEach(ag => {
+                    const item = document.createElement("div");
+                    item.className = "p-3 hover:bg-slate-800 cursor-pointer text-xs transition border-b border-slate-800/50 last:border-none";
+                    item.innerHTML = `
+                        <div class="font-bold text-white">${escapeHtml(ag.name)}</div>
+                        <div class="text-slate-400 text-[10px]">Zona: ${escapeHtml(ag.zona)} · ID: ${escapeHtml(ag.realId)}</div>
+                    `;
+                    item.addEventListener("click", () => {
+                        searchAgencyInput.value = `${ag.name} [${ag.zona}]`;
+                        selectedAgencyId.value = ag.id;
+                        agencyDropdown.classList.add("hidden");
+                        selectAgency(ag);
+                    });
+                    agencyDropdown.appendChild(item);
+                });
+            }
+            agencyDropdown.classList.remove("hidden");
+        }
+
+        function selectAgency(ag) {
+            currentAgency = ag;
+            noAgencySelected.classList.add("hidden");
+            agencyContent.classList.remove("hidden");
+            deviceFormCard.classList.remove("hidden");
+            selectedAgencyInfo.classList.remove("hidden");
+
+            infoAgencyName.textContent = ag.name;
+            infoAgencyZone.textContent = ag.zona;
+            infoAgencyAddress.textContent = ag.direccion;
+
+            // Reset filtros
+            agencyFilters = { tipoId: "", status: "ALL" };
+            agencyFilterType.value = "";
+            document.querySelectorAll(".astatus-btn").forEach(b => {
+                b.className = b.dataset.astatus === "ALL"
+                    ? "astatus-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition bg-brand-600 text-white"
+                    : "astatus-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
+            });
+
+            updateAgencyCount();
+            renderAgencySummary();
+            renderAgencyDevices();
+        }
+
+        function updateAgencyCount() {
+            if (!currentAgency) return;
+            const count = allDevices
+                .filter(d => d.agencyId === currentAgency.id)
+                .reduce((sum, d) => sum + (Number(d.cantidad) || 1), 0);
+            infoAgencyDeviceCount.textContent = count;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // RESUMEN POR TIPO (agencia actual)
+        // ════════════════════════════════════════════════════════════
+        function renderAgencySummary() {
+            if (!currentAgency) return;
+            const devices = allDevices.filter(d => d.agencyId === currentAgency.id);
+            const counts = {};
+            devices.forEach(d => {
+                const key = d.tipoId || "_unknown";
+                counts[key] = (counts[key] || 0) + (Number(d.cantidad) || 1);
+            });
+
+            const entries = Object.entries(counts);
+            if (entries.length === 0) {
+                agencySummaryBadges.innerHTML = `<span class="text-[11px] text-slate-500 italic">Sin dispositivos registrados</span>`;
+                return;
+            }
+
+            agencySummaryBadges.innerHTML = entries.map(([tipoId, count]) => {
+                const tipo = typesById[tipoId];
+                const nombre = tipo?.nombre || "Tipo eliminado";
+                const color = getColor(tipo?.color);
+                const icono = tipo?.icono || "fa-microchip";
+                return `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${color.badge} text-[11px] font-bold">
+                        <i class="fa-solid ${icono} text-[10px]"></i>
+                        ${escapeHtml(nombre)}
+                        <span class="ml-1 px-1.5 py-0.5 rounded bg-black/20 font-mono">×${count}</span>
+                    </span>
+                `;
+            }).join("");
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // LISTA DE DISPOSITIVOS (agencia actual)
+        // ════════════════════════════════════════════════════════════
+        function renderAgencyDevices() {
+            if (!currentAgency) return;
+
+            let devices = allDevices.filter(d => d.agencyId === currentAgency.id);
+
+            if (agencyFilters.tipoId) {
+                devices = devices.filter(d => d.tipoId === agencyFilters.tipoId);
+            }
+            if (agencyFilters.status !== "ALL") {
+                devices = devices.filter(d => d.status === agencyFilters.status);
+            }
+
+            if (devices.length === 0) {
+                agencyDevicesList.innerHTML = `
+                    <div class="text-center py-12 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+                        <i class="fa-solid fa-microchip text-3xl text-slate-600 mb-2 block"></i>
+                        <p class="text-slate-400 text-sm font-bold">No hay dispositivos</p>
+                        <p class="text-slate-500 text-xs mt-1">Usa el formulario de la izquierda para agregar uno.</p>
+                    </div>`;
+                return;
+            }
+
+            agencyDevicesList.innerHTML = "";
+            devices.forEach(d => agencyDevicesList.appendChild(buildDeviceCard(d, false)));
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // LISTA GLOBAL
+        // ════════════════════════════════════════════════════════════
+        function renderGlobalDevices() {
+            if (activeTab !== "global" && !globalDevicesList) return;
+
+            let devices = allDevices.slice();
+
+            if (globalFilters.search) {
+                const q = globalFilters.search;
+                devices = devices.filter(d =>
+                    (d.agencyName || "").toLowerCase().includes(q) ||
+                    (d.agencyIdReal || "").toLowerCase().includes(q) ||
+                    (d.serial || "").toLowerCase().includes(q) ||
+                    (d.tipoNombre || "").toLowerCase().includes(q) ||
+                    (d.agencyZone || "").toLowerCase().includes(q)
+                );
+            }
+            if (globalFilters.tipoId) devices = devices.filter(d => d.tipoId === globalFilters.tipoId);
+            if (globalFilters.status) devices = devices.filter(d => d.status === globalFilters.status);
+            if (globalFilters.zone) devices = devices.filter(d => d.agencyZone === globalFilters.zone);
+
+            globalCount.textContent = devices.length;
+
+            if (devices.length === 0) {
+                globalDevicesList.innerHTML = `
+                    <div class="text-center py-12 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+                        <i class="fa-solid fa-magnifying-glass text-3xl text-slate-600 mb-2 block"></i>
+                        <p class="text-slate-400 text-sm font-bold">Sin resultados</p>
+                        <p class="text-slate-500 text-xs mt-1">Ajusta los filtros o registra nuevos dispositivos.</p>
+                    </div>`;
+                return;
+            }
+
+            globalDevicesList.innerHTML = "";
+            devices.forEach(d => globalDevicesList.appendChild(buildDeviceCard(d, true)));
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // CARD DE DISPOSITIVO
+        // ════════════════════════════════════════════════════════════
+        function buildDeviceCard(device, showAgency) {
+            const tipo = typesById[device.tipoId];
+            const tipoNombre = tipo?.nombre || device.tipoNombre || "Tipo desconocido";
+            const color = getColor(tipo?.color);
+            const icono = tipo?.icono || "fa-microchip";
+
+            const statusBadge = getStatusBadge(device.status);
+            const cantidad = Number(device.cantidad) || 1;
+            const cantidadBadge = cantidad > 1
+                ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-bold font-mono">×${cantidad}</span>`
+                : "";
+
+            const agencyBlock = showAgency ? `
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1.5">
+                    <i class="fa-solid fa-building text-brand-400"></i>
+                    <span class="font-bold text-white">${escapeHtml(device.agencyIdReal || device.agencyName || "—")}</span>
+                    <span class="text-slate-500">·</span>
+                    <span>${escapeHtml(device.agencyZone || "—")}</span>
+                </div>
+            ` : "";
+
+            const card = document.createElement("div");
+            card.className = "fade-in bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 hover:border-slate-700 transition";
+            card.innerHTML = `
+                ${agencyBlock}
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${color.badge} text-[11px] font-bold">
+                                <i class="fa-solid ${icono} text-[10px]"></i>
+                                ${escapeHtml(tipoNombre)}
+                            </span>
+                            ${statusBadge}
+                            ${cantidadBadge}
+                        </div>
+                        ${device.serial ? `
+                            <p class="text-[11px] text-slate-400 mt-1.5 font-mono">
+                                <i class="fa-solid fa-hashtag text-slate-500"></i> ${escapeHtml(device.serial)}
+                            </p>` : ""}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button data-edit="${device.id}" class="p-1.5 text-slate-500 hover:text-brand-400 rounded-lg transition" title="Editar">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button data-delete="${device.id}" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg transition" title="Eliminar">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+                ${device.notas ? `
+                    <div class="bg-slate-950/50 border border-slate-800/60 rounded-xl p-2.5 text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">
+                        ${escapeHtml(device.notas)}
+                    </div>` : ""}
+            `;
+
+            card.querySelector("[data-edit]")?.addEventListener("click", () => openEditDeviceModal(device.id));
+            card.querySelector("[data-delete]")?.addEventListener("click", () => deleteDevice(device.id));
+
+            return card;
+        }
+
+        function getStatusBadge(status) {
+            if (status === "mantenimiento")
+                return `<span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-bold">Mantenimiento</span>`;
+            if (status === "retirado")
+                return `<span class="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold">Retirado</span>`;
+            return `<span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">Activo</span>`;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // GUARDAR DISPOSITIVO
+        // ════════════════════════════════════════════════════════════
+        async function handleDeviceSubmit(e) {
+            e.preventDefault();
+            if (!currentAgency) {
+                Swal.fire("Falta agencia", "Selecciona una agencia primero.", "warning");
+                return;
+            }
+
+            const tipoId = deviceTipo.value;
+            if (!tipoId) {
+                Swal.fire("Falta tipo", "Selecciona un tipo de dispositivo.", "warning");
+                return;
+            }
+
+            const tipo = typesById[tipoId];
+            const tipoNombre = tipo?.nombre || "Tipo desconocido";
+
+            const serial = deviceSerial.value.trim();
+            const cantidad = parseInt(deviceCantidad.value) || 1;
+            const status = deviceStatus.value;
+            const notas = deviceNotas.value.trim();
+
+            if (cantidad < 1) {
+                Swal.fire("Cantidad inválida", "La cantidad debe ser al menos 1.", "warning");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "dispositivos"), {
+                    agencyId: currentAgency.id,
+                    agencyName: currentAgency.name,
+                    agencyIdReal: currentAgency.realId,
+                    agencyZone: currentAgency.zona,
+                    tipoId,
+                    tipoNombre,
+                    serial,
+                    cantidad,
+                    status,
+                    notas,
+                    createdBy: currentUser.uid,
+                    createdByEmail: currentUser.email || "Usuario",
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+
+                // Reset form (mantener tipo y agencia)
+                deviceSerial.value = "";
+                deviceCantidad.value = 1;
+                deviceNotas.value = "";
+                deviceStatus.value = "activo";
+
+                Swal.fire({
+                    toast: true, position: "top-end", icon: "success",
+                    title: "Dispositivo agregado", showConfirmButton: false, timer: 1800
+                });
+            } catch (err) {
+                console.error("Error guardando dispositivo:", err);
+                Swal.fire("Error", "No se pudo guardar el dispositivo.", "error");
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // EDITAR DISPOSITIVO (modal)
+        // ════════════════════════════════════════════════════════════
+        async function openEditDeviceModal(deviceId) {
+            const device = allDevices.find(d => d.id === deviceId);
+            if (!device) return;
+
+            const enabledTypes = allTypes.filter(t => t.enabled !== false || t.id === device.tipoId);
+            const typeOptions = enabledTypes.map(t =>
+                `<option value="${t.id}" ${t.id === device.tipoId ? "selected" : ""}>${escapeHtml(t.nombre)}</option>`
+            ).join("");
+
+            const { value: formValues } = await Swal.fire({
+                title: "Editar Dispositivo",
+                background: "#0f172a",
+                color: "#f1f5f9",
+                confirmButtonColor: "#6366f1",
+                cancelButtonColor: "#475569",
+                showCancelButton: true,
+                confirmButtonText: "Guardar cambios",
+                cancelButtonText: "Cancelar",
+                html: `
+                    <div class="space-y-3 text-left">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Tipo *</label>
+                            <select id="swalTipoId" class="w-full bg-slate-950 border border-slate-800 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500">
+                                ${typeOptions}
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Serial</label>
+                                <input id="swalSerial" type="text" maxlength="60" value="${escapeHtml(device.serial || "")}"
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Cantidad</label>
+                                <input id="swalCantidad" type="number" min="1" step="1" value="${Number(device.cantidad) || 1}"
+                                    class="w-full bg-slate-950 border border-slate-800 text-white rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Estado</label>
+                            <select id="swalStatus" class="w-full bg-slate-950 border border-slate-800 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500">
+                                <option value="activo" ${device.status === "activo" ? "selected" : ""}>Activo</option>
+                                <option value="mantenimiento" ${device.status === "mantenimiento" ? "selected" : ""}>En Mantenimiento</option>
+                                <option value="retirado" ${device.status === "retirado" ? "selected" : ""}>Retirado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Notas</label>
+                            <textarea id="swalNotas" rows="2" maxlength="300"
+                                class="w-full bg-slate-950 border border-slate-800 text-white rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:border-brand-500">${escapeHtml(device.notas || "")}</textarea>
+                        </div>
+                    </div>
+                `,
+                preConfirm: () => {
+                    const tipoId = document.getElementById("swalTipoId").value;
+                    const serial = document.getElementById("swalSerial").value.trim();
+                    const cantidad = parseInt(document.getElementById("swalCantidad").value) || 1;
+                    const status = document.getElementById("swalStatus").value;
+                    const notas = document.getElementById("swalNotas").value.trim();
+                    if (!tipoId) { Swal.showValidationMessage("Selecciona un tipo"); return false; }
+                    if (cantidad < 1) { Swal.showValidationMessage("Cantidad mínima: 1"); return false; }
+                    return { tipoId, serial, cantidad, status, notas };
+                }
+            });
+
+            if (!formValues) return;
+
+            try {
+                const tipo = typesById[formValues.tipoId];
+                await updateDoc(doc(db, "dispositivos", deviceId), {
+                    tipoId: formValues.tipoId,
+                    tipoNombre: tipo?.nombre || "Tipo desconocido",
+                    serial: formValues.serial,
+                    cantidad: formValues.cantidad,
+                    status: formValues.status,
+                    notas: formValues.notas,
+                    updatedAt: serverTimestamp()
+                });
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Dispositivo actualizado", showConfirmButton: false, timer: 1500 });
+            } catch (err) {
+                console.error("Error actualizando dispositivo:", err);
+                Swal.fire("Error", "No se pudo actualizar.", "error");
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ELIMINAR DISPOSITIVO
+        // ════════════════════════════════════════════════════════════
+        async function deleteDevice(id) {
+            const res = await Swal.fire({
+                title: "¿Eliminar dispositivo?",
+                text: "Esta acción no se puede deshacer.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#e11d48",
+                cancelButtonColor: "#475569",
+                background: "#0f172a",
+                color: "#f1f5f9"
+            });
+            if (!res.isConfirmed) return;
+
+            try {
+                await deleteDoc(doc(db, "dispositivos", id));
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Dispositivo eliminado", showConfirmButton: false, timer: 1500 });
+            } catch (err) {
+                console.error("Error eliminando dispositivo:", err);
+                Swal.fire("Error", "No se pudo eliminar.", "error");
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // CATÁLOGO: LISTA DE TIPOS
+        // ════════════════════════════════════════════════════════════
+        function renderTypesList() {
+            if (!isAdmin) return;
+            typesCountBadge.textContent = `${allTypes.length} tipo${allTypes.length !== 1 ? "s" : ""}`;
+
+            if (allTypes.length === 0) {
+                typesList.innerHTML = `
+                    <div class="text-center py-12 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+                        <i class="fa-solid fa-tags text-3xl text-slate-600 mb-2 block"></i>
+                        <p class="text-slate-400 text-sm font-bold">Catálogo vacío</p>
+                        <p class="text-slate-500 text-xs mt-1">Crea el primer tipo de dispositivo con el formulario.</p>
+                    </div>`;
+                return;
+            }
+
+            // Contar uso por tipo
+            const usageCount = {};
+            allDevices.forEach(d => {
+                usageCount[d.tipoId] = (usageCount[d.tipoId] || 0) + 1;
+            });
+
+            typesList.innerHTML = "";
+            allTypes.forEach(t => {
+                const color = getColor(t.color);
+                const icono = t.icono || "fa-microchip";
+                const isDisabled = t.enabled === false;
+                const used = usageCount[t.id] || 0;
+
+                const card = document.createElement("div");
+                card.className = `fade-in bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-2 transition ${isDisabled ? "opacity-50" : "hover:border-slate-700"}`;
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${color.badge} text-[11px] font-bold">
+                                    <i class="fa-solid ${icono} text-[10px]"></i>
+                                    ${escapeHtml(t.nombre)}
+                                </span>
+                                ${t.categoria ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-bold">${escapeHtml(t.categoria)}</span>` : ""}
+                                ${isDisabled ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold">Deshabilitado</span>` : ""}
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5">
+                                <i class="fa-solid fa-link mr-1"></i>
+                                Usado en ${used} dispositivo${used !== 1 ? "s" : ""}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button data-edit-type="${t.id}" class="p-1.5 text-slate-500 hover:text-brand-400 rounded-lg transition" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button data-toggle-type="${t.id}" class="p-1.5 text-slate-500 hover:text-amber-400 rounded-lg transition" title="${isDisabled ? "Reactivar" : "Deshabilitar"}">
+                                <i class="fa-solid ${isDisabled ? "fa-toggle-off" : "fa-toggle-on"}"></i>
+                            </button>
+                            <button data-delete-type="${t.id}" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg transition" title="Eliminar">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                card.querySelector("[data-edit-type]")?.addEventListener("click", () => editType(t.id));
+                card.querySelector("[data-toggle-type]")?.addEventListener("click", () => toggleType(t.id));
+                card.querySelector("[data-delete-type]")?.addEventListener("click", () => deleteType(t.id, used));
+                typesList.appendChild(card);
+            });
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // CATÁLOGO: GUARDAR TIPO (crear/editar)
+        // ════════════════════════════════════════════════════════════
+        async function handleTypeSubmit(e) {
+            e.preventDefault();
+            if (!isAdmin) { Swal.fire("Acceso denegado", "Solo administradores.", "error"); return; }
+
+            const nombre = typeNombre.value.trim();
+            if (!nombre) { Swal.fire("Falta nombre", "Escribe el nombre del tipo.", "warning"); return; }
+
+            const categoria = typeCategoria.value.trim();
+            const icono = typeIcono.value;
+            const color = typeColor.value;
+            const editId = typeEditId.value;
+
+            btnSaveType.disabled = true;
+            btnSaveTypeIcon.className = "fa-solid fa-spinner fa-spin";
+            btnSaveTypeText.textContent = "Guardando...";
+
+            try {
+                if (editId) {
+                    await updateDoc(doc(db, "dispositivos_tipos", editId), {
+                        nombre, categoria, icono, color,
+                        updatedAt: serverTimestamp()
+                    });
+                    Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Tipo actualizado", showConfirmButton: false, timer: 1500 });
+                } else {
+                    await addDoc(collection(db, "dispositivos_tipos"), {
+                        nombre, categoria, icono, color,
+                        enabled: true,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                    Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Tipo creado", showConfirmButton: false, timer: 1500 });
+                }
+                resetTypeForm();
+            } catch (err) {
+                console.error("Error guardando tipo:", err);
+                Swal.fire("Error", "No se pudo guardar el tipo.", "error");
+            } finally {
+                btnSaveType.disabled = false;
+                btnSaveTypeIcon.className = "fa-solid fa-plus";
+                btnSaveTypeText.textContent = typeEditId.value ? "Guardar Cambios" : "Guardar Tipo";
+            }
+        }
+
+        function editType(id) {
+            const t = typesById[id];
+            if (!t) return;
+            typeEditId.value = id;
+            typeNombre.value = t.nombre || "";
+            typeCategoria.value = t.categoria || "";
+            typeIcono.value = t.icono || "fa-microchip";
+            typeColor.value = t.color || "slate";
+            catalogFormTitle.textContent = "Editar Tipo de Dispositivo";
+            btnSaveTypeText.textContent = "Guardar Cambios";
+            btnSaveTypeIcon.className = "fa-solid fa-floppy-disk";
+            btnCancelTypeEdit.classList.remove("hidden");
+            typeNombre.focus();
+        }
+
+        function resetTypeForm() {
+            typeForm.reset();
+            typeEditId.value = "";
+            catalogFormTitle.textContent = "Nuevo Tipo de Dispositivo";
+            btnSaveTypeText.textContent = "Guardar Tipo";
+            btnSaveTypeIcon.className = "fa-solid fa-plus";
+            btnCancelTypeEdit.classList.add("hidden");
+        }
+
+        async function toggleType(id) {
+            const t = typesById[id];
+            if (!t) return;
+            try {
+                await updateDoc(doc(db, "dispositivos_tipos", id), {
+                    enabled: t.enabled === false,
+                    updatedAt: serverTimestamp()
+                });
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: t.enabled === false ? "Tipo reactivado" : "Tipo deshabilitado", showConfirmButton: false, timer: 1500 });
+            } catch (err) {
+                console.error("Error toggling tipo:", err);
+            }
+        }
+
+        async function deleteType(id, usedCount) {
+            if (usedCount > 0) {
+                const confirm = await Swal.fire({
+                    title: "Tipo en uso",
+                    html: `Este tipo está siendo usado por <b>${usedCount}</b> dispositivo(s).<br><br>Los dispositivos existentes mostrarán el nombre guardado, pero no podrás asignar este tipo a nuevos dispositivos.<br><br>¿Continuar?`,
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, eliminar",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonColor: "#e11d48",
+                    cancelButtonColor: "#475569",
+                    background: "#0f172a",
+                    color: "#f1f5f9"
+                });
+                if (!confirm.isConfirmed) return;
+            } else {
+                const confirm = await Swal.fire({
+                    title: "¿Eliminar tipo?",
+                    text: "Esta acción no se puede deshacer.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, eliminar",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonColor: "#e11d48",
+                    cancelButtonColor: "#475569",
+                    background: "#0f172a",
+                    color: "#f1f5f9"
+                });
+                if (!confirm.isConfirmed) return;
+            }
+
+            try {
+                await deleteDoc(doc(db, "dispositivos_tipos", id));
+                Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Tipo eliminado", showConfirmButton: false, timer: 1500 });
+            } catch (err) {
+                console.error("Error eliminando tipo:", err);
+                Swal.fire("Error", "No se pudo eliminar.", "error");
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // UTILIDADES
+        // ════════════════════════════════════════════════════════════
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        function debounce(fn, ms) {
+            let timer;
+            return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => fn(...args), ms);
+            };
+        }
+    </script>
+</body>
+</html>
+
+
+================================================================================
 ARCHIVO: imprimir.html
 ================================================================================
 
@@ -3866,18 +5728,32 @@ ARCHIVO: index.html
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
+
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
 
         /* Patrón de puntos de fondo (Estilo Linear/Vercel) */
         .bg-dots {
@@ -3890,12 +5766,17 @@ ARCHIVO: index.html
 <body class="h-full bg-[#09090b] text-slate-100 flex overflow-hidden antialiased relative">
 
     <!-- EFECTOS DE FONDO (Destellos y Grid) -->
-    <div class="fixed top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none"></div>
-    <div class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-teal-600/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div
+        class="fixed top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none">
+    </div>
+    <div
+        class="fixed bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-teal-600/5 rounded-full blur-[100px] pointer-events-none">
+    </div>
     <div class="fixed inset-0 bg-dots pointer-events-none"></div>
 
     <!-- OVERLAY DE VERIFICACIÓN INICIAL -->
-    <div id="bootOverlay" class="fixed inset-0 bg-[#09090b] z-[100] flex flex-col items-center justify-center space-y-3">
+    <div id="bootOverlay"
+        class="fixed inset-0 bg-[#09090b] z-[100] flex flex-col items-center justify-center space-y-3">
         <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs font-bold text-slate-400 tracking-wider uppercase">Cargando Panel...</p>
     </div>
@@ -3906,9 +5787,11 @@ ARCHIVO: index.html
     <!-- ÁREA PRINCIPAL -->
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
 
-        <header class="h-16 bg-[#09090b]/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
+        <header
+            class="h-16 bg-[#09090b]/80 border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 shrink-0 backdrop-blur-md">
             <div class="flex items-center gap-4">
-                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base" aria-label="Abrir menú">
+                <button id="openSidebarMobile" class="lg:hidden text-slate-400 hover:text-white p-2 text-base"
+                    aria-label="Abrir menú">
                     <i class="fa fa-bars"></i>
                 </button>
                 <div class="hidden sm:block">
@@ -3919,7 +5802,8 @@ ARCHIVO: index.html
 
             <div class="flex-1 max-w-md">
                 <div class="relative group">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs transition-colors group-focus-within:text-emerald-400">
+                    <span
+                        class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs transition-colors group-focus-within:text-emerald-400">
                         <i class="fa fa-magnifying-glass"></i>
                     </span>
                     <input id="searchInput" type="text" placeholder="Buscar por código, zona o dirección..."
@@ -3939,7 +5823,8 @@ ARCHIVO: index.html
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Agencias</p>
                         <h3 class="text-2xl font-black text-white mt-0.5" id="totalBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                         <i class="fa fa-store text-base"></i>
                     </div>
                 </div>
@@ -3950,7 +5835,8 @@ ARCHIVO: index.html
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Activas</p>
                         <h3 class="text-2xl font-black text-emerald-400 mt-0.5" id="activeBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                         <i class="fa fa-circle-check text-base"></i>
                     </div>
                 </div>
@@ -3961,7 +5847,8 @@ ARCHIVO: index.html
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Agencias Inactivas</p>
                         <h3 class="text-2xl font-black text-rose-400 mt-0.5" id="inactiveBadge">0</h3>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
                         <i class="fa fa-circle-xmark text-base"></i>
                     </div>
                 </div>
@@ -3980,27 +5867,34 @@ ARCHIVO: index.html
             <!-- LOADING -->
             <div id="loading" class="text-center py-16">
                 <i class="fa fa-circle-notch animate-spin text-3xl text-emerald-500 mb-3"></i>
-                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos Firestore...</p>
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Cargando base de datos
+                    Firestore...</p>
             </div>
 
             <!-- GRID DE AGENCIAS -->
-            <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12"></div>
+            <div id="agenciesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-12">
+            </div>
 
         </main>
     </div>
 
     <!-- MODAL EDITAR AGENCIA -->
-    <div id="editModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
-        <div class="bg-[#111113] border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl relative overflow-hidden">
+    <div id="editModal"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] flex items-center justify-center hidden p-4">
+        <div
+            class="bg-[#111113] border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl relative overflow-hidden">
             <!-- Brillo superior del modal -->
-            <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
+            <div
+                class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent">
+            </div>
 
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i class="fa fa-pen-to-square text-emerald-400"></i>
                     Editar Agencia
                 </h3>
-                <button id="btnCloseEditModal" class="text-slate-400 hover:text-white transition-colors" aria-label="Cerrar">
+                <button id="btnCloseEditModal" class="text-slate-400 hover:text-white transition-colors"
+                    aria-label="Cerrar">
                     <i class="fa fa-xmark"></i>
                 </button>
             </div>
@@ -4060,9 +5954,12 @@ ARCHIVO: index.html
         import { initSidebar } from "./js/sidebar.js";
         initSidebar("sidebar-container");
         import { db, auth } from "./js/firebase/firebase.init.js";
-        import {collection, doc, getDoc, getDocs, updateDoc, deleteDoc, serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-        import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { collection, doc, getDoc, getDocs, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+
+        import { initAnuncios } from "./js/anuncios.js";
+        
         // ────────────────────────────────────────────────
         // DOM
         // ────────────────────────────────────────────────
@@ -4742,8 +6639,12 @@ ARCHIVO: index.html
                 "'": "&#39;"
             }[c]));
         }
+
+        // al final del script:
+        initAnuncios();
     </script>
 </body>
+
 </html>
 
 
@@ -12055,6 +13956,202 @@ ARCHIVO: zonas.html
 
 
 ================================================================================
+ARCHIVO: js\anuncios.js
+================================================================================
+
+// js/anuncios.js
+import { db, auth } from "./firebase/firebase.init.js";
+import { collection, query, where, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const LS_KEY = "gesagpro_anuncios_vistos";
+
+function getVistos() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return (typeof parsed === "object" && parsed !== null) ? parsed : {};
+  } catch { return {}; }
+}
+
+function setVisto(key) {
+  const v = getVistos();
+  v[key] = Date.now();
+  localStorage.setItem(LS_KEY, JSON.stringify(v));
+}
+
+function getKey(a) {
+  const v = (a.version && String(a.version).trim()) || "1";
+  return `${a.id}:${v}`;
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function isSafeUrl(url) {
+  if (typeof url !== "string" || !url.trim()) return false;
+  const u = url.trim().toLowerCase();
+  if (u.startsWith("javascript:") || u.startsWith("data:") || u.startsWith("vbscript:")) return false;
+  return u.startsWith("http://") || u.startsWith("https://") || u.startsWith("./") || u.startsWith("/") || u.startsWith("#");
+}
+
+function getTarget(url) {
+  if (!url) return "_self";
+  const u = url.trim().toLowerCase();
+  return (u.startsWith("http://") || u.startsWith("https://")) ? "_blank" : "_self";
+}
+
+function safeIcon(icono, fallback) {
+  return (/^fa-[a-z0-9-]+$/.test(icono || "")) ? icono : fallback;
+}
+
+const COLOR_MAP = {
+  info:    { header: "text-indigo-400",  bg: "bg-indigo-500/20",  border: "border-indigo-500/30",  icon: "fa-circle-info" },
+  success: { header: "text-emerald-400", bg: "bg-emerald-500/20", border: "border-emerald-500/30", icon: "fa-circle-check" },
+  warning: { header: "text-amber-400",   bg: "bg-amber-500/20",   border: "border-amber-500/30",   icon: "fa-triangle-exclamation" },
+  update:  { header: "text-cyan-400",    bg: "bg-cyan-500/20",    border: "border-cyan-500/30",    icon: "fa-rocket" },
+};
+
+function waitForUserData() {
+  return new Promise((resolve) => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      unsub();
+      if (!user) { resolve(null); return; }
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (!snap.exists()) { resolve(null); return; }
+        const ud = snap.data();
+        if (ud.enabled === false) { resolve(null); return; }
+        resolve(ud);
+      } catch (e) {
+        console.error("[anuncios]", e);
+        resolve(null);
+      }
+    });
+  });
+}
+
+export async function initAnuncios(userData = null) {
+  if (typeof Swal === "undefined") { console.warn("[anuncios] SweetAlert2 no cargado"); return; }
+
+  try {
+    let ud = userData;
+    if (!ud) {
+      ud = await waitForUserData();
+      if (!ud) return;
+    }
+
+    const q = query(collection(db, "anuncios"), where("enabled", "==", true));
+    const snap = await getDocs(q);
+    const anuncios = [];
+    snap.forEach(d => anuncios.push({ id: d.id, ...d.data() }));
+
+    const userRole = ud.role || "viewer";
+    const userModulos = Array.isArray(ud.modulos) ? ud.modulos : [];
+
+    const filtered = anuncios.filter(a => {
+      if (Array.isArray(a.targetRoles) && a.targetRoles.length > 0) {
+        if (!a.targetRoles.includes(userRole)) return false;
+      }
+      if (Array.isArray(a.targetModulos) && a.targetModulos.length > 0) {
+        if (!a.targetModulos.some(m => userModulos.includes(m))) return false;
+      }
+      return true;
+    });
+
+    const vistos = getVistos();
+    const noVistos = filtered
+      .filter(a => !vistos[getKey(a)])
+      .sort((a, b) => {
+        const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return tb - ta;
+      });
+
+    if (noVistos.length === 0) return;
+
+    mostrarAnuncios(noVistos.slice(0, 5)); // máx 5 por sesión
+  } catch (err) {
+    console.error("[anuncios] Error:", err);
+  }
+}
+
+export function previewAnuncio(anuncio) {
+  const a = { id: anuncio.id || "__preview__", ...anuncio };
+  mostrarAnuncios([a], { persist: false, disableCTA: true });
+}
+
+export function resetAnunciosVistos() {
+  localStorage.removeItem(LS_KEY);
+}
+
+export function getVistosCount() {
+  return Object.keys(getVistos()).length;
+}
+
+export function isVisto(anuncio) {
+  return !!getVistos()[getKey(anuncio)];
+}
+
+function mostrarAnuncios(anuncios, opts = {}) {
+  const { persist = true, disableCTA = false } = opts;
+  let idx = 0;
+
+  const showNext = () => {
+    if (idx >= anuncios.length) return;
+    const a = anuncios[idx];
+    idx++;
+    const remaining = anuncios.length - idx;
+
+    const style = COLOR_MAP[a.tipo] || COLOR_MAP.info;
+    const iconClass = safeIcon(a.icono, style.icon);
+    const hasCTA = !disableCTA && a.ctaTexto && a.ctaUrl && isSafeUrl(a.ctaUrl);
+
+    Swal.fire({
+      html: `
+        <div class="text-center space-y-4 px-2">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl ${style.bg} border ${style.border}">
+            <i class="fa-solid ${iconClass} text-2xl ${style.header}"></i>
+          </div>
+          ${a.version ? `<div><span class="inline-block px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-[10px] font-bold tracking-wider">v${escapeHtml(a.version)}</span></div>` : ""}
+          <h3 class="text-xl font-black text-white leading-tight">${escapeHtml(a.titulo)}</h3>
+          <p class="text-sm text-slate-300 leading-relaxed text-left">${escapeHtml(a.mensaje).replace(/\n/g, "<br>")}</p>
+          ${remaining > 0 ? `<p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">+${remaining} anuncio${remaining !== 1 ? "s" : ""} más</p>` : ""}
+        </div>
+      `,
+      confirmButtonText: hasCTA ? a.ctaTexto : "Entendido",
+      confirmButtonColor: "#6366f1",
+      background: "#0f172a",
+      color: "#f1f5f9",
+      customClass: { popup: "rounded-3xl" },
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+    }).then(() => {
+      if (persist) setVisto(getKey(a));
+
+      if (hasCTA) {
+        const target = getTarget(a.ctaUrl);
+        if (target === "_blank") {
+          window.open(a.ctaUrl, "_blank", "noopener,noreferrer");
+          showNext();
+        } else {
+          window.location.href = a.ctaUrl; // navega fuera
+        }
+      } else {
+        showNext();
+      }
+    });
+  };
+
+  showNext();
+}
+
+
+================================================================================
 ARCHIVO: js\auth.guard.js
 ================================================================================
 
@@ -12339,7 +14436,9 @@ export const AVAILABLE_MODULES = [
     { key: "bitacora",    label: "Bitacora",     icon: "fa-circle-info" },
     { key: "user",        label: "Usuario",      icon: "fa-user" },
     { key: "configuracion",label: "Configuracion",icon: "fa-gear" },
+    { key: "dispositivos",label: "dispositivos",icon: "fa-microchip" },
     { key: "zonas",label: "Zonas",icon: "fa-map" },
+    { key: "anuncios",label: "anuncios",icon: "fa-bullhorn" },
 ];
 
 export const DEFAULT_VIEWER_MODULES = ["index"];
@@ -12527,6 +14626,18 @@ export function initSidebar(containerId = "sidebar-container") {
                 <a href="users.html" data-module="user" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
                     <i class="fa-solid fa-users text-slate-500 w-4 text-center transition-colors"></i>
                     <span>Usuarios</span>
+                </a>
+
+                <!-- Dispositivos -->
+                <a href="dispositivo.html" data-module="dispositivos" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-lightbulb text-slate-500 w-4 text-center transition-colors"></i>
+                    <span>Dispositivos</span>
+                </a>
+
+                <!-- Anuncios -->
+                <a href="anuncios.html" data-module="anuncio" data-nav-link class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-[#18181b] hover:text-white transition-all">
+                    <i class="fa-solid fa-bullhorn text-slate-500 w-4 text-center transition-colors"></i>
+                    <span>Anuncios</span>
                 </a>
 
                 <!-- Sugerencias -->
